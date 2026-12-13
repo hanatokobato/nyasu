@@ -130,6 +130,75 @@ export interface CardFieldsExample {
     'translate'?: string;
 }
 /**
+ * A draft of a new card\'s `fields`, in the same shape as a card\'s `fields`.
+ * @export
+ * @interface CardFill
+ */
+export interface CardFill {
+    /**
+     * 
+     * @type {string}
+     * @memberof CardFill
+     */
+    'word': string;
+    /**
+     * The word type in brackets, then the Vietnamese meaning, such as `(n) hành lý`
+     * @type {string}
+     * @memberof CardFill
+     */
+    'translate': string;
+    /**
+     * IPA between slashes
+     * @type {string}
+     * @memberof CardFill
+     */
+    'spelling': string;
+    /**
+     * 
+     * @type {CardFillExample}
+     * @memberof CardFill
+     */
+    'example': CardFillExample;
+}
+/**
+ * 
+ * @export
+ * @interface CardFillExample
+ */
+export interface CardFillExample {
+    /**
+     * The typed sentence, unchanged, when there was one; otherwise written by the AI
+     * @type {string}
+     * @memberof CardFillExample
+     */
+    'sentence': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardFillExample
+     */
+    'translate': string;
+}
+/**
+ * What the admin typed on the new-card form. Only this text goes to the AI provider.
+ * @export
+ * @interface CardFillRequest
+ */
+export interface CardFillRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CardFillRequest
+     */
+    'word': string;
+    /**
+     * The admin\'s own example sentence; blank or absent when there is none
+     * @type {string}
+     * @memberof CardFillRequest
+     */
+    'sentence'?: string;
+}
+/**
  * AI explanation of a card. `word` and `example_en` repeat the card\'s own text; the other five fields are written by the AI.
  * @export
  * @interface CardTranslation
@@ -835,6 +904,38 @@ export interface PostApiV1CardsAttachments201ResponseDataAttachment {
      * @memberof PostApiV1CardsAttachments201ResponseDataAttachment
      */
     'path': string;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsFill200Response
+ */
+export interface PostApiV1CardsFill200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1CardsFill200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1CardsFill200ResponseData}
+     * @memberof PostApiV1CardsFill200Response
+     */
+    'data': PostApiV1CardsFill200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsFill200ResponseData
+ */
+export interface PostApiV1CardsFill200ResponseData {
+    /**
+     * 
+     * @type {CardFill}
+     * @memberof PostApiV1CardsFill200ResponseData
+     */
+    'fields': CardFill;
 }
 /**
  * 
@@ -1761,6 +1862,46 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Fill a new card with AI
+         * @param {CardFillRequest} cardFillRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsFill: async (cardFillRequest: CardFillRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'cardFillRequest' is not null or undefined
+            assertParamExists('postApiV1CardsFill', 'cardFillRequest', cardFillRequest)
+            const localVarPath = `/api/v1/cards/fill`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(cardFillRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Explain a card with AI
          * @param {string} id 
@@ -2234,6 +2375,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Fill a new card with AI
+         * @param {CardFillRequest} cardFillRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1CardsFill200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1CardsFill(cardFillRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Explain a card with AI
          * @param {string} id 
@@ -2480,6 +2632,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1CardsAttachments(file?: File, options?: any): AxiosPromise<PostApiV1CardsAttachments201Response> {
             return localVarFp.postApiV1CardsAttachments(file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Fill a new card with AI
+         * @param {CardFillRequest} cardFillRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: any): AxiosPromise<PostApiV1CardsFill200Response> {
+            return localVarFp.postApiV1CardsFill(cardFillRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
@@ -2753,6 +2915,18 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1CardsAttachments(file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1CardsAttachments(file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+     * @summary Fill a new card with AI
+     * @param {CardFillRequest} cardFillRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1CardsFill(cardFillRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

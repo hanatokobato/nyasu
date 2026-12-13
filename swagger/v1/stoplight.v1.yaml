@@ -560,6 +560,35 @@ paths:
           $ref: '#/components/responses/error'
       security:
         - authorization: []
+  /api/v1/cards/fill:
+    post:
+      summary: Fill a new card with AI
+      description: |-
+        Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
+        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+      tags: []
+      operationId: post-api-v1-cards-fill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/card-fill-request'
+      responses:
+        '200':
+          $ref: '#/components/responses/card-fill'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards/attachments:
     post:
       summary: Upload card photo
@@ -834,6 +863,50 @@ components:
         - extra_example_en
         - extra_example_vi
         - cached
+    card-fill-request:
+      title: card-fill-request
+      type: object
+      description: What the admin typed on the new-card form. Only this text goes to the AI provider.
+      properties:
+        word:
+          type: string
+          minLength: 1
+          maxLength: 60
+        sentence:
+          type: string
+          maxLength: 300
+          description: 'The admin''s own example sentence; blank or absent when there is none'
+      required:
+        - word
+    card-fill:
+      title: card-fill
+      type: object
+      description: 'A draft of a new card''s `fields`, in the same shape as a card''s `fields`.'
+      properties:
+        word:
+          type: string
+        translate:
+          type: string
+          description: 'The word type in brackets, then the Vietnamese meaning, such as `(n) hành lý`'
+        spelling:
+          type: string
+          description: IPA between slashes
+        example:
+          type: object
+          properties:
+            sentence:
+              type: string
+              description: The typed sentence, unchanged, when there was one; otherwise written by the AI
+            translate:
+              type: string
+          required:
+            - sentence
+            - translate
+      required:
+        - word
+        - translate
+        - spelling
+        - example
     error-response:
       title: error-response
       type: object
@@ -873,6 +946,25 @@ components:
                 properties:
                   translation:
                     $ref: '#/components/schemas/card-translation'
+            required:
+              - success
+              - data
+    card-fill:
+      description: 'A draft of the new card''s fields; nothing is stored'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - fields
+                properties:
+                  fields:
+                    $ref: '#/components/schemas/card-fill'
             required:
               - success
               - data
