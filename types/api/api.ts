@@ -1111,6 +1111,38 @@ export interface PostApiV1Decks200ResponseData {
 /**
  * 
  * @export
+ * @interface PostApiV1DecksIdSuggestions200Response
+ */
+export interface PostApiV1DecksIdSuggestions200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1DecksIdSuggestions200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1DecksIdSuggestions200ResponseData}
+     * @memberof PostApiV1DecksIdSuggestions200Response
+     */
+    'data': PostApiV1DecksIdSuggestions200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1DecksIdSuggestions200ResponseData
+ */
+export interface PostApiV1DecksIdSuggestions200ResponseData {
+    /**
+     * 
+     * @type {Array<CardFill>}
+     * @memberof PostApiV1DecksIdSuggestions200ResponseData
+     */
+    'suggestions': Array<CardFill>;
+}
+/**
+ * 
+ * @export
  * @interface PutApiV1CardsIdRequestContent
  */
 export interface PutApiV1CardsIdRequestContent {
@@ -1214,6 +1246,25 @@ export interface PutApiV1CardsLearningRequest {
      * @memberof PutApiV1CardsLearningRequest
      */
     'failed_cards'?: Array<string>;
+}
+/**
+ * What the admin sent with a press. Only this text and the deck\'s name, description and words go to the AI provider.
+ * @export
+ * @interface WordSuggestionsRequest
+ */
+export interface WordSuggestionsRequest {
+    /**
+     * The admin\'s request, such as `IELTS 6, du lịch`; blank or absent when there is none
+     * @type {string}
+     * @memberof WordSuggestionsRequest
+     */
+    'hint'?: string;
+    /**
+     * The words already shown on the page
+     * @type {Array<string>}
+     * @memberof WordSuggestionsRequest
+     */
+    'exclude'?: Array<string>;
 }
 
 /**
@@ -2033,6 +2084,48 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Suggest words for a deck with AI
+         * @param {string} id 
+         * @param {WordSuggestionsRequest} [wordSuggestionsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdSuggestions: async (id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('postApiV1DecksIdSuggestions', 'id', id)
+            const localVarPath = `/api/v1/decks/{id}/suggestions`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(wordSuggestionsRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Update card
          * @param {string} id 
@@ -2421,6 +2514,18 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Suggest words for a deck with AI
+         * @param {string} id 
+         * @param {WordSuggestionsRequest} [wordSuggestionsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1DecksIdSuggestions200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Update card
          * @param {string} id 
@@ -2674,6 +2779,17 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1Decks(name: string, description?: string, file?: File, options?: any): AxiosPromise<PostApiV1Decks200Response> {
             return localVarFp.postApiV1Decks(name, description, file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Suggest words for a deck with AI
+         * @param {string} id 
+         * @param {WordSuggestionsRequest} [wordSuggestionsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: any): AxiosPromise<PostApiV1DecksIdSuggestions200Response> {
+            return localVarFp.postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -2965,6 +3081,19 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1Decks(name: string, description?: string, file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1Decks(name, description, file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+     * @summary Suggest words for a deck with AI
+     * @param {string} id 
+     * @param {WordSuggestionsRequest} [wordSuggestionsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

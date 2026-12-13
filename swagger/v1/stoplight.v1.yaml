@@ -226,6 +226,42 @@ paths:
             schema:
               type: object
               properties: {}
+  '/api/v1/decks/{id}/suggestions':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    post:
+      summary: Suggest words for a deck with AI
+      description: |-
+        Suggests up to 10 English words that fit the deck and the admin's request and are in no deck yet, each as a draft of a card's fields in the deck's sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards.
+        Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+      tags: []
+      operationId: post-api-v1-decks-id-suggestions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/word-suggestions-request'
+      responses:
+        '200':
+          $ref: '#/components/responses/word-suggestions'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards:
     get:
       summary: Get cards list
@@ -907,6 +943,22 @@ components:
         - translate
         - spelling
         - example
+    word-suggestions-request:
+      title: word-suggestions-request
+      type: object
+      description: 'What the admin sent with a press. Only this text and the deck''s name, description and words go to the AI provider.'
+      properties:
+        hint:
+          type: string
+          maxLength: 100
+          description: 'The admin''s request, such as `IELTS 6, du lịch`; blank or absent when there is none'
+        exclude:
+          type: array
+          maxItems: 200
+          description: The words already shown on the page
+          items:
+            type: string
+            maxLength: 60
     error-response:
       title: error-response
       type: object
@@ -965,6 +1017,28 @@ components:
                 properties:
                   fields:
                     $ref: '#/components/schemas/card-fill'
+            required:
+              - success
+              - data
+    word-suggestions:
+      description: 'Up to 10 suggestions, each a draft of a card''s fields; nothing is stored'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - suggestions
+                properties:
+                  suggestions:
+                    type: array
+                    maxItems: 10
+                    items:
+                      $ref: '#/components/schemas/card-fill'
             required:
               - success
               - data
