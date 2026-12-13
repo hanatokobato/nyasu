@@ -13,8 +13,13 @@ import '@uiw/react-md-editor/dist/markdown-editor.css';
 import '@uiw/react-markdown-preview/dist/markdown.css';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Card as ICard, PostApiV1CardsRequestContent } from '@/types/api';
+import {
+  CardFill,
+  Card as ICard,
+  PostApiV1CardsRequestContent,
+} from '@/types/api';
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
+import { useCardFill } from '@/hooks/cards/useCardFill';
 
 interface IProps {
   card?: ICard;
@@ -29,11 +34,27 @@ interface IFormInputs {
   example_translate: string;
 }
 
+// The card's two faces, built from the boxes. Typing and filling with AI both
+// use these, so the faces read the same either way.
+const frontOf = (values: Partial<IFormInputs>) => values.example ?? '';
+const backOf = (values: Partial<IFormInputs>) =>
+  `<h1>${values.word}</h1>\r\n\r\n${values.spelling}\r\n\r\n**${values.translate}**`;
+
+// The boxes the AI can fill, with where each one's text comes from.
+const FILLED_BY_AI: [keyof IFormInputs, (fields: CardFill) => string][] = [
+  ['translate', (fields) => fields.translate],
+  ['spelling', (fields) => fields.spelling],
+  ['example', (fields) => fields.example.sentence],
+  ['example_translate', (fields) => fields.example.translate],
+];
+
 const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const {
     handleSubmit,
     register,
     watch,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<IFormInputs>({
     defaultValues: {
@@ -54,6 +75,8 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   );
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
+  const { loading: filling, fill } = useCardFill();
+  const fillBlocked = filling || (watch('word') ?? '').trim() === '';
 
   const onChooseImageAttachment = useCallback(
     async (state: TextState, api: TextAreaTextApi) => {
@@ -150,6 +173,28 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     [card?.id, createCard, updateCard, content, deckId, router]
   );
 
+  // The admin may type while the AI writes, so the boxes are read again when
+  // the answer comes, and only the ones still empty are filled.
+  const fillWithAi = useCallback(async () => {
+    const typed = getValues();
+    const fields = await fill(typed.word.trim(), (typed.example ?? '').trim());
+    if (!fields) return;
+    const empty = FILLED_BY_AI.filter(
+      ([name]) => (getValues(name) ?? '').trim() === ''
+    );
+    empty.forEach(([name, textOf]) =>
+      setValue(name, textOf(fields), { shouldDirty: true, shouldValidate: true })
+    );
+    // The watch below acts on typing only, so the faces the filled boxes feed
+    // are rebuilt here, the same way typing rebuilds them.
+    const filled = empty.map(([name]) => name);
+    const values = getValues();
+    if (filled.includes('example'))
+      setContent((cur) => ({ ...cur, front: frontOf(values) }));
+    if (filled.includes('translate') || filled.includes('spelling'))
+      setContent((cur) => ({ ...cur, back: backOf(values) }));
+  }, [fill, getValues, setValue]);
+
   useEffect(() => {
     if (audio) {
       audio.play();
@@ -163,12 +208,10 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
           case 'word':
           case 'spelling':
           case 'translate':
-            const backContent = `<h1>${value.word}</h1>\r\n\r\n${value.spelling}\r\n\r\n**${value.translate}**`;
-            setContent((cur) => ({ ...cur, back: backContent ?? '' }));
+            setContent((cur) => ({ ...cur, back: backOf(value) }));
             break;
           case 'example':
-            const frontContent = value.example;
-            setContent((cur) => ({ ...cur, front: frontContent ?? '' }));
+            setContent((cur) => ({ ...cur, front: frontOf(value) }));
             break;
         }
       }
@@ -207,6 +250,22 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 errors.word ? 'border-red-400 focus:ring-red-300' : ''
               } bg-white px-5 py-2.5 text-gray-700 focus:outline-none focus:ring`}
             />
+
+            {/* Thêm thẻ only: the edit form always has a card. aria-disabled,
+                not disabled: a disabled button loses the focus, and after a
+                failed try the admin should be able to press again. */}
+            {!card?.id && (
+              <button
+                type="button"
+                onClick={fillBlocked ? undefined : fillWithAi}
+                aria-disabled={fillBlocked}
+                className={`mt-2 rounded-lg border border-green-600 px-4 py-1.5 text-sm font-semibold text-green-700 transition ease-in duration-200 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${
+                  filling ? 'cursor-wait' : 'aria-disabled:cursor-not-allowed'
+                }`}
+              >
+                {filling ? 'Đang điền…' : 'Điền bằng AI'}
+              </button>
+            )}
 
             <p className="mt-3 text-xs text-red-400">
               {errors.word?.type === 'required' && 'This is required field.'}
