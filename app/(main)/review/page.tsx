@@ -29,6 +29,9 @@ interface IReviewReviewing extends ICard {
   attemptCount: number;
 }
 
+// Each question shows one of these, picked at random.
+const QUESTION_TYPES = ['translate', 'fillblank', 'freeinput', 'fillinput'];
+
 const Review = () => {
   const router = useRouter();
   const [selectedAnswer, setSelectedAnswer] = useState<string>();
@@ -79,12 +82,12 @@ const Review = () => {
 
   const quizType = useMemo(() => {
     if (reviews.length > 0) {
-      return sample([
-        'translate',
-        'fillblank',
-        'freeinput',
-        'fillinput',
-      ]) as string;
+      // The listening question plays the card's audio, so a card without audio
+      // never gets it.
+      const types = reviews[0].audioUrl
+        ? QUESTION_TYPES
+        : QUESTION_TYPES.filter((type) => type !== 'freeinput');
+      return sample(types) as string;
     }
   }, [reviews]);
 
