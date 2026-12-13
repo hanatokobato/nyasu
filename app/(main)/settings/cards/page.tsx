@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { AiFillFileAdd, AiFillDelete } from 'react-icons/ai';
+import { AiFillFileAdd, AiFillDelete, AiOutlineBulb } from 'react-icons/ai';
 import { TfiMoreAlt } from 'react-icons/tfi';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { toast, ToastContainer } from 'react-toastify';
@@ -62,7 +62,7 @@ const Cards = () => {
     <>
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="mb-8">
-        <div className="flex justify-between p-4 m-auto bg-white rounded-lg shadow w-96">
+        <div className="flex flex-wrap justify-between gap-2 p-4 m-auto bg-white rounded-lg shadow w-full max-w-lg">
           <div>
             <Link href={`/settings/decks/${deckId}`}>
               <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-white bg-yellow-300">
@@ -71,16 +71,31 @@ const Cards = () => {
             </Link>
           </div>
 
-          <button
-            type="button"
-            className="py-2 px-4 flex justify-center items-center  bg-green-500 hover:bg-green-700 focus:ring-green-500 focus:ring-offset-green-200 text-white transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2  rounded-full"
-            onClick={() => router.push(`/settings/cards/new?deck_id=${deckId}`)}
-          >
-            <div className="flex items-center justify-center">
-              <AiFillFileAdd />
-              <span className="ml-2">Thêm thẻ</span>
-            </div>
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="py-1.5 px-4 flex justify-center items-center border-2 border-green-500 bg-white hover:bg-green-50 focus:ring-green-500 focus:ring-offset-green-200 text-green-700 transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full"
+              onClick={() =>
+                router.push(`/settings/cards/suggest?deck_id=${deckId}`)
+              }
+            >
+              <div className="flex items-center justify-center">
+                <AiOutlineBulb />
+                <span className="ml-2">Gợi ý từ bằng AI</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="py-2 px-4 flex justify-center items-center  bg-green-500 hover:bg-green-700 focus:ring-green-500 focus:ring-offset-green-200 text-white transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2  rounded-full"
+              onClick={() => router.push(`/settings/cards/new?deck_id=${deckId}`)}
+            >
+              <div className="flex items-center justify-center">
+                <AiFillFileAdd />
+                <span className="ml-2">Thêm thẻ</span>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
 

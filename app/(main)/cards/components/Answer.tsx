@@ -78,17 +78,20 @@ const Answer = ({ card, isCorrect }: IProps) => {
             <div id="cover-answer"></div>
           </div>
           <div className="w-1/6 text-center mt-6 mb-6">
-            <div className="text-center">
-              <button className="btn-answer-icon-error" onClick={playAudio}>
-                <Image
-                  alt=""
-                  width={60}
-                  height={60}
-                  className="icon-btn-answer"
-                  src="/sound.svg"
-                />
-              </button>
-            </div>
+            {/* A card without audio has nothing to play. */}
+            {card.audioUrl && (
+              <div className="text-center">
+                <button className="btn-answer-icon-error" onClick={playAudio}>
+                  <Image
+                    alt=""
+                    width={60}
+                    height={60}
+                    className="icon-btn-answer"
+                    src="/sound.svg"
+                  />
+                </button>
+              </div>
+            )}
             <div className="text-center mt-2">
               <button
                 className="btn-answer-icon-error"
