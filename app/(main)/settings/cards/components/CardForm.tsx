@@ -20,6 +20,7 @@ import {
 } from '@/types/api';
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
+import { backOf, frontOf } from '@/lib/cardFaces';
 
 interface IProps {
   card?: ICard;
@@ -33,12 +34,6 @@ interface IFormInputs {
   example: string;
   example_translate: string;
 }
-
-// The card's two faces, built from the boxes. Typing and filling with AI both
-// use these, so the faces read the same either way.
-const frontOf = (values: Partial<IFormInputs>) => values.example ?? '';
-const backOf = (values: Partial<IFormInputs>) =>
-  `<h1>${values.word}</h1>\r\n\r\n${values.spelling}\r\n\r\n**${values.translate}**`;
 
 // The boxes the AI can fill, with where each one's text comes from.
 const FILLED_BY_AI: [keyof IFormInputs, (fields: CardFill) => string][] = [
