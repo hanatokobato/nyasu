@@ -531,6 +531,35 @@ paths:
         id: fj92i4ghidpdg
       security:
         - authorization: []
+  '/api/v1/cards/{id}/translation':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    post:
+      summary: Explain a card with AI
+      description: |-
+        Explains the card's word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`).
+        Errors: 404 unknown card; 429 the provider's free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+      tags: []
+      operationId: post-api-v1-cards-id-translation
+      responses:
+        '200':
+          $ref: '#/components/responses/card-translation'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards/attachments:
     post:
       summary: Upload card photo
@@ -774,11 +803,85 @@ components:
         - id
         - content
         - fields
+    card-translation:
+      title: card-translation
+      type: object
+      description: 'AI explanation of a card. `word` and `example_en` repeat the card''s own text; the other five fields are written by the AI.'
+      properties:
+        word:
+          type: string
+        ipa:
+          type: string
+        meaning_vi:
+          type: string
+        example_en:
+          type: string
+        example_vi:
+          type: string
+        extra_example_en:
+          type: string
+        extra_example_vi:
+          type: string
+        cached:
+          type: boolean
+          description: true when the answer came from the cache (no AI call)
+      required:
+        - word
+        - ipa
+        - meaning_vi
+        - example_en
+        - example_vi
+        - extra_example_en
+        - extra_example_vi
+        - cached
+    error-response:
+      title: error-response
+      type: object
+      properties:
+        success:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              message:
+                type: string
+            required:
+              - message
+      required:
+        - success
+        - errors
   securitySchemes:
     authorization:
       type: http
       scheme: bearer
   responses:
+    card-translation:
+      description: 'The card''s AI explanation, from the cache when `cached` is true'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - translation
+                properties:
+                  translation:
+                    $ref: '#/components/schemas/card-translation'
+            required:
+              - success
+              - data
+    error:
+      description: Error envelope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/error-response'
     current-user:
       description: Example response
       content:

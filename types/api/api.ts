@@ -130,6 +130,61 @@ export interface CardFieldsExample {
     'translate'?: string;
 }
 /**
+ * AI explanation of a card. `word` and `example_en` repeat the card\'s own text; the other five fields are written by the AI.
+ * @export
+ * @interface CardTranslation
+ */
+export interface CardTranslation {
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'word': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'ipa': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'meaning_vi': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'example_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'example_vi': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'extra_example_en': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CardTranslation
+     */
+    'extra_example_vi': string;
+    /**
+     * true when the answer came from the cache (no AI call)
+     * @type {boolean}
+     * @memberof CardTranslation
+     */
+    'cached': boolean;
+}
+/**
  * 
  * @export
  * @interface CurrentUser
@@ -248,6 +303,38 @@ export interface DeleteApiV1AuthLogout200Response {
      * @memberof DeleteApiV1AuthLogout200Response
      */
     'success': boolean;
+}
+/**
+ * 
+ * @export
+ * @interface ErrorResponse
+ */
+export interface ErrorResponse {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof ErrorResponse
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {Array<ErrorResponseErrorsInner>}
+     * @memberof ErrorResponse
+     */
+    'errors': Array<ErrorResponseErrorsInner>;
+}
+/**
+ * 
+ * @export
+ * @interface ErrorResponseErrorsInner
+ */
+export interface ErrorResponseErrorsInner {
+    /**
+     * 
+     * @type {string}
+     * @memberof ErrorResponseErrorsInner
+     */
+    'message': string;
 }
 /**
  * 
@@ -748,6 +835,38 @@ export interface PostApiV1CardsAttachments201ResponseDataAttachment {
      * @memberof PostApiV1CardsAttachments201ResponseDataAttachment
      */
     'path': string;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsIdTranslation200Response
+ */
+export interface PostApiV1CardsIdTranslation200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1CardsIdTranslation200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1CardsIdTranslation200ResponseData}
+     * @memberof PostApiV1CardsIdTranslation200Response
+     */
+    'data': PostApiV1CardsIdTranslation200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsIdTranslation200ResponseData
+ */
+export interface PostApiV1CardsIdTranslation200ResponseData {
+    /**
+     * 
+     * @type {CardTranslation}
+     * @memberof PostApiV1CardsIdTranslation200ResponseData
+     */
+    'translation': CardTranslation;
 }
 /**
  * 
@@ -1642,6 +1761,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Explain a card with AI
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsIdTranslation: async (id: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('postApiV1CardsIdTranslation', 'id', id)
+            const localVarPath = `/api/v1/cards/{id}/translation`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Add learning
          * @param {PostApiV1CardsLearningRequest} [postApiV1CardsLearningRequest] 
@@ -2077,6 +2234,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Explain a card with AI
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1CardsIdTranslation(id: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1CardsIdTranslation200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1CardsIdTranslation(id, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Add learning
          * @param {PostApiV1CardsLearningRequest} [postApiV1CardsLearningRequest] 
@@ -2312,6 +2480,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1CardsAttachments(file?: File, options?: any): AxiosPromise<PostApiV1CardsAttachments201Response> {
             return localVarFp.postApiV1CardsAttachments(file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * @summary Explain a card with AI
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsIdTranslation(id: string, options?: any): AxiosPromise<PostApiV1CardsIdTranslation200Response> {
+            return localVarFp.postApiV1CardsIdTranslation(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -2575,6 +2753,18 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1CardsAttachments(file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1CardsAttachments(file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+     * @summary Explain a card with AI
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1CardsIdTranslation(id: string, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1CardsIdTranslation(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

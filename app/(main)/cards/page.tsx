@@ -177,7 +177,7 @@ const Cards = () => {
         </div>
         {learningCards.length > 0 &&
           learningCards[0].currentAnswer !== undefined && (
-            <div className="mt-20">
+            <div className="mt-20 pb-40">
               <Answer
                 card={learningCards[0]}
                 isCorrect={learningCards[0].currentAnswer}

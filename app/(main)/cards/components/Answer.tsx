@@ -1,6 +1,7 @@
 import { Card as ICard } from '@/types/api';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useState } from 'react';
+import AiTranslation from './AiTranslation';
 
 interface IProps {
   card: ICard;
@@ -71,6 +72,8 @@ const Answer = ({ card, isCorrect }: IProps) => {
                   {card.fields.example.translate}
                 </p>
               )}
+
+              <AiTranslation key={card.id} cardId={card.id} />
             </div>
             <div id="cover-answer"></div>
           </div>
