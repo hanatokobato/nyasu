@@ -1427,8 +1427,15 @@ components:
                     x-stoplight:
                       id: roubgo8rxrad5
                     format: date-time
+                  streak_days:
+                    type: integer
+                    description: Days in a row with study; 0 after a whole day without study.
+                  studied_today:
+                    type: boolean
                 required:
                   - word_levels
                   - curr_review_count
                   - wait_review_count
                   - upcoming
+                  - streak_days
+                  - studied_today
