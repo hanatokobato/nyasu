@@ -6,6 +6,7 @@ import '@uiw/react-md-editor/dist/markdown-editor.css';
 import '@uiw/react-markdown-preview/dist/markdown.css';
 import { CardFill } from '@/types/api';
 import { backOf, frontOf } from '@/lib/cardFaces';
+import { sanitizePlugins } from '@/lib/markdown';
 
 export interface DraftBoxes {
   word: string;
@@ -132,6 +133,7 @@ const DraftCard: React.FC<IProps> = ({
           onChange={(value) => onFace(draft.id, which, value ?? '')}
           commands={FACE_COMMANDS}
           textareaProps={{ 'aria-label': label }}
+          previewOptions={{ rehypePlugins: sanitizePlugins }}
         />
       </div>
     </div>

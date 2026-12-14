@@ -4,6 +4,7 @@ import DropDownMenu from '@/app/components/DropDownMenu';
 import { useCards } from '@/hooks/cards/useCards';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { Card as ICard } from '@/types/api';
+import { sanitizePlugins } from '@/lib/markdown';
 import MDEditor from '@uiw/react-md-editor';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -141,7 +142,10 @@ const Cards = () => {
                     href={`/settings/cards/${card.id}`}
                     className="w-full h-full"
                   >
-                    <MDEditor.Markdown source={card.content.front} />
+                    <MDEditor.Markdown
+                      source={card.content.front}
+                      rehypePlugins={sanitizePlugins}
+                    />
                   </Link>
                 </div>
               </li>

@@ -4,6 +4,7 @@ import MDEditor from '@uiw/react-md-editor';
 import Image from 'next/image';
 import { useMount } from 'react-use';
 import { Card as ICard } from '@/types/api';
+import { sanitizePlugins } from '@/lib/markdown';
 
 interface IProps {
   card: ICard;
@@ -72,7 +73,10 @@ const Card = ({ card }: IProps) => {
         className={`${styles.card__side} ${styles['card__side--front']}`}
       >
         <div className={styles.card__details}>
-          <MDEditor.Markdown source={card.content.front} />
+          <MDEditor.Markdown
+            source={card.content.front}
+            rehypePlugins={sanitizePlugins}
+          />
         </div>
       </div>
       <div
@@ -80,7 +84,10 @@ const Card = ({ card }: IProps) => {
         className={`${styles.card__side} ${styles['card__side--back']} ${styles['card__side--back-1']} flex justify-center items-center`}
       >
         <div className={styles.card__details}>
-          <MDEditor.Markdown source={card.content.back} />
+          <MDEditor.Markdown
+            source={card.content.back}
+            rehypePlugins={sanitizePlugins}
+          />
         </div>
       </div>
     </div>
