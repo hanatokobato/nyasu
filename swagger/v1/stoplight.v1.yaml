@@ -88,6 +88,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/delete-success'
+        '401':
+          $ref: '#/components/responses/unauthorized'
       x-stoplight:
         id: b98rxfdk5p5v8
       security:
