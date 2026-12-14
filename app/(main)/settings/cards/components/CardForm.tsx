@@ -21,6 +21,7 @@ import {
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
 import { backOf, frontOf } from '@/lib/cardFaces';
+import { sanitizePlugins } from '@/lib/markdown';
 
 interface IProps {
   card?: ICard;
@@ -339,6 +340,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                   onChange={(val) =>
                     setContent((cur) => ({ ...cur, front: val ?? '' }))
                   }
+                  previewOptions={{ rehypePlugins: sanitizePlugins }}
                   commands={[
                     ...commands
                       .getCommands()
@@ -359,6 +361,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                   onChange={(val) =>
                     setContent((cur) => ({ ...cur, back: val ?? '' }))
                   }
+                  previewOptions={{ rehypePlugins: sanitizePlugins }}
                   commands={[
                     ...commands
                       .getCommands()

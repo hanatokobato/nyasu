@@ -1,12 +1,22 @@
 import { Card as ICard } from '@/types/api';
 import Image from 'next/image';
-import React, { useCallback, useEffect } from 'react';
+import React, { Fragment, useCallback, useEffect } from 'react';
 import styles from './Question.module.scss';
 
 interface IProps {
   card: ICard;
   quizType: string;
 }
+
+// Puts `mark` in place of each **word** mark, as React nodes so that card text
+// is never parsed as HTML.
+const markSentence = (sentence: string, mark: React.ReactNode) =>
+  sentence.split(/\*\*.*?\*\*/).map((text, i) => (
+    <Fragment key={i}>
+      {i > 0 && mark}
+      {text}
+    </Fragment>
+  ));
 
 const Question = ({ card, quizType }: IProps) => {
   const playAudio = useCallback(
@@ -18,22 +28,16 @@ const Question = ({ card, quizType }: IProps) => {
     [card.audioUrl]
   );
 
-  let question: JSX.Element | string = '';
-  let replaceText;
+  let question: React.ReactNode = '';
   switch (quizType) {
     case 'translate':
-      replaceText = `<span class="border-black border-b">${card.fields.word}</span>`;
-      question = card.fields.example.sentence.replace(
-        /\*\*.*?\*\*/g,
-        replaceText
+      question = markSentence(
+        card.fields.example.sentence,
+        <span className="border-black border-b">{card.fields.word}</span>
       );
       break;
     case 'fillblank':
-      replaceText = '______';
-      question = card.fields.example.sentence.replace(
-        /\*\*.*?\*\*/g,
-        replaceText
-      );
+      question = markSentence(card.fields.example.sentence, '______');
       break;
     case 'freeinput':
       question = (
@@ -72,10 +76,7 @@ const Question = ({ card, quizType }: IProps) => {
       {['translate', 'fillblank'].includes(quizType) && (
         <div className={`rounded-3xl p-1.5 ${styles['box-question']}`}>
           <div className="text-center bg-white px-6 py-4 rounded-2xl">
-            <p
-              className="font-bold"
-              dangerouslySetInnerHTML={{ __html: question }}
-            ></p>
+            <p className="font-bold">{question}</p>
           </div>
         </div>
       )}
