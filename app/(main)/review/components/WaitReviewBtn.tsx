@@ -14,6 +14,7 @@ interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const WaitReviewBtn = ({ date }: IProps) => {
   const router = useRouter();
   const renderer: CountdownRendererFn = ({
+    days,
     hours,
     minutes,
     seconds,
@@ -21,6 +22,9 @@ const WaitReviewBtn = ({ date }: IProps) => {
   }) => {
     if (completed) {
       router.refresh();
+    } else if (days > 0) {
+      // hours leaves out whole days, which reviews now often wait.
+      return `${days} ngày ${hours} giờ`;
     } else {
       return (
         <>
