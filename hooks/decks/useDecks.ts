@@ -17,6 +17,7 @@ interface IDeckParams {
 
 const useDecks = () => {
   const [decks, setDecks] = useState<DeckListItem[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
   const [deck, setDeck] = useState<DeckDetail>();
 
@@ -25,6 +26,18 @@ const useDecks = () => {
       const response: AxiosResponse<GetApiV1Decks200Response> =
         await apiClient.getApiV1Decks(page, perPage, search);
       setDecks(response.data.data.decks);
+      setCurrentPage(response.data.data.page);
+      setTotalPage(response.data.data.total_page);
+    },
+    []
+  );
+
+  const loadMoreDecks = useCallback(
+    async (page: number, perPage: number = 10) => {
+      const response: AxiosResponse<GetApiV1Decks200Response> =
+        await apiClient.getApiV1Decks(page, perPage);
+      setDecks((currentDecks) => currentDecks.concat(response.data.data.decks));
+      setCurrentPage(response.data.data.page);
       setTotalPage(response.data.data.total_page);
     },
     []
@@ -62,9 +75,11 @@ const useDecks = () => {
 
   return {
     decks,
+    currentPage,
     totalPage,
     deck,
     loadDecks,
+    loadMoreDecks,
     loadDeck,
     createDeck,
     updateDeck,
