@@ -2,6 +2,7 @@ import { AxiosResponse } from 'axios';
 import Link from 'next/link';
 import LearnButton from '../components/buttons/Button';
 import Chart from './review/components/Chart';
+import StudyStreak from './review/components/StudyStreak';
 import WaitReviewBtn from './review/components/WaitReviewBtn';
 import { getServerSession, Session } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
@@ -18,9 +19,7 @@ const getData = async (session: Session) => {
     await apiClient.getApiV1LearningStatistic({
       headers: { Authorization: `Bearer ${session.user.auth_token}` },
     });
-  const { word_levels, wait_review_count, curr_review_count, upcoming } =
-    response.data.data!;
-  return { word_levels, wait_review_count, curr_review_count, upcoming };
+  return response.data.data!;
 };
 
 const Home = async () => {
@@ -43,10 +42,17 @@ const Home = async () => {
     </div>
   );
   if (session) {
-    const { word_levels, wait_review_count, curr_review_count, upcoming } =
-      await getData(session);
+    const {
+      word_levels,
+      wait_review_count,
+      curr_review_count,
+      upcoming,
+      streak_days,
+      studied_today,
+    } = await getData(session);
     content = (
       <>
+        <StudyStreak streakDays={streak_days} studiedToday={studied_today} />
         <Chart wordLevels={word_levels} />
         <div className="text-center mt-12">
           {wait_review_count > 0 && (

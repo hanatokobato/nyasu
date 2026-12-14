@@ -670,6 +670,18 @@ export interface GetApiV1LearningStatistic200ResponseData {
      * @memberof GetApiV1LearningStatistic200ResponseData
      */
     'upcoming': string;
+    /**
+     * Days in a row with study; 0 after a whole day without study.
+     * @type {number}
+     * @memberof GetApiV1LearningStatistic200ResponseData
+     */
+    'streak_days': number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1LearningStatistic200ResponseData
+     */
+    'studied_today': boolean;
 }
 /**
  * 
