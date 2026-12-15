@@ -95,13 +95,13 @@ const SettingsDecks = () => {
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200"
+                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200 max-sm:hidden"
                   >
                     Mô tả
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200"
+                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200 max-sm:hidden"
                   >
                     Tạo lúc
                   </th>
@@ -134,12 +134,12 @@ const SettingsDecks = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200 max-sm:hidden">
                       <p className="text-gray-900 whitespace-no-wrap">
                         {deck.description}
                       </p>
                     </td>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200 max-sm:hidden">
                       {deck.created_at && (
                         <p className="text-gray-900 whitespace-no-wrap">
                           {new Date(deck.created_at).toLocaleDateString(
@@ -151,7 +151,7 @@ const SettingsDecks = () => {
                     <td className="px-5 py-5 text-sm bg-white border-b border-gray-200">
                       <div className="flex items-center">
                         <Link href={`/settings/cards?deck_id=${deck.id}`}>
-                          <span className="px-4 py-1 flex items-center text-base rounded-full text-blue-600  bg-blue-200">
+                          <span className="px-4 py-1 flex items-center text-base rounded-full text-blue-600  bg-blue-200 max-sm:rounded-2xl">
                             <GiCardRandom className="mr-1" />
                             Các thẻ học
                           </span>

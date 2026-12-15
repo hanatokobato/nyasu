@@ -136,10 +136,10 @@ const Cards = () => {
   return (
     <div className="flex bg-slate-100 min-h-full-minus-header">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
-      <div className="flex-auto w-1/4"></div>
-      <div className="flex-auto w-2/3 bg-main-center relative">
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
+      <div className="flex-auto w-2/3 bg-main-center relative max-lg:w-full">
         <div className="flex justify-center flex-wrap mx-6 mt-2">
-          <div className="w-6/12 mt-10">
+          <div className="w-6/12 mt-10 max-lg:w-full">
             {learningCards.length > 0 && !learningCards[0].currentQuestion && (
               <Card card={learningCards[0]} />
             )}
@@ -170,14 +170,14 @@ const Cards = () => {
               )}
           </div>
         </div>
-        <div className="flex justify-center absolute w-full bottom-24">
+        <div className="flex justify-center absolute w-full bottom-24 max-lg:bottom-8">
           <LearnButton className="w-60" onClick={goNextHandler}>
             TIẾP TỤC
           </LearnButton>
         </div>
         {learningCards.length > 0 &&
           learningCards[0].currentAnswer !== undefined && (
-            <div className="mt-20 pb-40">
+            <div className="mt-20 pb-40 max-lg:mt-10 max-lg:mx-auto max-lg:max-w-xl max-lg:px-4">
               <Answer
                 card={learningCards[0]}
                 isCorrect={learningCards[0].currentAnswer}
@@ -185,7 +185,7 @@ const Cards = () => {
             </div>
           )}
       </div>
-      <div className="flex-auto w-1/4"></div>
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
     </div>
   );
 };

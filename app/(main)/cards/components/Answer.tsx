@@ -38,8 +38,8 @@ const Answer = ({ card, isCorrect }: IProps) => {
         }`}
       >
         <div className="flex flex-wrap div-answer-game">
-          <div className="w-5/6 mt-6 mb-6 relative">
-            <div className="ml-10">
+          <div className="w-5/6 mt-6 mb-6 relative max-lg:w-auto max-lg:flex-1 max-lg:min-w-0">
+            <div className="ml-10 max-lg:ml-5">
               <p
                 className="text-white font-bold text-xl mb-0"
                 id="answer-content-learn"
@@ -78,7 +78,7 @@ const Answer = ({ card, isCorrect }: IProps) => {
             </div>
             <div id="cover-answer"></div>
           </div>
-          <div className="w-1/6 text-center mt-6 mb-6">
+          <div className="w-1/6 text-center mt-6 mb-6 max-lg:w-auto max-lg:shrink-0 max-lg:px-3">
             {/* A card without audio has nothing to play. */}
             {card.audioUrl && (
               <div className="text-center">

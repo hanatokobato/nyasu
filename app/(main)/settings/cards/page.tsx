@@ -151,7 +151,7 @@ const Cards = () => {
             {cards.map((card) => (
               <li
                 key={card.id}
-                className="flex flex-col ml-4 mb-4 border-gray-400 w-60"
+                className="flex flex-col ml-4 mb-4 border-gray-400 w-60 max-sm:ml-0 max-sm:w-full"
               >
                 {card.audioUrl && (
                   <div className="flex items-center gap-3">

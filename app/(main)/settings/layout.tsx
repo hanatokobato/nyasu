@@ -7,9 +7,9 @@ export default function SettingsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-full-minus-header">
+    <div className="flex min-h-full-minus-header max-lg:flex-col">
       <SideBar />
-      <div className="container mx-auto pt-12 px-6">
+      <div className="container mx-auto pt-12 px-6 max-lg:pt-6 max-lg:px-4">
         {children}
         <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       </div>

@@ -39,10 +39,10 @@ const Login = () => {
     <div className="flex bg-slate-100 w-full h-screen justify-center">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <form
-        className="w-1/2 h-screen bg-white flex flex-col justify-center items-center"
+        className="w-1/2 h-screen bg-white flex flex-col justify-center items-center max-lg:w-full"
         onSubmit={handleSubmit(submitHandler)}
       >
-        <div className="w-7/12">
+        <div className="w-7/12 max-lg:w-full max-lg:max-w-sm max-lg:px-6">
           <div>
             <Input
               type="text"
