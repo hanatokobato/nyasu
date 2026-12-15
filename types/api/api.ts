@@ -729,6 +729,38 @@ export interface GetApiV1LearningStatistic200ResponseDataWordLevels {
 /**
  * 
  * @export
+ * @interface GetApiV1Reminders200Response
+ */
+export interface GetApiV1Reminders200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1Reminders200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {GetApiV1Reminders200ResponseData}
+     * @memberof GetApiV1Reminders200Response
+     */
+    'data': GetApiV1Reminders200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1Reminders200ResponseData
+ */
+export interface GetApiV1Reminders200ResponseData {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1Reminders200ResponseData
+     */
+    'enabled': boolean;
+}
+/**
+ * 
+ * @export
  * @interface PostApiV1AuthConfirmRequest
  */
 export interface PostApiV1AuthConfirmRequest {
@@ -1782,6 +1814,40 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Whether review reminders are on for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1Reminders: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/reminders`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Confirm the email address with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
          * @param {*} [options] Override http request option.
@@ -2232,6 +2298,40 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Turn review reminders off with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1RemindersUnsubscribe: async (postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/reminders/unsubscribe`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(postApiV1AuthConfirmRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Update card
          * @param {string} id 
          * @param {PutApiV1CardsIdRequestContent} [content] 
@@ -2376,6 +2476,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = localVarFormParams;
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Turn review reminders on or off
+         * @param {GetApiV1Reminders200ResponseData} [getApiV1Reminders200ResponseData] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1Reminders: async (getApiV1Reminders200ResponseData?: GetApiV1Reminders200ResponseData, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/reminders`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getApiV1Reminders200ResponseData, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -2527,6 +2665,16 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Whether review reminders are on for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1Reminders(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1Reminders200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1Reminders(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary Confirm the email address with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
          * @param {*} [options] Override http request option.
@@ -2653,6 +2801,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Turn review reminders off with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeleteApiV1AuthLogout200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary Update card
          * @param {string} id 
          * @param {PutApiV1CardsIdRequestContent} [content] 
@@ -2688,6 +2847,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          */
         async putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1Decks200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1DecksId(id, name, description, file, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @summary Turn review reminders on or off
+         * @param {GetApiV1Reminders200ResponseData} [getApiV1Reminders200ResponseData] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async putApiV1Reminders(getApiV1Reminders200ResponseData?: GetApiV1Reminders200ResponseData, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1Reminders200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1Reminders(getApiV1Reminders200ResponseData, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
     }
@@ -2823,6 +2993,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary Whether review reminders are on for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1Reminders(options?: any): AxiosPromise<GetApiV1Reminders200Response> {
+            return localVarFp.getApiV1Reminders(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Confirm the email address with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
          * @param {*} [options] Override http request option.
@@ -2938,6 +3117,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary Turn review reminders off with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: any): AxiosPromise<DeleteApiV1AuthLogout200Response> {
+            return localVarFp.postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Update card
          * @param {string} id 
          * @param {PutApiV1CardsIdRequestContent} [content] 
@@ -2971,6 +3160,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: any): AxiosPromise<PostApiV1Decks200Response> {
             return localVarFp.putApiV1DecksId(id, name, description, file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Turn review reminders on or off
+         * @param {GetApiV1Reminders200ResponseData} [getApiV1Reminders200ResponseData] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1Reminders(getApiV1Reminders200ResponseData?: GetApiV1Reminders200ResponseData, options?: any): AxiosPromise<GetApiV1Reminders200Response> {
+            return localVarFp.putApiV1Reminders(getApiV1Reminders200ResponseData, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -3129,6 +3328,17 @@ export class DefaultApi extends BaseAPI {
 
     /**
      * 
+     * @summary Whether review reminders are on for the current user
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1Reminders(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1Reminders(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary Confirm the email address with the emailed link
      * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
      * @param {*} [options] Override http request option.
@@ -3266,6 +3476,18 @@ export class DefaultApi extends BaseAPI {
 
     /**
      * 
+     * @summary Turn review reminders off with the emailed link
+     * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1RemindersUnsubscribe(postApiV1AuthConfirmRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary Update card
      * @param {string} id 
      * @param {PutApiV1CardsIdRequestContent} [content] 
@@ -3304,6 +3526,18 @@ export class DefaultApi extends BaseAPI {
      */
     public putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).putApiV1DecksId(id, name, description, file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Turn review reminders on or off
+     * @param {GetApiV1Reminders200ResponseData} [getApiV1Reminders200ResponseData] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public putApiV1Reminders(getApiV1Reminders200ResponseData?: GetApiV1Reminders200ResponseData, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).putApiV1Reminders(getApiV1Reminders200ResponseData, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

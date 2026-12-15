@@ -742,6 +742,63 @@ paths:
           in: query
           name: deck_id
           required: true
+  /api/v1/reminders:
+    get:
+      summary: Whether review reminders are on for the current user
+      operationId: get-api-v1-reminders
+      responses:
+        '200':
+          $ref: '#/components/responses/reminder-settings'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
+    put:
+      summary: Turn review reminders on or off
+      operationId: put-api-v1-reminders
+      responses:
+        '200':
+          $ref: '#/components/responses/reminder-settings'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/error'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+              required:
+                - enabled
+      security:
+        - authorization: []
+  /api/v1/reminders/unsubscribe:
+    post:
+      summary: Turn review reminders off with the emailed link
+      operationId: post-api-v1-reminders-unsubscribe
+      responses:
+        '200':
+          $ref: '#/components/responses/delete-success'
+        '400':
+          $ref: '#/components/responses/error'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: string
+                token:
+                  type: string
+              required:
+                - user
+                - token
 components:
   schemas:
     current-user:
@@ -1482,3 +1539,22 @@ components:
                   - upcoming
                   - streak_days
                   - studied_today
+    reminder-settings:
+      description: Whether review reminders are on
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  enabled:
+                    type: boolean
+                required:
+                  - enabled
+            required:
+              - success
+              - data
