@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LearnButton from '../components/buttons/Button';
 import Chart from './review/components/Chart';
 import StudyStreak from './review/components/StudyStreak';
+import ConfirmationSentNotice from '../components/ConfirmationSentNotice';
 import WaitReviewBtn from './review/components/WaitReviewBtn';
 import { getServerSession, Session } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
@@ -52,6 +53,7 @@ const Home = async () => {
     } = await getData(session);
     content = (
       <>
+        <ConfirmationSentNotice />
         <StudyStreak streakDays={streak_days} studiedToday={studied_today} />
         <Chart wordLevels={word_levels} />
         <div className="text-center mt-12">

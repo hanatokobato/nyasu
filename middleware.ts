@@ -2,7 +2,9 @@ import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
 
 const AUTH_PATHS = ['/auth/login', '/auth/register'];
-const PUBLIC_PATHS = ['/', '/auth/logout'].concat(AUTH_PATHS);
+const PUBLIC_PATHS = ['/', '/auth/logout', '/auth/confirm-email'].concat(
+  AUTH_PATHS
+);
 const ADMIN_PATHS = ['/settings'];
 
 export default withAuth(
@@ -39,5 +41,12 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ['/auth/:path*', '/settings/:path*', '/decks', '/review', '/cards'],
+  matcher: [
+    '/auth/:path*',
+    '/settings/:path*',
+    '/decks',
+    '/review',
+    '/cards',
+    '/account',
+  ],
 };

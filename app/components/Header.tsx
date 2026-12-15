@@ -85,6 +85,14 @@ const Header = () => {
                       </div>
                     </Link>
                   )}
+                  <Link
+                    href="/account"
+                    onClick={() => setIsOpenMenu((isOp) => !isOp)}
+                  >
+                    <div className="bg-yellow-400 border border-yellow-600 h-14 rounded-xl mt-4 flex justify-center items-center">
+                      <span>Tài khoản</span>
+                    </div>
+                  </Link>
                   {isLoggedIn && (
                     <Link
                       href="/auth/logout"
