@@ -381,6 +381,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 ref={audioAttachmentRef}
                 type="file"
                 accept="audio/*"
+                className="max-lg:max-w-full"
                 onChange={onChooseAudioAttachment}
               />
               {audio && (
@@ -417,7 +418,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
           type="file"
           accept="image/*"
           ref={imageAttachmentRef}
-          className="invisible"
+          className="invisible max-lg:max-w-full"
         />
       </form>
     </section>

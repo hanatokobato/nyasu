@@ -32,15 +32,15 @@ const Header = () => {
 
   return (
     <header className="bg-white border-b w-full absolute top-0 h-24">
-      <nav className="flex items-center justify-between h-full px-8 bg-stone-100">
-        <div className="flex items-center flex-shrink-0 text-white mr-6 w-1/4">
+      <nav className="flex items-center justify-between h-full px-8 bg-stone-100 max-lg:px-3">
+        <div className="flex items-center flex-shrink-0 text-white mr-6 w-1/4 max-lg:mr-2 max-lg:w-auto">
           <Image src="/logo.png" alt="logo" width={40} height={40} />
         </div>
         {isLoggedIn && (
           <div className="w-2/4 block flex-grow flex items-center w-auto h-full">
             <Link
               href="/"
-              className={`w-1/4 flex flex-col items-center justify-center h-full ${
+              className={`w-1/4 flex flex-col items-center justify-center h-full max-lg:w-auto max-lg:flex-1 max-lg:text-sm max-lg:whitespace-nowrap ${
                 pathname === '/review' || pathname === '/' ? 'bg-white' : ''
               }`}
             >
@@ -49,17 +49,17 @@ const Header = () => {
             </Link>
             <Link
               href="/decks"
-              className={`w-1/4 flex flex-col items-center justify-center h-full ${
+              className={`w-1/4 flex flex-col items-center justify-center h-full max-lg:w-auto max-lg:flex-1 max-lg:text-sm max-lg:whitespace-nowrap ${
                 pathname === '/decks' ? 'bg-white' : ''
               }`}
             >
               <Image src={learningImg} alt="" width={30} height={30} />
               Học từ mới
             </Link>
-            <div className="w-1/4"></div>
+            <div className="w-1/4 max-lg:hidden"></div>
           </div>
         )}
-        <div className="w-1/4 flex justify-end items-center">
+        <div className="w-1/4 flex justify-end items-center max-lg:w-auto max-lg:shrink-0 max-lg:ml-2">
           {!isLoggedIn && (
             <Link href="/auth/login">
               <span className="font-bold text-2xl text-yellow-500 ml-4">

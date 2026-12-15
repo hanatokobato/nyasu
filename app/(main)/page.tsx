@@ -75,13 +75,13 @@ const Home = async () => {
 
   return (
     <div className="flex bg-slate-100 min-h-full-minus-header">
-      <div className="flex-auto w-1/4"></div>
-      <div className="flex-auto w-2/3 bg-main-center relative">
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
+      <div className="flex-auto w-2/3 bg-main-center relative max-lg:w-full">
         <div className="flex justify-center flex-wrap mx-6 mt-2">
-          <div className="w-7/12 mt-20">{content}</div>
+          <div className="w-7/12 mt-20 max-lg:w-full max-lg:max-w-md max-lg:mt-10">{content}</div>
         </div>
       </div>
-      <div className="flex-auto w-1/4"></div>
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
     </div>
   );
 };

@@ -4,12 +4,12 @@ import { SiSteamdeck } from 'react-icons/si';
 const SideBar = () => {
   return (
     <div className="flex h-auto">
-      <div className="flex flex-col h-full p-3 bg-gray-800 shadow w-60">
-        <div className="space-y-3">
+      <div className="flex flex-col h-full p-3 bg-gray-800 shadow w-60 max-lg:w-full">
+        <div className="space-y-3 max-lg:flex max-lg:items-center max-lg:gap-6 max-lg:space-y-0">
           <div className="flex items-center">
             <h2 className="text-xl font-bold text-white">Quản lý</h2>
           </div>
-          <div className="relative">
+          <div className="relative max-lg:hidden">
             <span className="absolute inset-y-0 left-0 flex items-center py-4">
               <button
                 type="submit"
@@ -39,7 +39,7 @@ const SideBar = () => {
             />
           </div>
           <div className="flex-1">
-            <ul className="pt-2 pb-4 space-y-1 text-sm">
+            <ul className="pt-2 pb-4 space-y-1 text-sm max-lg:py-0">
               <li className="rounded-sm">
                 <Link
                   href="/settings/decks"

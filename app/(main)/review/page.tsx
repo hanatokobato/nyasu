@@ -157,12 +157,12 @@ const Review = () => {
   return (
     <div className="flex bg-slate-100 min-h-full-minus-header">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
-      <div className="flex-auto w-1/4"></div>
-      <div className="flex-auto w-2/3 bg-main-center relative">
-        <div className="mt-20">
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
+      <div className="flex-auto w-2/3 bg-main-center relative max-lg:w-full">
+        <div className="mt-20 max-lg:mt-10">
           <div className="relative">
             <div className="flex justify-center flex-wrap">
-              <div className="w-9/12">
+              <div className="w-9/12 max-lg:w-full max-lg:max-w-xl max-lg:px-4">
                 {reviews && reviews.length > 0 && (
                   <>
                     <Question card={reviews[0]} quizType={quizType ?? ''} />
@@ -223,7 +223,7 @@ const Review = () => {
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-between w-full mt-10">
+        <div className="flex flex-col justify-between w-full mt-10 max-lg:mx-auto max-lg:max-w-xl max-lg:px-4">
           {isSubmitted && (
             <div>
               <Answer
@@ -242,7 +242,7 @@ const Review = () => {
           </LearnButton>
         </div>
       </div>
-      <div className="flex-auto w-1/4"></div>
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
     </div>
   );
 };

@@ -37,10 +37,10 @@ const Decks = () => {
 
   return (
     <div className="flex bg-slate-100 min-h-full-minus-header">
-      <div className="flex-auto w-1/4"></div>
-      <div className="flex-auto w-1/2 bg-white">
-        <div className="flex justify-center flex-wrap mx-6 mt-2">
-          <div className="w-9/12 mt-10">
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
+      <div className="flex-auto w-1/2 bg-white max-lg:w-full">
+        <div className="flex justify-center flex-wrap mx-6 mt-2 max-lg:mx-4">
+          <div className="w-9/12 mt-10 max-lg:w-full max-lg:max-w-xl max-lg:mt-6">
             <InfiniteScroll
               dataLength={decks.length}
               next={loadNextPage}
@@ -62,7 +62,7 @@ const Decks = () => {
           </div>
         </div>
       </div>
-      <div className="flex-auto w-1/4"></div>
+      <div className="flex-auto w-1/4 max-lg:hidden"></div>
     </div>
   );
 };
