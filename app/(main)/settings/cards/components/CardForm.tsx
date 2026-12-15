@@ -22,6 +22,7 @@ import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
 import { backOf, frontOf } from '@/lib/cardFaces';
 import { sanitizePlugins } from '@/lib/markdown';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 
 interface IProps {
   card?: ICard;
@@ -69,6 +70,8 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const [audio, setAudio] = useState<HTMLAudioElement | undefined>(
     card?.audioUrl ? new Audio(card?.audioUrl) : undefined
   );
+  // A chosen file will replace the saved audio, so the saved audio's logo goes.
+  const [fileChosen, setFileChosen] = useState(false);
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
   const { loading: filling, fill } = useCardFill();
@@ -98,6 +101,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   );
 
   const onChooseAudioAttachment = useCallback(() => {
+    setFileChosen(!!audioAttachmentRef.current?.files?.length);
     if (audioAttachmentRef.current?.files?.length) {
       const previewUrl = URL.createObjectURL(
         audioAttachmentRef.current.files[0]
@@ -380,16 +384,22 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 onChange={onChooseAudioAttachment}
               />
               {audio && (
-                <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
-                  <Image
-                    src="/sound.svg"
-                    alt="sound"
-                    width={59}
-                    height={59}
-                    className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
-                    onClick={playAudio}
-                  />
-                </button>
+                // One row of its own, so the logo sits level with the button.
+                <span className="inline-flex items-center gap-3">
+                  <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
+                    <Image
+                      src="/sound.svg"
+                      alt="sound"
+                      width={59}
+                      height={59}
+                      className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
+                      onClick={playAudio}
+                    />
+                  </button>
+                  {!fileChosen && (
+                    <MerriamWebsterLogo audioSource={card?.audioSource} />
+                  )}
+                </span>
               )}
             </div>
           </div>

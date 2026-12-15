@@ -264,6 +264,31 @@ paths:
           $ref: '#/components/responses/error'
       security:
         - authorization: []
+  '/api/v1/decks/{id}/audio':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    post:
+      summary: Queue the deck's cards that need audio
+      description: |-
+        Queues every card of the deck that needs audio (it has none, or audio the API made for an earlier word) and isn't in the queue already, and answers at once with their number, which may be 0. The audio comes later, one card at a time: Merriam-Webster's recording of the exact word when it has one, otherwise a voice file. An uploaded file is never replaced.
+        Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 503 neither the dictionary settings nor the voice settings are set on the server. Nothing is queued in any of these cases.
+      tags: []
+      operationId: post-api-v1-decks-id-audio
+      responses:
+        '202':
+          $ref: '#/components/responses/deck-audio'
+        '401':
+          $ref: '#/components/responses/error'
+        '404':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards:
     get:
       summary: Get cards list
@@ -795,6 +820,18 @@ components:
           type: string
           x-stoplight:
             id: 3dw1twdyvoscc
+        cards_without_audio:
+          type: integer
+          minimum: 0
+          description: 'How many of the deck''s cards need audio and aren''t in the queue already: they have none, or audio the API made for an earlier word. Sent by GET /api/v1/decks/{id} only.'
+    audio-source:
+      title: audio-source
+      type: string
+      enum:
+        - merriam-webster
+        - ai
+        - upload
+      description: 'A Merriam-Webster recording or a voice file, which the API made, or a file the admin uploaded.'
     card:
       title: card
       x-stoplight:
@@ -866,6 +903,11 @@ components:
           type: string
           x-stoplight:
             id: lnszwqyahh9cw
+        audioSource:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/audio-source'
+          description: 'Where the audio came from. Null when the card has no audio.'
       required:
         - id
         - content
@@ -1041,6 +1083,26 @@ components:
                     maxItems: 10
                     items:
                       $ref: '#/components/schemas/card-fill'
+            required:
+              - success
+              - data
+    deck-audio:
+      description: 'How many of the deck''s cards this press added to the queue, which may be 0'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - queued
+                properties:
+                  queued:
+                    type: integer
+                    minimum: 0
             required:
               - success
               - data

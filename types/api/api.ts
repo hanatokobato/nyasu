@@ -24,6 +24,21 @@ import type { RequestArgs } from './base';
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError } from './base';
 
 /**
+ * A Merriam-Webster recording or a voice file, which the API made, or a file the admin uploaded.
+ * @export
+ * @enum {string}
+ */
+
+export const AudioSource = {
+    MerriamWebster: 'merriam-webster',
+    Ai: 'ai',
+    Upload: 'upload'
+} as const;
+
+export type AudioSource = typeof AudioSource[keyof typeof AudioSource];
+
+
+/**
  * 
  * @export
  * @interface Card
@@ -59,7 +74,15 @@ export interface Card {
      * @memberof Card
      */
     'audioUrl'?: string;
+    /**
+     * 
+     * @type {AudioSource}
+     * @memberof Card
+     */
+    'audioSource'?: AudioSource | null;
 }
+
+
 /**
  * 
  * @export
@@ -316,6 +339,12 @@ export interface DeckDetail {
      * @memberof DeckDetail
      */
     'description'?: string;
+    /**
+     * How many of the deck\'s cards need audio and aren\'t in the queue already: they have none, or audio the API made for an earlier word. Sent by GET /api/v1/decks/{id} only.
+     * @type {number}
+     * @memberof DeckDetail
+     */
+    'cards_without_audio'?: number;
 }
 /**
  * 
@@ -1119,6 +1148,38 @@ export interface PostApiV1Decks200ResponseData {
      * @memberof PostApiV1Decks200ResponseData
      */
     'deck': DeckDetail;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1DecksIdAudio202Response
+ */
+export interface PostApiV1DecksIdAudio202Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1DecksIdAudio202Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1DecksIdAudio202ResponseData}
+     * @memberof PostApiV1DecksIdAudio202Response
+     */
+    'data': PostApiV1DecksIdAudio202ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1DecksIdAudio202ResponseData
+ */
+export interface PostApiV1DecksIdAudio202ResponseData {
+    /**
+     * 
+     * @type {number}
+     * @memberof PostApiV1DecksIdAudio202ResponseData
+     */
+    'queued': number;
 }
 /**
  * 
@@ -2096,6 +2157,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Queues every card of the deck that needs audio (it has none, or audio the API made for an earlier word) and isn\'t in the queue already, and answers at once with their number, which may be 0. The audio comes later, one card at a time: Merriam-Webster\'s recording of the exact word when it has one, otherwise a voice file. An uploaded file is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 503 neither the dictionary settings nor the voice settings are set on the server. Nothing is queued in any of these cases.
+         * @summary Queue the deck\'s cards that need audio
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdAudio: async (id: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('postApiV1DecksIdAudio', 'id', id)
+            const localVarPath = `/api/v1/decks/{id}/audio`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Suggest words for a deck with AI
          * @param {string} id 
@@ -2526,6 +2625,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Queues every card of the deck that needs audio (it has none, or audio the API made for an earlier word) and isn\'t in the queue already, and answers at once with their number, which may be 0. The audio comes later, one card at a time: Merriam-Webster\'s recording of the exact word when it has one, otherwise a voice file. An uploaded file is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 503 neither the dictionary settings nor the voice settings are set on the server. Nothing is queued in any of these cases.
+         * @summary Queue the deck\'s cards that need audio
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1DecksIdAudio(id: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1DecksIdAudio202Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1DecksIdAudio(id, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Suggest words for a deck with AI
          * @param {string} id 
@@ -2791,6 +2901,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1Decks(name: string, description?: string, file?: File, options?: any): AxiosPromise<PostApiV1Decks200Response> {
             return localVarFp.postApiV1Decks(name, description, file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Queues every card of the deck that needs audio (it has none, or audio the API made for an earlier word) and isn\'t in the queue already, and answers at once with their number, which may be 0. The audio comes later, one card at a time: Merriam-Webster\'s recording of the exact word when it has one, otherwise a voice file. An uploaded file is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 503 neither the dictionary settings nor the voice settings are set on the server. Nothing is queued in any of these cases.
+         * @summary Queue the deck\'s cards that need audio
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdAudio(id: string, options?: any): AxiosPromise<PostApiV1DecksIdAudio202Response> {
+            return localVarFp.postApiV1DecksIdAudio(id, options).then((request) => request(axios, basePath));
         },
         /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
@@ -3093,6 +3213,18 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1Decks(name: string, description?: string, file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1Decks(name, description, file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Queues every card of the deck that needs audio (it has none, or audio the API made for an earlier word) and isn\'t in the queue already, and answers at once with their number, which may be 0. The audio comes later, one card at a time: Merriam-Webster\'s recording of the exact word when it has one, otherwise a voice file. An uploaded file is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 503 neither the dictionary settings nor the voice settings are set on the server. Nothing is queued in any of these cases.
+     * @summary Queue the deck\'s cards that need audio
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1DecksIdAudio(id: string, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1DecksIdAudio(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -1,7 +1,9 @@
 'use client';
 
 import DropDownMenu from '@/app/components/DropDownMenu';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import { useCards } from '@/hooks/cards/useCards';
+import { useDeckAudio } from '@/hooks/decks/useDeckAudio';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { Card as ICard } from '@/types/api';
 import { sanitizePlugins } from '@/lib/markdown';
@@ -10,10 +12,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { AiFillFileAdd, AiFillDelete, AiOutlineBulb } from 'react-icons/ai';
+import {
+  AiFillFileAdd,
+  AiFillDelete,
+  AiOutlineBulb,
+  AiOutlineSound,
+} from 'react-icons/ai';
 import { TfiMoreAlt } from 'react-icons/tfi';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
+
+const queuedMessage = (n: number) =>
+  `Đang tạo âm thanh cho ${n} thẻ, bạn tải lại trang sau ít phút nhé.`;
 
 const Cards = () => {
   const router = useRouter();
@@ -23,6 +33,11 @@ const Cards = () => {
   const [audio, setAudio] = useState<HTMLAudioElement>();
   const { cards, currentPage, totalPage, loadCards, deleteCard } = useCards();
   const { deck, loadDeck } = useDecks();
+  const { loading: audioLoading, makeAudio } = useDeckAudio();
+  // Once a press has queued the cards, the deck's count is stale until a
+  // reload, so the button stays hidden.
+  const [audioQueued, setAudioQueued] = useState(false);
+  const cardsWithoutAudio = audioQueued ? 0 : deck?.cards_without_audio ?? 0;
 
   const loadMoreCards = useCallback(async () => {
     await loadCards({ page: currentPage + 1, deckId });
@@ -38,6 +53,14 @@ const Cards = () => {
       toast(e.message, { type: 'error' });
     }
   }, [deleteCard]);
+
+  const makeAudioHandler = useCallback(async () => {
+    if (audioLoading || !deckId) return;
+    const queued = await makeAudio(deckId);
+    if (queued === undefined) return;
+    setAudioQueued(true);
+    if (queued > 0) toast(queuedMessage(queued), { type: 'info' });
+  }, [audioLoading, deckId, makeAudio]);
 
   const initData = useCallback(async () => {
     await Promise.all([loadDeck(deckId!), loadCards({ deckId })]);
@@ -61,9 +84,8 @@ const Cards = () => {
 
   return (
     <>
-      <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="mb-8">
-        <div className="flex flex-wrap justify-between gap-2 p-4 m-auto bg-white rounded-lg shadow w-full max-w-lg">
+        <div className="flex flex-wrap justify-between gap-2 p-4 m-auto bg-white rounded-lg shadow w-full max-w-3xl">
           <div>
             <Link href={`/settings/decks/${deckId}`}>
               <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-white bg-yellow-300">
@@ -73,6 +95,24 @@ const Cards = () => {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {cardsWithoutAudio > 0 && (
+              <button
+                type="button"
+                aria-disabled={audioLoading}
+                className={`py-1.5 px-4 flex justify-center items-center border-2 border-green-500 bg-white hover:bg-green-50 focus:ring-green-500 focus:ring-offset-green-200 text-green-700 transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-white ${
+                  audioLoading ? 'cursor-wait' : ''
+                }`}
+                onClick={makeAudioHandler}
+              >
+                <div className="flex items-center justify-center">
+                  <AiOutlineSound />
+                  <span className="ml-2">
+                    Tạo âm thanh cho {cardsWithoutAudio} thẻ
+                  </span>
+                </div>
+              </button>
+            )}
+
             <button
               type="button"
               className="py-1.5 px-4 flex justify-center items-center border-2 border-green-500 bg-white hover:bg-green-50 focus:ring-green-500 focus:ring-offset-green-200 text-green-700 transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full"
@@ -114,16 +154,19 @@ const Cards = () => {
                 className="flex flex-col ml-4 mb-4 border-gray-400 w-60"
               >
                 {card.audioUrl && (
-                  <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
-                    <Image
-                      src="/sound.svg"
-                      alt="sound"
-                      width={59}
-                      height={59}
-                      className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
-                      onClick={() => playAudio(card)}
-                    />
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
+                      <Image
+                        src="/sound.svg"
+                        alt="sound"
+                        width={59}
+                        height={59}
+                        className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
+                        onClick={() => playAudio(card)}
+                      />
+                    </button>
+                    <MerriamWebsterLogo audioSource={card.audioSource} />
+                  </div>
                 )}
                 <div className="flex justify-end">
                   <DropDownMenu
