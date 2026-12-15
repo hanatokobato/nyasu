@@ -277,6 +277,12 @@ export interface CurrentUser {
      * @memberof CurrentUser
      */
     'role': CurrentUserRoleEnum;
+    /**
+     * When the learner confirmed the address; absent until then.
+     * @type {string}
+     * @memberof CurrentUser
+     */
+    'emailConfirmedAt'?: string;
 }
 
 export const CurrentUserRoleEnum = {
@@ -719,6 +725,25 @@ export interface GetApiV1LearningStatistic200ResponseDataWordLevels {
      * @memberof GetApiV1LearningStatistic200ResponseDataWordLevels
      */
     'level_5': number;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1AuthConfirmRequest
+ */
+export interface PostApiV1AuthConfirmRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof PostApiV1AuthConfirmRequest
+     */
+    'user': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PostApiV1AuthConfirmRequest
+     */
+    'token': string;
 }
 /**
  * 
@@ -1757,6 +1782,74 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Confirm the email address with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1AuthConfirm: async (postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/auth/confirm`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(postApiV1AuthConfirmRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Send the confirmation email again
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1AuthConfirmation: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/auth/confirmation`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Login
          * @param {PostApiV1AuthLoginRequest} [postApiV1AuthLoginRequest] 
          * @param {*} [options] Override http request option.
@@ -2434,6 +2527,27 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Confirm the email address with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1AuthConfirm(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeleteApiV1AuthLogout200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1AuthConfirm(postApiV1AuthConfirmRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @summary Send the confirmation email again
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1AuthConfirmation(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeleteApiV1AuthLogout200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1AuthConfirmation(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary Login
          * @param {PostApiV1AuthLoginRequest} [postApiV1AuthLoginRequest] 
          * @param {*} [options] Override http request option.
@@ -2706,6 +2820,25 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         getApiV1LearningsReviews(options?: any): AxiosPromise<GetApiV1Cards200Response> {
             return localVarFp.getApiV1LearningsReviews(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Confirm the email address with the emailed link
+         * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1AuthConfirm(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: any): AxiosPromise<DeleteApiV1AuthLogout200Response> {
+            return localVarFp.postApiV1AuthConfirm(postApiV1AuthConfirmRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Send the confirmation email again
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1AuthConfirmation(options?: any): AxiosPromise<DeleteApiV1AuthLogout200Response> {
+            return localVarFp.postApiV1AuthConfirmation(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -2992,6 +3125,29 @@ export class DefaultApi extends BaseAPI {
      */
     public getApiV1LearningsReviews(options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getApiV1LearningsReviews(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Confirm the email address with the emailed link
+     * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1AuthConfirm(postApiV1AuthConfirmRequest?: PostApiV1AuthConfirmRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1AuthConfirm(postApiV1AuthConfirmRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Send the confirmation email again
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1AuthConfirmation(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1AuthConfirmation(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

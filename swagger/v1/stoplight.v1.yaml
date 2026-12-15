@@ -94,6 +94,45 @@ paths:
         id: b98rxfdk5p5v8
       security:
         - authorization: []
+  /api/v1/auth/confirmation:
+    post:
+      summary: Send the confirmation email again
+      operationId: post-api-v1-auth-confirmation
+      responses:
+        '200':
+          $ref: '#/components/responses/delete-success'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
+  /api/v1/auth/confirm:
+    post:
+      summary: Confirm the email address with the emailed link
+      operationId: post-api-v1-auth-confirm
+      responses:
+        '200':
+          $ref: '#/components/responses/delete-success'
+        '400':
+          $ref: '#/components/responses/error'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: string
+                token:
+                  type: string
+              required:
+                - user
+                - token
   /api/v1/decks:
     get:
       summary: List decks of current user
@@ -735,6 +774,10 @@ components:
             - ADMIN
             - USER
           readOnly: true
+        emailConfirmedAt:
+          type: string
+          format: date-time
+          description: When the learner confirmed the address; absent until then.
       required:
         - id
         - email

@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { toast, ToastContainer } from 'react-toastify';
 import Input from '../components/Input';
 import { signIn } from 'next-auth/react';
+import { CONFIRMATION_SENT_KEY } from '@/app/components/ConfirmationSentNotice';
 
 const Register = () => {
   const { register, handleSubmit } = useForm();
@@ -21,6 +22,7 @@ const Register = () => {
         { email, password }
       );
       const { token } = res.data;
+      sessionStorage.setItem(CONFIRMATION_SENT_KEY, res.data.data.user.email);
       await signIn('credentials', { token });
     } catch (err: unknown) {
       if (err instanceof AxiosError) {
