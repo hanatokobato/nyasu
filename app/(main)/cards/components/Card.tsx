@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useMount } from 'react-use';
 import { Card as ICard } from '@/types/api';
 import { sanitizePlugins } from '@/lib/markdown';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 
 interface IProps {
   card: ICard;
@@ -55,7 +56,7 @@ const Card = ({ card }: IProps) => {
       onClick={cardClickHandler}
     >
       {card.audioUrl && (
-        <div className="z-50 absolute -top-7 w-full flex justify-center">
+        <div className="z-50 absolute -top-7 w-full flex justify-center items-center gap-3">
           <button className={styles['btn-sound-icon']}>
             <Image
               src="/sound.svg"
@@ -66,6 +67,7 @@ const Card = ({ card }: IProps) => {
               onClick={playAudio}
             />
           </button>
+          <MerriamWebsterLogo audioSource={card.audioSource} />
         </div>
       )}
       <div

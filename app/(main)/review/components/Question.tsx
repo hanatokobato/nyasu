@@ -1,4 +1,5 @@
 import { Card as ICard } from '@/types/api';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import Image from 'next/image';
 import React, { Fragment, useCallback, useEffect } from 'react';
 import styles from './Question.module.scss';
@@ -41,16 +42,19 @@ const Question = ({ card, quizType }: IProps) => {
       break;
     case 'freeinput':
       question = (
-        <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
-          <Image
-            src="/sound.svg"
-            alt="sound"
-            width={59}
-            height={59}
-            className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
-            onClick={playAudio}
-          />
-        </button>
+        <div className="flex justify-center items-center gap-3">
+          <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
+            <Image
+              src="/sound.svg"
+              alt="sound"
+              width={59}
+              height={59}
+              className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
+              onClick={playAudio}
+            />
+          </button>
+          <MerriamWebsterLogo audioSource={card.audioSource} />
+        </div>
       );
       break;
     case 'fillinput':

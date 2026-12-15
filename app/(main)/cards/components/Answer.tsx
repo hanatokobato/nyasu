@@ -1,4 +1,5 @@
 import { Card as ICard } from '@/types/api';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useState } from 'react';
 import AiTranslation from './AiTranslation';
@@ -81,15 +82,22 @@ const Answer = ({ card, isCorrect }: IProps) => {
             {/* A card without audio has nothing to play. */}
             {card.audioUrl && (
               <div className="text-center">
-                <button className="btn-answer-icon-error" onClick={playAudio}>
-                  <Image
-                    alt=""
-                    width={60}
-                    height={60}
-                    className="icon-btn-answer"
-                    src="/sound.svg"
-                  />
-                </button>
+                {/* The logo hangs to the button's left, so the two round
+                    buttons stay one above the other. */}
+                <span className="relative inline-block">
+                  <button className="btn-answer-icon-error" onClick={playAudio}>
+                    <Image
+                      alt=""
+                      width={60}
+                      height={60}
+                      className="icon-btn-answer"
+                      src="/sound.svg"
+                    />
+                  </button>
+                  <span className="absolute right-full top-1/2 -translate-y-1/2 mr-2 flex">
+                    <MerriamWebsterLogo audioSource={card.audioSource} />
+                  </span>
+                </span>
               </div>
             )}
             <div className="text-center mt-2">
