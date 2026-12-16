@@ -34,7 +34,7 @@ const TurnOff = ({ user, token }: { user: string; token: string }) => {
       done={
         <p className="text-xl">
           Đã tắt nhắc nhở. Bạn có thể bật lại trong trang{' '}
-          <Link href="/account" className="text-cyan-600 font-bold">
+          <Link href="/account" className="font-bold text-action-dark">
             Tài khoản
           </Link>
           .

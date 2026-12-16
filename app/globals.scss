@@ -19,5 +19,11 @@
 }
 
 .min-h-full-minus-header {
-  min-height: calc(100vh - 6rem);
+  min-height: calc(100vh - 4rem);
+}
+
+@media (max-width: 1023.98px) {
+  .min-h-full-minus-header {
+    min-height: calc(100vh - 3.5rem);
+  }
 }

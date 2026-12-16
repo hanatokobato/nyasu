@@ -1,5 +1,6 @@
 'use client';
 
+import AuthCard from '@/app/components/AuthCard';
 import Button from '@/app/components/buttons/Button';
 import axios, { AxiosError } from 'axios';
 import { join } from 'lodash';
@@ -38,42 +39,34 @@ const Register = () => {
   }, []);
 
   return (
-    <div className="flex bg-slate-100 w-full h-screen justify-center">
+    <div className="flex min-h-screen items-center justify-center px-4 py-16">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
-      <form
-        className="w-1/2 h-screen bg-white flex flex-col justify-center items-center max-lg:w-full"
-        onSubmit={handleSubmit(submitHandler)}
-      >
-        <div className="w-7/12 max-lg:w-full max-lg:max-w-sm max-lg:px-6">
-          <div>
-            <Input
-              name="email"
-              register={register}
-              type="text"
-              placeholder="Nhập chính xác email của bạn"
-            />
-          </div>
-          <div className="mt-4">
-            <Input
-              name="password"
-              register={register}
-              type="password"
-              placeholder="Tạo mật khẩu (dễ nhớ chút nhé ^^)"
-            />
-          </div>
-        </div>
-        <div className="h-12 w-64 mt-8">
-          <Button>
-            <p className="font-bold">Tạo tài khoản</p>
-          </Button>
-        </div>
-        <div className="mt-8">
+      <AuthCard>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={handleSubmit(submitHandler)}
+        >
+          <Input
+            name="email"
+            register={register}
+            type="text"
+            placeholder="Nhập chính xác email của bạn"
+          />
+          <Input
+            name="password"
+            register={register}
+            type="password"
+            placeholder="Tạo mật khẩu (dễ nhớ chút nhé ^^)"
+          />
+          <Button className="mt-2 w-full">Tạo tài khoản</Button>
+        </form>
+        <p className="mt-6 text-center">
           <span>Bạn đã có tài khoản?</span>
-          <Link href="/auth/login" className="ml-2 text-cyan-600 font-bold">
+          <Link href="/auth/login" className="ml-2 font-bold text-action-dark">
             Đăng nhập ngay
           </Link>
-        </div>
-      </form>
+        </p>
+      </AuthCard>
     </div>
   );
 };

@@ -2,13 +2,13 @@
 
 import DropDownMenu from '@/app/components/DropDownMenu';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
+import SoundButton from '@/app/components/buttons/SoundButton';
 import { useCards } from '@/hooks/cards/useCards';
 import { useDeckAudio } from '@/hooks/decks/useDeckAudio';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { Card as ICard } from '@/types/api';
 import { sanitizePlugins } from '@/lib/markdown';
 import MDEditor from '@uiw/react-md-editor';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -37,22 +37,25 @@ const Cards = () => {
   // Once a press has queued the cards, the deck's count is stale until a
   // reload, so the button stays hidden.
   const [audioQueued, setAudioQueued] = useState(false);
-  const cardsWithoutAudio = audioQueued ? 0 : deck?.cards_without_audio ?? 0;
+  const cardsWithoutAudio = audioQueued ? 0 : (deck?.cards_without_audio ?? 0);
 
   const loadMoreCards = useCallback(async () => {
     await loadCards({ page: currentPage + 1, deckId });
   }, [currentPage, deckId, loadCards]);
 
-  const deleteCardHandler = useCallback(async (id: string) => {
-    try {
-      if (confirm('Want to delete?') === true) {
-        await deleteCard(id);
-        toast('Deck deleted!', { type: 'success' });
+  const deleteCardHandler = useCallback(
+    async (id: string) => {
+      try {
+        if (confirm('Want to delete?') === true) {
+          await deleteCard(id);
+          toast('Deck deleted!', { type: 'success' });
+        }
+      } catch (e: any) {
+        toast(e.message, { type: 'error' });
       }
-    } catch (e: any) {
-      toast(e.message, { type: 'error' });
-    }
-  }, [deleteCard]);
+    },
+    [deleteCard]
+  );
 
   const makeAudioHandler = useCallback(async () => {
     if (audioLoading || !deckId) return;
@@ -85,10 +88,10 @@ const Cards = () => {
   return (
     <>
       <div className="mb-8">
-        <div className="flex flex-wrap justify-between gap-2 p-4 m-auto bg-white rounded-lg shadow w-full max-w-3xl">
+        <div className="flex flex-wrap justify-between gap-2 p-4 m-auto rounded-card bg-white shadow-card w-full max-w-3xl">
           <div>
             <Link href={`/settings/decks/${deckId}`}>
-              <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-white bg-yellow-300">
+              <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full bg-tint-orange text-action-dark">
                 {deck?.name}
               </span>
             </Link>
@@ -99,7 +102,7 @@ const Cards = () => {
               <button
                 type="button"
                 aria-disabled={audioLoading}
-                className={`py-1.5 px-4 flex justify-center items-center border-2 border-green-500 bg-white hover:bg-green-50 focus:ring-green-500 focus:ring-offset-green-200 text-green-700 transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-white ${
+                className={`py-1.5 px-4 flex justify-center items-center border-2 border-correct bg-white hover:bg-tint-green focus:ring-navy focus:ring-offset-white text-correct transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-white ${
                   audioLoading ? 'cursor-wait' : ''
                 }`}
                 onClick={makeAudioHandler}
@@ -115,7 +118,7 @@ const Cards = () => {
 
             <button
               type="button"
-              className="py-1.5 px-4 flex justify-center items-center border-2 border-green-500 bg-white hover:bg-green-50 focus:ring-green-500 focus:ring-offset-green-200 text-green-700 transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full"
+              className="py-1.5 px-4 flex justify-center items-center border-2 border-correct bg-white hover:bg-tint-green focus:ring-navy focus:ring-offset-white text-correct transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full"
               onClick={() =>
                 router.push(`/settings/cards/suggest?deck_id=${deckId}`)
               }
@@ -128,8 +131,10 @@ const Cards = () => {
 
             <button
               type="button"
-              className="py-2 px-4 flex justify-center items-center  bg-green-500 hover:bg-green-700 focus:ring-green-500 focus:ring-offset-green-200 text-white transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2  rounded-full"
-              onClick={() => router.push(`/settings/cards/new?deck_id=${deckId}`)}
+              className="py-2 px-4 flex justify-center items-center rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2"
+              onClick={() =>
+                router.push(`/settings/cards/new?deck_id=${deckId}`)
+              }
             >
               <div className="flex items-center justify-center">
                 <AiFillFileAdd />
@@ -151,20 +156,11 @@ const Cards = () => {
             {cards.map((card) => (
               <li
                 key={card.id}
-                className="flex flex-col ml-4 mb-4 border-gray-400 w-60 max-sm:ml-0 max-sm:w-full"
+                className="flex flex-col ml-4 mb-4 border-line w-60 max-sm:ml-0 max-sm:w-full"
               >
                 {card.audioUrl && (
                   <div className="flex items-center gap-3">
-                    <button className="relative w-14 h-14 bg-neutral-200 rounded-full">
-                      <Image
-                        src="/sound.svg"
-                        alt="sound"
-                        width={59}
-                        height={59}
-                        className="cursor-pointer rounded-full bg-white absolute left-0 bottom-1.5 active:translate-y-1.5 focus:translate-y-1.5"
-                        onClick={() => playAudio(card)}
-                      />
-                    </button>
+                    <SoundButton onClick={() => playAudio(card)} />
                     <MerriamWebsterLogo audioSource={card.audioSource} />
                   </div>
                 )}
@@ -180,7 +176,7 @@ const Cards = () => {
                     icon={<TfiMoreAlt />}
                   />
                 </div>
-                <div className="shadow border select-none cursor-pointer bg-white dark:bg-gray-800 rounded-md flex flex-1 items-center p-4">
+                <div className="select-none cursor-pointer rounded-card bg-white shadow-card dark:bg-gray-800 flex flex-1 items-center p-4">
                   <Link
                     href={`/settings/cards/${card.id}`}
                     className="w-full h-full"

@@ -34,7 +34,7 @@ const ConfirmEmail = ({ user, token }: { user: string; token: string }) => {
       done={
         <p className="text-xl">
           Đã xác nhận email.{' '}
-          <Link href="/account" className="text-cyan-600 font-bold">
+          <Link href="/account" className="font-bold text-action-dark">
             Tài khoản
           </Link>
         </p>

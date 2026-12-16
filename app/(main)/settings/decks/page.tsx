@@ -61,19 +61,19 @@ const SettingsDecks = () => {
                   {...searchRegister('search')}
                   type="text"
                   id='"form-subscribe-Filter'
-                  className=" rounded-lg border-transparent flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                  className="flex-1 appearance-none rounded-field border-2 border-line w-full py-2 px-4 bg-white text-navy placeholder-muted shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-navy focus:border-navy"
                   placeholder="tên"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-yellow-500 hover:bg-yellow-600 text-grey-darkest font-bold py-2 px-4 rounded inline-flex items-center"
+                className="bg-tint-orange text-action-dark font-bold py-2 px-4 rounded inline-flex items-center"
               >
                 <BsSearch />
                 <span className="ml-2 whitespace-nowrap">Tìm kiếm</span>
               </button>
               <button
-                className="text-purple-500 background-transparent font-bold uppercase px-8 py-3 outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                className="text-action-dark hover:underline background-transparent font-bold uppercase px-8 py-3 outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
                 type="button"
                 onClick={() => router.push(`/settings/decks/new`)}
               >
@@ -83,38 +83,38 @@ const SettingsDecks = () => {
           </div>
         </div>
         <div className="px-4 py-4 -mx-4 overflow-x-auto sm:-mx-8 sm:px-8">
-          <div className="inline-block min-w-full overflow-hidden rounded-lg shadow">
+          <div className="inline-block min-w-full overflow-hidden rounded-card bg-white shadow-card">
             <table className="min-w-full leading-normal">
               <thead>
                 <tr>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200"
+                    className="px-5 py-3 text-sm font-normal text-left text-navy uppercase bg-white border-b border-line"
                   >
                     Tên
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200 max-sm:hidden"
+                    className="px-5 py-3 text-sm font-normal text-left text-navy uppercase bg-white border-b border-line max-sm:hidden"
                   >
                     Mô tả
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200 max-sm:hidden"
+                    className="px-5 py-3 text-sm font-normal text-left text-navy uppercase bg-white border-b border-line max-sm:hidden"
                   >
                     Tạo lúc
                   </th>
                   <th
                     scope="col"
-                    className="px-5 py-3 text-sm font-normal text-left text-gray-800 uppercase bg-white border-b border-gray-200"
+                    className="px-5 py-3 text-sm font-normal text-left text-navy uppercase bg-white border-b border-line"
                   ></th>
                 </tr>
               </thead>
               <tbody>
                 {decks.map((deck) => (
                   <tr key={deck.id}>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-line">
                       <div className="flex items-center">
                         <div className="flex-shrink-0">
                           <a href="#" className="relative block">
@@ -128,44 +128,44 @@ const SettingsDecks = () => {
                           </a>
                         </div>
                         <div className="ml-3">
-                          <p className="text-gray-900 whitespace-no-wrap">
+                          <p className="text-navy whitespace-no-wrap">
                             {deck.name}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200 max-sm:hidden">
-                      <p className="text-gray-900 whitespace-no-wrap">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-line max-sm:hidden">
+                      <p className="text-navy whitespace-no-wrap">
                         {deck.description}
                       </p>
                     </td>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200 max-sm:hidden">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-line max-sm:hidden">
                       {deck.created_at && (
-                        <p className="text-gray-900 whitespace-no-wrap">
+                        <p className="text-navy whitespace-no-wrap">
                           {new Date(deck.created_at).toLocaleDateString(
                             'vi-VN'
                           )}
                         </p>
                       )}
                     </td>
-                    <td className="px-5 py-5 text-sm bg-white border-b border-gray-200">
+                    <td className="px-5 py-5 text-sm bg-white border-b border-line">
                       <div className="flex items-center">
                         <Link href={`/settings/cards?deck_id=${deck.id}`}>
-                          <span className="px-4 py-1 flex items-center text-base rounded-full text-blue-600  bg-blue-200 max-sm:rounded-2xl">
+                          <span className="px-4 py-1 flex items-center text-base rounded-full text-action-dark bg-tint-orange max-sm:rounded-2xl">
                             <GiCardRandom className="mr-1" />
                             Các thẻ học
                           </span>
                         </Link>
                         <Link
                           href={`/settings/decks/${deck.id}`}
-                          className="text-indigo-600 hover:text-indigo-900 ml-4"
+                          className="text-action-dark hover:underline ml-4"
                         >
                           Sửa
                         </Link>
                         <div className="ml-4">
                           <button
                             type="button"
-                            className="text-red-500 bg-transparent border border-solid border-red-500 hover:bg-red-500 hover:text-white active:bg-red-600 font-bold uppercase text-xs px-4 py-2 rounded-full outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                            className="text-incorrect bg-transparent border border-solid border-incorrect hover:bg-incorrect hover:text-white active:bg-incorrect font-bold uppercase text-xs px-4 py-2 rounded-full outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
                             onClick={(e) => deleteDeck(deck.id)}
                           >
                             <AiOutlineDelete />

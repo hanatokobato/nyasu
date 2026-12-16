@@ -1,13 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { ButtonHTMLAttributes } from 'react';
 import Countdown, { CountdownRendererFn } from 'react-countdown';
-import timeImg from '../../../images/time.svg';
-import warningImg from '../../../images/warning.png';
 
-interface IProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface IProps {
   date: Date;
 }
 
@@ -44,22 +40,11 @@ const WaitReviewBtn = ({ date }: IProps) => {
     }
   };
 
+  // A status, not a button: there is nothing to press until the time comes.
   return (
-    <button className="w-64 bg-zinc-300 text-zinc-500 font-bold px-12 rounded-full h-12 relative">
-      <Image
-        src={timeImg}
-        width={30}
-        height={30}
-        alt=""
-        className="inline-block"
-      />
-      <span className="font-bold pl-2 text-black">
-        <Countdown date={date} renderer={renderer} />
-      </span>
-      <div className="absolute right-1 -top-2.5">
-        <Image src={warningImg} width={20} height={20} alt="" />
-      </div>
-    </button>
+    <p className="mx-auto min-h-[48px] w-fit max-w-full rounded-button bg-line px-8 py-2.5 text-center text-[19px] font-extrabold text-muted">
+      Ôn tập sau <Countdown date={date} renderer={renderer} />
+    </p>
   );
 };
 

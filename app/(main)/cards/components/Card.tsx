@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './Card.module.scss';
 import MDEditor from '@uiw/react-md-editor';
-import Image from 'next/image';
 import { useMount } from 'react-use';
 import { Card as ICard } from '@/types/api';
 import { sanitizePlugins } from '@/lib/markdown';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
+import SoundButton from '@/app/components/buttons/SoundButton';
 
 interface IProps {
   card: ICard;
@@ -57,16 +57,7 @@ const Card = ({ card }: IProps) => {
     >
       {card.audioUrl && (
         <div className="z-50 absolute -top-7 w-full flex justify-center items-center gap-3">
-          <button className={styles['btn-sound-icon']}>
-            <Image
-              src="/sound.svg"
-              alt="sound"
-              width={59}
-              height={59}
-              className="cursor-pointer "
-              onClick={playAudio}
-            />
-          </button>
+          <SoundButton onClick={playAudio} />
           <MerriamWebsterLogo audioSource={card.audioSource} />
         </div>
       )}

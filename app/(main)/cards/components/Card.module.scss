@@ -22,8 +22,9 @@
     height: 100%;
     transition: all 0.8s ease;
     backface-visibility: hidden;
-    border-radius: 20px;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(27, 36, 64, 0.08);
+    color: #1b2440;
     overflow: hidden;
 
     &--front {
@@ -31,6 +32,7 @@
     }
 
     &--back {
+      background-color: $color-white;
       transform: rotateY(-180deg);
     }
   }
@@ -90,28 +92,5 @@
   &__price-value {
     font-size: 6rem;
     font-weight: 100;
-  }
-}
-
-.btn-sound-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: #e5e5e5;
-  border: none;
-  padding: 0;
-  position: relative;
-
-  img {
-    border-radius: 50%;
-    background-color: white;
-    position: absolute;
-    bottom: 5px;
-    left: 0;
-
-    &:active,
-    &:focus {
-      transform: translateY(5px);
-    }
   }
 }

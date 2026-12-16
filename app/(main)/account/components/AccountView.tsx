@@ -21,57 +21,59 @@ const AccountView = ({
   savingReminders,
   onToggleReminders,
 }: Props) => (
-  <div className="flex justify-center px-4 py-12">
-    <div className="w-full max-w-2xl">
-      <h1 className="text-3xl font-bold mb-8">Tài khoản</h1>
-      {email === null ? (
-        <p>Đang tải...</p>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-lg">{`Email: ${email}`}</p>
-            {confirmed ? (
-              <p className="text-lime-600 font-bold">Đã xác nhận ✓</p>
-            ) : (
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="text-zinc-500">Chưa xác nhận</span>
-                <Button
-                  type="button"
-                  className="w-72"
-                  disabled={sending}
-                  onClick={onResend}
-                >
-                  Gửi email xác nhận
-                </Button>
-              </div>
-            )}
-          </div>
-          <div className="mt-10">
-            <label className="flex items-center gap-3 text-lg">
-              <input
-                type="checkbox"
-                role="switch"
-                className="h-6 w-6 accent-cyan-600"
-                checked={remindersEnabled === true}
-                disabled={
-                  !confirmed || savingReminders || remindersEnabled === null
-                }
-                onChange={(e) => onToggleReminders(e.target.checked)}
-              />
-              Nhắc ôn tập qua email
-            </label>
-            <p className="mt-2 text-zinc-500">
-              Gửi khi có từ cần ôn tập. Không gửi từ 22:00 đến 7:00.
+  <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
+    <h1 className="text-2xl font-extrabold">Tài khoản</h1>
+    {email === null ? (
+      <p className="text-muted">Đang tải...</p>
+    ) : (
+      <>
+        <div className="rounded-card bg-white p-5 shadow-card">
+          <p className="break-words text-lg">{`Email: ${email}`}</p>
+          {confirmed ? (
+            <p className="mt-3 inline-block rounded-full bg-tint-green px-3 py-1 font-semibold text-correct">
+              Đã xác nhận ✓
             </p>
-            {!confirmed && (
-              <p className="mt-2 text-amber-600">
-                Xác nhận email để bật nhắc nhở.
-              </p>
-            )}
-          </div>
-        </>
-      )}
-    </div>
+          ) : (
+            <div className="mt-3 flex flex-col gap-3">
+              <span className="text-muted">Chưa xác nhận</span>
+              <Button
+                type="button"
+                className="w-full max-w-xs"
+                disabled={sending}
+                onClick={onResend}
+              >
+                Gửi email xác nhận
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="rounded-card bg-white p-5 shadow-card">
+          <label className="flex items-center gap-3 text-lg">
+            <input
+              type="checkbox"
+              role="switch"
+              className="peer sr-only"
+              checked={remindersEnabled === true}
+              disabled={
+                !confirmed || savingReminders || remindersEnabled === null
+              }
+              onChange={(e) => onToggleReminders(e.target.checked)}
+            />
+            <span
+              aria-hidden="true"
+              className="relative h-7 w-12 shrink-0 rounded-full bg-muted transition-colors peer-checked:bg-action peer-disabled:opacity-50 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
+            />
+            Nhắc ôn tập qua email
+          </label>
+          <p className="mt-2 text-muted">
+            Gửi khi có từ cần ôn tập. Không gửi từ 22:00 đến 7:00.
+          </p>
+          {!confirmed && (
+            <p className="mt-2 text-warn">Xác nhận email để bật nhắc nhở.</p>
+          )}
+        </div>
+      </>
+    )}
   </div>
 );
 

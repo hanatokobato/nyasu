@@ -1,5 +1,4 @@
 import React, { useCallback } from 'react';
-import styles from './FillBlankInput.module.scss';
 import { useForm } from 'react-hook-form';
 
 interface IProps {
@@ -53,24 +52,20 @@ const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
   );
 
   return (
-    <div className={styles['box-answer']}>
-      <div className={styles['list-answer']}>
-        <form>
-          <div className="inline-block">
-            {Array.from(Array(numOfChars).keys()).map((i) => (
-              <input
-                key={`input-${i}`}
-                {...register(`character-${i}`)}
-                className={styles.inputs}
-                maxLength={1}
-                onChange={inputChangeHandler}
-                onKeyDown={keyDownHandler}
-                autoFocus={i === 0}
-              />
-            ))}
-          </div>
-        </form>
-      </div>
+    <div className="rounded-card bg-white px-5 py-4 text-center shadow-card">
+      <form>
+        {Array.from(Array(numOfChars).keys()).map((i) => (
+          <input
+            key={`input-${i}`}
+            {...register(`character-${i}`)}
+            className="mx-0.5 h-10 w-7 border-0 border-b-4 border-line bg-transparent pb-1 text-center text-xl text-navy focus:border-navy focus:outline-none"
+            maxLength={1}
+            onChange={inputChangeHandler}
+            onKeyDown={keyDownHandler}
+            autoFocus={i === 0}
+          />
+        ))}
+      </form>
     </div>
   );
 };

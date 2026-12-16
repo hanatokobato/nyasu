@@ -1,25 +1,41 @@
+import Link from 'next/link';
 import React, { ButtonHTMLAttributes, ForwardedRef } from 'react';
 
+const base =
+  'block mx-auto min-h-[48px] rounded-button px-8 py-2.5 text-center text-[19px] font-extrabold';
+const enabled =
+  'bg-action-gradient text-white shadow-action active:translate-y-px';
+const disabled = 'cursor-not-allowed bg-line text-muted';
+
 const Button = (
-  props: ButtonHTMLAttributes<HTMLButtonElement>,
-  ref: ForwardedRef<HTMLDivElement>
+  { className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>,
+  ref: ForwardedRef<HTMLButtonElement>
 ) => {
   return (
-    <div
+    <button
       ref={ref}
-      className={`relative h-12 bg-lime-700 rounded-full mx-auto ${props.className}`}
-    >
-      <button
-        {...props}
-        className={`absolute left-0 h-12 ${
-          props.disabled
-            ? 'bg-zinc-300 text-zinc-500 font-bold'
-            : 'bg-lime-500 -top-1.5 text-white'
-        } rounded-full px-10 w-full text-xl active:top-0`}
-      >
-        {props.children}
-      </button>
-    </div>
+      {...props}
+      className={`${base} ${props.disabled ? disabled : enabled} ${
+        className ?? ''
+      }`}
+    />
+  );
+};
+
+// A link styled as the action button, so a button never sits inside a link.
+export const ActionLink = ({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: React.ReactNode;
+}) => {
+  return (
+    <Link href={href} className={`${base} ${enabled} ${className ?? ''}`}>
+      {children}
+    </Link>
   );
 };
 
