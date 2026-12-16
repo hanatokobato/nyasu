@@ -60,6 +60,11 @@ const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
             {...register(`character-${i}`)}
             className="mx-0.5 h-10 w-7 border-0 border-b-4 border-line bg-transparent pb-1 text-center text-xl text-navy focus:border-navy focus:outline-none"
             maxLength={1}
+            // Each box is a field of its own, which a phone keyboard may start
+            // with a capital.
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             onChange={inputChangeHandler}
             onKeyDown={keyDownHandler}
             autoFocus={i === 0}

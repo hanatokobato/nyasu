@@ -1,6 +1,14 @@
 'use client';
 
-import { cloneDeep, isEmpty, sample, set, uniqBy } from 'lodash';
+import {
+  cloneDeep,
+  isEmpty,
+  lowerCase,
+  sample,
+  set,
+  shuffle,
+  uniqBy,
+} from 'lodash';
 import React, {
   useCallback,
   useEffect,
@@ -94,6 +102,16 @@ const Review = () => {
     }
   }, [reviews]);
 
+  // The right card goes in among the random ones at a random place, once a
+  // question. Always last, it gave the answer away.
+  const options = useMemo(
+    () =>
+      reviews.length > 0
+        ? shuffle(uniqBy([...(randomCards || []), reviews[0]], 'id'))
+        : [],
+    [randomCards, reviews]
+  );
+
   const storeLearnings = useCallback(async () => {
     try {
       await updateLearnings({
@@ -103,7 +121,13 @@ const Review = () => {
         failedCards: passedCards
           .filter((card) => card.attemptCount > 1)
           .map((card) => card.id)
-          .concat(reviews.map((card) => card.id)),
+          .concat(
+            // Words not asked yet, when the timer ends the review, stay as
+            // they were: they come back in the next review.
+            reviews
+              .filter((card) => card.attemptCount > 0)
+              .map((card) => card.id)
+          ),
       });
 
       router.prefetch('/');
@@ -181,7 +205,7 @@ const Review = () => {
             {quizType && ['translate', 'fillblank'].includes(quizType) && (
               <SelectAnswer
                 value={selectedAnswer}
-                options={uniqBy([...(randomCards || []), reviews[0]], 'id')}
+                options={options}
                 quizType={quizType ?? ''}
                 onSelected={selectAnswerHandler}
                 result={result}
@@ -192,8 +216,10 @@ const Review = () => {
                 value={answerText}
                 placeholder="Gõ lại từ bạn đã nghe được"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  // Checked as the learn page checks: capitals don't count.
                   selectAnswerHandler(
-                    e.target.value === reviews[0].fields.word
+                    lowerCase(e.target.value) ===
+                      lowerCase(reviews[0].fields.word)
                       ? reviews[0].id
                       : '_'
                   );
@@ -213,7 +239,8 @@ const Review = () => {
                 numOfChars={reviews[0].fields.word.length}
                 onChange={(val) => {
                   selectAnswerHandler(
-                    val.join('') === reviews[0].fields.word
+                    lowerCase(val.join('')) ===
+                      lowerCase(reviews[0].fields.word)
                       ? reviews[0].id
                       : '_'
                   );
