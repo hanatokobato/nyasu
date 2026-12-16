@@ -1,4 +1,5 @@
 import { AxiosResponse } from 'axios';
+import { sum } from 'lodash';
 import ConfirmationSentNotice from '../components/ConfirmationSentNotice';
 import DueSummary from './review/components/DueSummary';
 import HomeHero from './review/components/HomeHero';
@@ -32,18 +33,26 @@ const Home = async () => {
       streak_days,
       studied_today,
     } = await getData(session);
-    content = (
-      <>
-        <ConfirmationSentNotice />
-        <HomeHero streakDays={streak_days} studiedToday={studied_today} />
-        <LevelBars wordLevels={word_levels} />
-        <DueSummary
-          currCount={curr_review_count}
-          waitCount={wait_review_count}
-          upcoming={upcoming}
-        />
-      </>
-    );
+    // Before a first deck there is no review to count down to, so the
+    // welcome view asks for one.
+    content =
+      sum(Object.values(word_levels)) === 0 ? (
+        <>
+          <ConfirmationSentNotice />
+          <WelcomeView />
+        </>
+      ) : (
+        <>
+          <ConfirmationSentNotice />
+          <HomeHero streakDays={streak_days} studiedToday={studied_today} />
+          <LevelBars wordLevels={word_levels} />
+          <DueSummary
+            currCount={curr_review_count}
+            waitCount={wait_review_count}
+            upcoming={upcoming}
+          />
+        </>
+      );
   }
 
   return (
