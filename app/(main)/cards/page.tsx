@@ -7,6 +7,8 @@ import { cloneDeep, lowerCase } from 'lodash';
 import GameInput from '../../components/inputs/TextInput';
 import FillBlankInput from '../../components/inputs/FillBlankInput';
 import Answer from './components/Answer';
+import ResultBanner from '@/app/components/ResultBanner';
+import { learningResult } from '@/lib/resultText';
 import { useRouter } from 'next/navigation';
 import { ToastContainer, toast } from 'react-toastify';
 import LearnButton from '../../components/buttons/Button';
@@ -134,10 +136,10 @@ const Cards = () => {
   }, [learningCards, passedCards, router, deckId, postLearning]);
 
   return (
-    <div className="flex bg-slate-100 min-h-full-minus-header">
+    <div className="flex min-h-full-minus-header">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="flex-auto w-1/4 max-lg:hidden"></div>
-      <div className="flex-auto w-2/3 bg-main-center relative max-lg:w-full">
+      <div className="flex-auto w-2/3 relative max-lg:w-full">
         <div className="flex justify-center flex-wrap mx-6 mt-2">
           <div className="w-6/12 mt-10 max-lg:w-full">
             {learningCards.length > 0 && !learningCards[0].currentQuestion && (
@@ -177,11 +179,11 @@ const Cards = () => {
         </div>
         {learningCards.length > 0 &&
           learningCards[0].currentAnswer !== undefined && (
-            <div className="mt-20 pb-40 max-lg:mt-10 max-lg:mx-auto max-lg:max-w-xl max-lg:px-4">
-              <Answer
-                card={learningCards[0]}
-                isCorrect={learningCards[0].currentAnswer}
+            <div className="mt-20 pb-40 flex flex-col gap-3 max-lg:mt-10 max-lg:mx-auto max-lg:max-w-xl max-lg:px-4">
+              <ResultBanner
+                {...learningResult(learningCards[0].currentAnswer === true)}
               />
+              <Answer card={learningCards[0]} />
             </div>
           )}
       </div>

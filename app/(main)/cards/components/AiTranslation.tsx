@@ -25,7 +25,7 @@ const Result = ({ translation }: { translation: CardTranslation }) => {
     <div
       ref={box}
       tabIndex={-1}
-      className="rounded-xl bg-black/20 px-5 py-4 text-white outline-none"
+      className="rounded-2xl bg-page px-5 py-4 text-navy outline-none"
     >
       <p className="text-sm font-bold" lang="vi">
         Giải thích bằng AI
@@ -43,8 +43,6 @@ const Result = ({ translation }: { translation: CardTranslation }) => {
   );
 };
 
-// The button's dark base is the same layer as the box the answer then fills,
-// so the button reads as opening into the answer.
 const AiTranslation = ({ cardId }: IProps) => {
   const { translation, loading, explain } = useCardTranslation(cardId);
 
@@ -53,23 +51,19 @@ const AiTranslation = ({ cardId }: IProps) => {
       {translation ? (
         <Result translation={translation} />
       ) : (
-        <div className="inline-block rounded-full bg-black/20">
-          {/* aria-disabled, not disabled: a disabled button loses the focus,
-              and after a failed try the learner should be able to press again. */}
-          <button
-            type="button"
-            lang="vi"
-            onClick={loading ? undefined : explain}
-            aria-disabled={loading}
-            className={`relative h-10 rounded-full px-6 text-base font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
-              loading
-                ? 'top-0 cursor-wait bg-zinc-200 text-zinc-500'
-                : '-top-1 bg-white text-zinc-700 active:top-0'
-            }`}
-          >
-            {loading ? 'Đang giải thích…' : 'Giải thích bằng AI'}
-          </button>
-        </div>
+        // aria-disabled, not disabled: a disabled button loses the focus, and
+        // after a failed try the learner should be able to press again.
+        <button
+          type="button"
+          lang="vi"
+          onClick={loading ? undefined : explain}
+          aria-disabled={loading}
+          className={`h-10 rounded-full border-2 border-line bg-white px-6 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy ${
+            loading ? 'cursor-wait text-muted' : 'text-navy'
+          }`}
+        >
+          {loading ? 'Đang giải thích…' : 'Giải thích bằng AI'}
+        </button>
       )}
     </div>
   );

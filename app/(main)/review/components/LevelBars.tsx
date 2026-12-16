@@ -1,0 +1,66 @@
+import { sum } from 'lodash';
+import { GetApiV1LearningStatistic200ResponseDataWordLevels } from '@/types/api';
+
+const levelColors = [
+  'bg-level-1',
+  'bg-level-2',
+  'bg-level-3',
+  'bg-level-4',
+  'bg-level-5',
+];
+
+// The largest level fills its track; with no words every bar stays empty.
+export const levelWidths = (counts: number[]): number[] => {
+  const largest = Math.max(...counts);
+  return counts.map((count) =>
+    largest === 0 ? 0 : Math.round((count / largest) * 100)
+  );
+};
+
+interface IProps {
+  wordLevels: GetApiV1LearningStatistic200ResponseDataWordLevels;
+}
+
+const LevelBars = ({ wordLevels }: IProps) => {
+  const counts = [
+    wordLevels.level_1,
+    wordLevels.level_2,
+    wordLevels.level_3,
+    wordLevels.level_4,
+    wordLevels.level_5,
+  ];
+  const widths = levelWidths(counts);
+
+  return (
+    <div className="rounded-card bg-white p-5 shadow-card">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="font-extrabold">Cấp độ từ vựng</h2>
+        <span className="text-sm font-semibold text-muted">
+          {sum(counts)} từ
+        </span>
+      </div>
+      <ul className="flex flex-col gap-2.5">
+        {counts.map((count, i) => (
+          <li key={i} className="flex items-center gap-3">
+            <span
+              className={`w-14 shrink-0 rounded-full py-0.5 text-center text-xs font-extrabold text-white ${levelColors[i]}`}
+            >
+              Cấp {i + 1}
+            </span>
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
+              <div
+                className={`h-full rounded-full ${levelColors[i]}`}
+                style={{ width: `${widths[i]}%` }}
+              />
+            </div>
+            <span className="w-10 shrink-0 text-right text-sm font-semibold">
+              {count}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default LevelBars;

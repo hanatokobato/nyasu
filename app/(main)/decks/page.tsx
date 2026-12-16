@@ -36,33 +36,30 @@ const Decks = () => {
   }, [currentPage, totalPage, loadNextPage]);
 
   return (
-    <div className="flex bg-slate-100 min-h-full-minus-header">
-      <div className="flex-auto w-1/4 max-lg:hidden"></div>
-      <div className="flex-auto w-1/2 bg-white max-lg:w-full">
-        <div className="flex justify-center flex-wrap mx-6 mt-2 max-lg:mx-4">
-          <div className="w-9/12 mt-10 max-lg:w-full max-lg:max-w-xl max-lg:mt-6">
-            <InfiniteScroll
-              dataLength={decks.length}
-              next={loadNextPage}
-              hasMore={currentPage < totalPage}
-              loader={<p className="text-center mb-5">Đang tải...</p>}
-              // The default overflow: auto clips the first card's raised edge.
-              style={{ overflow: 'visible' }}
+    <div className="mx-auto max-w-xl px-4 py-8 max-lg:py-5">
+      <h1 className="mb-4 text-2xl font-extrabold">Bộ từ</h1>
+      <InfiniteScroll
+        dataLength={decks.length}
+        next={loadNextPage}
+        hasMore={currentPage < totalPage}
+        loader={<p className="text-center text-muted">Đang tải...</p>}
+        // The default overflow: auto clips the cards' shadows.
+        style={{ overflow: 'visible' }}
+      >
+        {decks.map((deck) =>
+          deck.has_unlearned_card ? (
+            <Link
+              href={`/cards?deck_id=${deck.id}`}
+              key={deck.id}
+              className="block"
             >
-              {decks.map((deck) =>
-                deck.has_unlearned_card ? (
-                  <Link href={`/cards?deck_id=${deck.id}`} key={deck.id}>
-                    <DeckItem deck={deck} />
-                  </Link>
-                ) : (
-                  <DeckItem key={deck.id} deck={deck} />
-                )
-              )}
-            </InfiniteScroll>
-          </div>
-        </div>
-      </div>
-      <div className="flex-auto w-1/4 max-lg:hidden"></div>
+              <DeckItem deck={deck} />
+            </Link>
+          ) : (
+            <DeckItem key={deck.id} deck={deck} />
+          )
+        )}
+      </InfiniteScroll>
     </div>
   );
 };

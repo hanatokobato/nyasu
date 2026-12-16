@@ -26,7 +26,7 @@ const NO_NEW_WORDS = 'Không còn từ mới, bạn thử yêu cầu khác nhé.
 // The page's outlined buttons, as Điền bằng AI on Thêm thẻ. aria-disabled, not
 // disabled: a disabled button loses the focus.
 const OUTLINED =
-  'rounded-lg border border-green-600 px-4 py-1.5 text-sm font-semibold text-green-700 transition ease-in duration-200 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent';
+  'rounded-lg border border-correct px-4 py-1.5 text-sm font-semibold text-correct transition ease-in duration-200 hover:bg-tint-green focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent';
 
 const SuggestWords = () => {
   const router = useRouter();
@@ -174,13 +174,13 @@ const SuggestWords = () => {
   const makeBlocked = ticked.length === 0 || saving;
 
   return (
-    <section className="bg-gray-100/50">
-      <div className="container max-w-2xl mx-auto shadow-md md:w-3/4">
-        <div className="p-4 border-t-2 rounded-lg bg-gray-100/5">
+    <section className="bg-page">
+      <div className="container max-w-2xl mx-auto overflow-hidden rounded-card bg-white shadow-card md:w-3/4">
+        <div className="p-4 bg-page">
           <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-gray-600">Gợi ý từ bằng AI</h1>
+            <h1 className="text-muted">Gợi ý từ bằng AI</h1>
             <Link href={`/settings/cards?deck_id=${deckId}`}>
-              <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-white bg-yellow-300">
+              <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-action-dark bg-tint-orange">
                 {deck?.name}
               </span>
             </Link>
@@ -188,7 +188,7 @@ const SuggestWords = () => {
         </div>
         <div className="bg-white">
           <form className="p-4" onSubmit={ask}>
-            <label htmlFor="hint" className="block text-sm text-gray-500">
+            <label htmlFor="hint" className="block text-sm text-muted">
               Yêu cầu thêm (không bắt buộc)
             </label>
             <input
@@ -198,7 +198,7 @@ const SuggestWords = () => {
               value={hint}
               onChange={(e) => setHint(e.target.value)}
               placeholder="IELTS 6, du lịch"
-              className="block mt-2 w-full placeholder-gray-400/70 rounded-lg border bg-white px-5 py-2.5 text-gray-700 focus:outline-none focus:ring"
+              className="block mt-2 w-full rounded-field border-2 border-line bg-white px-5 py-2.5 text-navy placeholder-muted focus:border-navy focus:outline-none focus:ring focus:ring-navy/20"
             />
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <button
@@ -209,17 +209,17 @@ const SuggestWords = () => {
                 {loading
                   ? 'Đang gợi ý…'
                   : shown.length > 0
-                  ? 'Gợi ý thêm'
-                  : 'Gợi ý'}
+                    ? 'Gợi ý thêm'
+                    : 'Gợi ý'}
               </button>
-              <p role="status" className="text-sm text-gray-500">
+              <p role="status" className="text-sm text-muted">
                 {noNewWords && NO_NEW_WORDS}
               </p>
             </div>
           </form>
           {suggestions.length > 0 && (
             <>
-              <ul className="px-4 divide-y divide-gray-100">
+              <ul className="px-4 divide-y divide-line">
                 {suggestions.map((s) => (
                   <li key={s.word}>
                     <label className="flex items-center gap-3 py-2 cursor-pointer">
@@ -227,13 +227,13 @@ const SuggestWords = () => {
                         type="checkbox"
                         checked={ticked.includes(s.word)}
                         onChange={() => toggle(s.word)}
-                        className="h-4 w-4 shrink-0 accent-green-600"
+                        className="h-4 w-4 shrink-0 accent-navy"
                       />
                       <span>
-                        <span className="font-semibold text-gray-700">
+                        <span className="font-semibold text-navy">
                           {s.word}
                         </span>{' '}
-                        <span className="text-gray-500">{s.translate}</span>
+                        <span className="text-muted">{s.translate}</span>
                       </span>
                     </label>
                   </li>
@@ -274,7 +274,7 @@ const SuggestWords = () => {
                   type="button"
                   aria-disabled={saving}
                   onClick={saveAll}
-                  className={`py-2 px-4 bg-green-600 hover:bg-green-700 focus:ring-green-500 focus:ring-offset-green-200 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg aria-disabled:opacity-50 aria-disabled:hover:bg-green-600 ${
+                  className={`py-2 px-4 rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:shadow-md ${
                     saving ? 'cursor-wait' : ''
                   }`}
                 >

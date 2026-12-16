@@ -113,11 +113,13 @@ const DraftCard: React.FC<IProps> = ({
           aria-invalid={error}
           value={draft.boxes[name]}
           onChange={(e) => onBox(draft.id, name, e.target.value)}
-          className={`block mt-2 w-full placeholder-gray-400/70 rounded-lg border ${
-            error ? 'border-red-400 focus:ring-red-300' : ''
-          } bg-white px-5 py-2.5 text-gray-700 focus:outline-none focus:ring`}
+          className={`block mt-2 w-full rounded-field border-2 bg-white px-5 py-2.5 text-navy placeholder-muted focus:outline-none focus:ring ${
+            error
+              ? 'border-incorrect focus:ring-incorrect/30'
+              : 'border-line focus:border-navy focus:ring-navy/20'
+          }`}
         />
-        <p className="mt-3 text-xs text-red-400">
+        <p className="mt-3 text-xs text-incorrect">
           {error && 'This is required field.'}
         </p>
       </>
@@ -126,7 +128,7 @@ const DraftCard: React.FC<IProps> = ({
 
   const face = (which: Face, label: string) => (
     <div>
-      <div className="p-4 text-gray-500">{label}</div>
+      <div className="p-4 text-muted">{label}</div>
       <div className="p-4">
         <MDEditor
           value={draft.content[which]}
@@ -141,17 +143,17 @@ const DraftCard: React.FC<IProps> = ({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 border-t-2 rounded-lg bg-gray-100/5">
-        <h2 className="text-gray-600 break-all">{draft.boxes.word}</h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 border-t-2 border-line bg-white">
+        <h2 className="text-muted break-all">{draft.boxes.word}</h2>
         {draft.failed && (
-          <p role="alert" className="text-sm text-red-500">
+          <p role="alert" className="text-sm text-incorrect">
             {NOT_SAVED}
           </p>
         )}
         <button
           type="button"
           onClick={() => onDrop(draft.id)}
-          className="ml-auto rounded-lg border border-gray-300 px-3 py-1 text-sm text-gray-600 transition ease-in duration-200 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:opacity-50 disabled:hover:bg-transparent"
+          className="ml-auto rounded-lg border border-line px-3 py-1 text-sm text-muted transition ease-in duration-200 hover:bg-page focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 disabled:opacity-50 disabled:hover:bg-transparent"
         >
           Bỏ
         </button>
@@ -160,7 +162,7 @@ const DraftCard: React.FC<IProps> = ({
         <div className="p-4">
           <label
             htmlFor={boxId(draft, 'word')}
-            className="block text-sm text-gray-500"
+            className="block text-sm text-muted"
           >
             Từ
           </label>
@@ -171,7 +173,7 @@ const DraftCard: React.FC<IProps> = ({
         <div className="p-4">
           <label
             htmlFor={boxId(draft, 'example')}
-            className="block text-sm text-gray-500"
+            className="block text-sm text-muted"
           >
             Ví dụ
           </label>

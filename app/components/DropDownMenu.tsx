@@ -32,9 +32,9 @@ const DropDownMenu = (props: Props) => {
           onClick={() => setIsOpen(!isOpen)}
           className={` ${
             props.withBackground
-              ? 'border border-gray-300 bg-white dark:bg-gray-800 shadow-sm'
+              ? 'border border-line bg-white dark:bg-gray-800 shadow-sm'
               : ''
-          } flex items-center justify-center w-full rounded-md  px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none `}
+          } flex items-center justify-center w-full rounded-md  px-4 text-sm font-medium text-navy hover:bg-page focus:bg-page focus:outline-none `}
           id="options-menu"
         >
           {props.label}
@@ -54,10 +54,10 @@ const DropDownMenu = (props: Props) => {
       </div>
 
       {(props.forceOpen || isOpen) && (
-        <div className="absolute right-0 w-56 mt-2 origin-top-right bg-white rounded-md shadow-lg dark:bg-gray-800 ring-1 ring-black ring-opacity-5">
+        <div className="absolute right-0 w-56 mt-2 origin-top-right rounded-card bg-white shadow-card dark:bg-gray-800 ring-1 ring-line">
           <div
             className={`py-1 ${
-              props.withDivider ? 'divide-y divide-gray-100' : ''
+              props.withDivider ? 'divide-y divide-line' : ''
             }`}
             role="menu"
             aria-orientation="vertical"
@@ -70,7 +70,7 @@ const DropDownMenu = (props: Props) => {
                   href={item.link || '#'}
                   className={`${
                     item.icon ? 'flex items-center' : 'block'
-                  } block px-4 py-2 text-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-100 dark:hover:text-white dark:hover:bg-gray-600`}
+                  } block px-4 py-2 text-md text-navy hover:bg-page hover:text-navy dark:text-gray-100 dark:hover:text-white dark:hover:bg-gray-600`}
                   role="menuitem"
                   onClick={item.clickHandler}
                 >
@@ -79,7 +79,7 @@ const DropDownMenu = (props: Props) => {
                   <span className="flex flex-col">
                     <span>{item.label}</span>
                     {item.desc && (
-                      <span className="text-xs text-gray-400">{item.desc}</span>
+                      <span className="text-xs text-muted">{item.desc}</span>
                     )}
                   </span>
                 </a>

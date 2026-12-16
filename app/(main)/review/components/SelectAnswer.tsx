@@ -1,16 +1,31 @@
 'use client';
 
 import { Card as ICard } from '@/types/api';
-import React, { useCallback, useState, MouseEvent, useEffect } from 'react';
+import { Result } from '@/lib/resultText';
+import React, { useCallback, useState, useEffect } from 'react';
 
 interface IProps {
   value?: string;
   options: ICard[];
   quizType: string;
   onSelected?: (selection: string | null) => void;
+  result?: Result;
 }
 
-const SelectAnswer = ({ options, quizType, onSelected, value }: IProps) => {
+const optionColors = {
+  idle: 'border-line bg-white text-navy',
+  picked: 'border-navy bg-navy text-white',
+  right: 'border-correct bg-correct text-white',
+  wrong: 'border-incorrect bg-incorrect text-white',
+};
+
+const SelectAnswer = ({
+  options,
+  quizType,
+  onSelected,
+  value,
+  result,
+}: IProps) => {
   const [selected, setSelected] = useState<string | undefined>(value);
 
   const selectHandler = useCallback(
@@ -26,28 +41,29 @@ const SelectAnswer = ({ options, quizType, onSelected, value }: IProps) => {
   }, [value]);
 
   return (
-    <div>
-      {options.map((card, i) => (
-        <div
-          key={i}
-          className={`${
-            selected === card.id ? 'bg-white' : 'bg-zinc-200'
-          } mt-5 rounded-2xl`}
-        >
-          <div
-            className={`cursor-pointer rounded-2xl ${
-              selected === card.id ? 'bg-success' : 'bg-white'
-            } p-4 text-center relative -top-1.5 active:top-0`}
+    <div
+      className={`grid gap-3 ${
+        quizType === 'translate' ? 'grid-cols-1' : 'grid-cols-2'
+      }`}
+    >
+      {options.map((card, i) => {
+        const isPicked = selected === card.id;
+        return (
+          <button
+            key={i}
+            type="button"
+            aria-pressed={isPicked}
+            className={`min-h-[56px] break-words rounded-button border-2 px-4 py-3 text-center font-semibold ${
+              optionColors[isPicked ? (result ?? 'picked') : 'idle']
+            }`}
             onClick={() => selectHandler(card.id)}
           >
-            <p className={`${selected === card.id ? 'text-white' : ''}`}>
-              {quizType === 'translate'
-                ? card.fields.translate
-                : card.fields.word}
-            </p>
-          </div>
-        </div>
-      ))}
+            {quizType === 'translate'
+              ? card.fields.translate
+              : card.fields.word}
+          </button>
+        );
+      })}
     </div>
   );
 };

@@ -13,6 +13,9 @@ import Question from './components/Question';
 import SelectAnswer from './components/SelectAnswer';
 import LearnButton from '../../components/buttons/Button';
 import Answer from '../cards/components/Answer';
+import ResultBanner from '@/app/components/ResultBanner';
+import { Result, reviewResult } from '@/lib/resultText';
+import ReviewProgress from './components/ReviewProgress';
 import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
 import GameInput from '@/app/components/inputs/TextInput';
@@ -38,7 +41,7 @@ const Review = () => {
   const [answerText, setAnswerText] = useState<string>();
   const [passedCards, setPassedCards] = useState<IPassedCard[]>([]);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-  const submitBtnRef = useRef<HTMLDivElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
   const {
     reviews: reviewCards,
     randomCards,
@@ -142,108 +145,103 @@ const Review = () => {
   }, [storeLearnings, passedCards.length, reviews]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      // storeLearnings navigates home itself once the save has finished.
-      if (passedCards.length > 0) {
-        storeLearnings();
-      } else {
-        router.push('/');
-      }
-    }, 1000 * 60 * 10);
+    const timer = setTimeout(
+      () => {
+        // storeLearnings navigates home itself once the save has finished.
+        if (passedCards.length > 0) {
+          storeLearnings();
+        } else {
+          router.push('/');
+        }
+      },
+      1000 * 60 * 10
+    );
 
     return () => clearTimeout(timer);
   }, [passedCards, storeLearnings, router]);
 
+  const result: Result | undefined =
+    isSubmitted && reviews[0]
+      ? reviews[0].id === selectedAnswer
+        ? 'right'
+        : 'wrong'
+      : undefined;
+  const total = passedCards.length + reviews.length;
+
   return (
-    <div className="flex bg-slate-100 min-h-full-minus-header">
+    <>
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
-      <div className="flex-auto w-1/4 max-lg:hidden"></div>
-      <div className="flex-auto w-2/3 bg-main-center relative max-lg:w-full">
-        <div className="mt-20 max-lg:mt-10">
-          <div className="relative">
-            <div className="flex justify-center flex-wrap">
-              <div className="w-9/12 max-lg:w-full max-lg:max-w-xl max-lg:px-4">
-                {reviews && reviews.length > 0 && (
-                  <>
-                    <Question card={reviews[0]} quizType={quizType ?? ''} />
-                    <div className="mt-8">
-                      {quizType &&
-                        ['translate', 'fillblank'].includes(quizType) && (
-                          <SelectAnswer
-                            value={selectedAnswer}
-                            options={uniqBy(
-                              [...(randomCards || []), reviews[0]],
-                              'id'
-                            )}
-                            quizType={quizType ?? ''}
-                            onSelected={selectAnswerHandler}
-                          />
-                        )}
-                      {quizType === 'freeinput' && (
-                        <GameInput
-                          value={answerText}
-                          placeholder="Gõ lại từ bạn đã nghe được"
-                          onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                            selectAnswerHandler(
-                              e.target.value === reviews[0].fields.word
-                                ? reviews[0].id
-                                : '_'
-                            );
-                            setAnswerText(e.target.value);
-                          }}
-                          onKeyDown={(
-                            e: React.KeyboardEvent<HTMLInputElement>
-                          ) => {
-                            if (e.key === 'Enter') {
-                              checkAnswerHandler();
-                            }
-                          }}
-                          autoFocus
-                        />
-                      )}
-                      {quizType === 'fillinput' && (
-                        <FillBlankInput
-                          value={answerText ?? ''}
-                          numOfChars={reviews[0].fields.word.length}
-                          onChange={(val) => {
-                            selectAnswerHandler(
-                              val.join('') === reviews[0].fields.word
-                                ? reviews[0].id
-                                : '_'
-                            );
-                            setAnswerText(val.join(''));
-                          }}
-                          onSubmit={checkAnswerHandler}
-                        />
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col justify-between w-full mt-10 max-lg:mx-auto max-lg:max-w-xl max-lg:px-4">
-          {isSubmitted && (
-            <div>
-              <Answer
-                card={reviews[0]}
-                isCorrect={reviews[0].id === selectedAnswer}
+      <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8 max-lg:py-5">
+        {total > 0 && (
+          <ReviewProgress done={passedCards.length} total={total} />
+        )}
+        {reviews && reviews.length > 0 && (
+          <>
+            <Question card={reviews[0]} quizType={quizType ?? ''} />
+            {quizType && ['translate', 'fillblank'].includes(quizType) && (
+              <SelectAnswer
+                value={selectedAnswer}
+                options={uniqBy([...(randomCards || []), reviews[0]], 'id')}
+                quizType={quizType ?? ''}
+                onSelected={selectAnswerHandler}
+                result={result}
               />
-            </div>
-          )}
-          <LearnButton
-            ref={submitBtnRef}
-            className="w-60 my-10"
-            disabled={isEmpty(selectedAnswer)}
-            onClick={checkAnswerHandler}
-          >
-            {isSubmitted ? 'TIẾP TỤC' : 'KIỂM TRA'}
-          </LearnButton>
-        </div>
+            )}
+            {quizType === 'freeinput' && (
+              <GameInput
+                value={answerText}
+                placeholder="Gõ lại từ bạn đã nghe được"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  selectAnswerHandler(
+                    e.target.value === reviews[0].fields.word
+                      ? reviews[0].id
+                      : '_'
+                  );
+                  setAnswerText(e.target.value);
+                }}
+                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === 'Enter') {
+                    checkAnswerHandler();
+                  }
+                }}
+                autoFocus
+              />
+            )}
+            {quizType === 'fillinput' && (
+              <FillBlankInput
+                value={answerText ?? ''}
+                numOfChars={reviews[0].fields.word.length}
+                onChange={(val) => {
+                  selectAnswerHandler(
+                    val.join('') === reviews[0].fields.word
+                      ? reviews[0].id
+                      : '_'
+                  );
+                  setAnswerText(val.join(''));
+                }}
+                onSubmit={checkAnswerHandler}
+              />
+            )}
+          </>
+        )}
+        {result && (
+          <div className="flex flex-col gap-3">
+            <ResultBanner
+              {...reviewResult(result === 'right', reviews.length - 1)}
+            />
+            <Answer card={reviews[0]} />
+          </div>
+        )}
+        <LearnButton
+          ref={submitBtnRef}
+          className="w-full max-w-xs"
+          disabled={isEmpty(selectedAnswer)}
+          onClick={checkAnswerHandler}
+        >
+          {isSubmitted ? 'TIẾP TỤC' : 'KIỂM TRA'}
+        </LearnButton>
       </div>
-      <div className="flex-auto w-1/4 max-lg:hidden"></div>
-    </div>
+    </>
   );
 };
 

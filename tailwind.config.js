@@ -11,13 +11,41 @@ module.exports = {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
-        'menu-avatar': "url('/menu-avatar.png')"
+        stripes:
+          'repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px)',
+        'action-gradient': 'linear-gradient(135deg, #ea580c, #c2410c)',
+        'hero-gradient':
+          'linear-gradient(135deg, #ffe082 0%, #ffb547 55%, #ff8a3d 100%)',
       },
       colors: {
-        'main-center': '#f8f8f8',
-        'slate-100': '#ececec',
-        error: '#EB5757',
-        success: '#23AC38',
+        navy: '#1b2440',
+        page: '#eef1f6',
+        line: '#dfe4ee',
+        muted: '#5a6480',
+        accent: '#ff5a36',
+        action: { DEFAULT: '#ea580c', dark: '#c2410c' },
+        correct: '#15803d',
+        incorrect: '#dc2626',
+        warn: '#b45309',
+        hero: '#ffb547',
+        tint: { orange: '#fff3e0', green: '#e3f8e8' },
+        level: {
+          1: '#dc2626',
+          2: '#b45309',
+          3: '#15803d',
+          4: '#2563eb',
+          5: '#7c3aed',
+        },
+      },
+      borderRadius: {
+        card: '18px',
+        hero: '20px',
+        button: '16px',
+        field: '14px',
+      },
+      boxShadow: {
+        card: '0 2px 8px rgba(27,36,64,.08)',
+        action: '0 4px 12px rgba(194,65,12,.35)',
       },
     },
   },

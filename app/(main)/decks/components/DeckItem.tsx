@@ -5,35 +5,41 @@ interface IProps {
   deck: DeckListItem;
 }
 
+const chip = 'mt-2 inline-block rounded-full px-3 py-1 text-sm font-semibold';
+
 const DeckItem: React.FC<IProps> = ({ deck }) => {
   return (
     <div
-      className={`${
-        deck.has_unlearned_card
-          ? 'bg-neutral-200'
-          : 'bg-lime-700 cursor-not-allowed'
-      } rounded-2xl shadow-md mb-5`}
+      className={`mb-3 flex items-center gap-4 rounded-card bg-white p-4 shadow-card ${
+        deck.has_unlearned_card ? '' : 'cursor-not-allowed'
+      }`}
     >
-      <div
-        className={`${
-          deck.has_unlearned_card ? 'bg-slate-50' : 'bg-lime-500 text-white'
-        } rounded-2xl -translate-y-1 active:translate-y-0 focus:translate-y-0`}
-      >
-        <div className="flex">
-          <div className="w-1/6 flex items-center justify-center">
-            <Image
-              width={40}
-              height={40}
-              className="w-10 h-10 p-1 rounded-full ring-2 ring-gray-300 dark:ring-gray-500"
-              src={deck.photo_url ?? ''}
-              alt="Bordered avatar"
-            />
-          </div>
-          <div className="w-5/6 py-5 pl-7 pr-6 flex-auto">
-            <div className="font-bold text-2xl">{deck.name}</div>
-            <div className="mt-2.5">{deck.description}</div>
-          </div>
-        </div>
+      {deck.photo_url ? (
+        <Image
+          src={deck.photo_url}
+          width={72}
+          height={72}
+          alt=""
+          className="h-[72px] w-[72px] shrink-0 rounded-field object-cover"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="h-[72px] w-[72px] shrink-0 rounded-field bg-page"
+        />
+      )}
+      <div className="min-w-0">
+        <p className="text-base font-extrabold">{deck.name}</p>
+        {deck.description && <p className="text-muted">{deck.description}</p>}
+        {deck.has_unlearned_card ? (
+          <span className={`${chip} bg-tint-orange text-action-dark`}>
+            Có từ mới
+          </span>
+        ) : (
+          <span className={`${chip} bg-tint-green text-correct`}>
+            Đã học hết ✓
+          </span>
+        )}
       </div>
     </div>
   );
