@@ -70,8 +70,9 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const [audio, setAudio] = useState<HTMLAudioElement | undefined>(
     card?.audioUrl ? new Audio(card?.audioUrl) : undefined
   );
-  // A chosen file will replace the saved audio, so the saved audio's logo goes.
-  const [fileChosen, setFileChosen] = useState(false);
+  // The chosen file's preview. The file replaces the saved audio on save, so
+  // the sound button plays it and the saved audio's logo goes.
+  const [previewUrl, setPreviewUrl] = useState<string>();
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
   const { loading: filling, fill } = useCardFill();
@@ -101,13 +102,10 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   );
 
   const onChooseAudioAttachment = useCallback(() => {
-    setFileChosen(!!audioAttachmentRef.current?.files?.length);
-    if (audioAttachmentRef.current?.files?.length) {
-      const previewUrl = URL.createObjectURL(
-        audioAttachmentRef.current.files[0]
-      );
-      setAudio(new Audio(previewUrl));
-    }
+    const file = audioAttachmentRef.current?.files?.[0];
+    const url = file && URL.createObjectURL(file);
+    setPreviewUrl(url);
+    if (url) setAudio(new Audio(url));
   }, []);
 
   const attachImage: ICommand = {
@@ -144,9 +142,9 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     (e: any) => {
       e.preventDefault();
 
-      setAudio(new Audio(card?.audioUrl));
+      setAudio(new Audio(previewUrl ?? card?.audioUrl));
     },
-    [card?.audioUrl]
+    [previewUrl, card?.audioUrl]
   );
 
   const submitHandler = useCallback(
@@ -399,7 +397,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 // One row of its own, so the logo sits level with the button.
                 <span className="inline-flex items-center gap-3">
                   <SoundButton onClick={playAudio} />
-                  {!fileChosen && (
+                  {!previewUrl && (
                     <MerriamWebsterLogo audioSource={card?.audioSource} />
                   )}
                 </span>
