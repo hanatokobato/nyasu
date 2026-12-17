@@ -59,9 +59,13 @@ const Review = () => {
   } = useLearnings();
   const [reviews, setReviews] = useState<IReviewReviewing[]>([]);
 
-  const selectAnswerHandler = useCallback((selected: string | null) => {
-    if (selected) setSelectedAnswer(selected);
-  }, []);
+  // After KIỂM TRA the answer stays as checked: TIẾP TỤC saves that one.
+  const selectAnswerHandler = useCallback(
+    (selected: string | null) => {
+      if (selected && !isSubmitted) setSelectedAnswer(selected);
+    },
+    [isSubmitted]
+  );
 
   const checkAnswerHandler = useCallback(() => {
     if (selectedAnswer && !isSubmitted) {
@@ -209,6 +213,7 @@ const Review = () => {
                 quizType={quizType ?? ''}
                 onSelected={selectAnswerHandler}
                 result={result}
+                disabled={isSubmitted}
               />
             )}
             {quizType === 'freeinput' && (
@@ -230,6 +235,7 @@ const Review = () => {
                     checkAnswerHandler();
                   }
                 }}
+                readOnly={isSubmitted}
                 autoFocus
               />
             )}
@@ -247,6 +253,7 @@ const Review = () => {
                   setAnswerText(val.join(''));
                 }}
                 onSubmit={checkAnswerHandler}
+                readOnly={isSubmitted}
               />
             )}
           </>

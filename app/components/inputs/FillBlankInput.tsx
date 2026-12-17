@@ -6,9 +6,16 @@ interface IProps {
   numOfChars: number;
   onChange?: (val: string[]) => void;
   onSubmit?: any;
+  readOnly?: boolean;
 }
 
-const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
+const FillBlankInput = ({
+  numOfChars,
+  onChange,
+  onSubmit,
+  value,
+  readOnly,
+}: IProps) => {
   const values: Record<string, string> = value
     ? value.split('').reduce((a, v, i) => ({ ...a, [`character-${i}`]: v }), {})
     : Array.from(Array(numOfChars).keys()).reduce(
@@ -36,7 +43,8 @@ const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
   const keyDownHandler = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       const target = e.target as HTMLInputElement;
-      if (!target.value && e.key === 'Backspace') {
+      // readOnly blocks typing, not this: it empties the previous box in code.
+      if (!readOnly && !target.value && e.key === 'Backspace') {
         setFocus(`character-${Number(target.name.split('-')[1]) - 1}`);
         setValue(`character-${Number(target.name.split('-')[1]) - 1}`, '');
         const values = getValues();
@@ -48,7 +56,7 @@ const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
         setFocus('character-0');
       }
     },
-    [setFocus, setValue, getValues, onChange, onSubmit]
+    [setFocus, setValue, getValues, onChange, onSubmit, readOnly]
   );
 
   return (
@@ -60,6 +68,7 @@ const FillBlankInput = ({ numOfChars, onChange, onSubmit, value }: IProps) => {
             {...register(`character-${i}`)}
             className="mx-0.5 h-10 w-7 border-0 border-b-4 border-line bg-transparent pb-1 text-center text-xl text-navy focus:border-navy focus:outline-none"
             maxLength={1}
+            readOnly={readOnly}
             // Each box is a field of its own, which a phone keyboard may start
             // with a capital.
             autoCapitalize="none"
