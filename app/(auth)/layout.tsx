@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body className={beVietnamPro.className}>
         <NextAuthProvider>
           <div className="min-h-screen bg-navy bg-stripes">{children}</div>
