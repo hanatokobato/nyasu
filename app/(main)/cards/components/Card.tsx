@@ -61,9 +61,11 @@ const Card = ({ card }: IProps) => {
           <MerriamWebsterLogo audioSource={card.audioSource} />
         </div>
       )}
+      {/* Only the front is all English: the back has the meaning too. */}
       <div
         ref={frontRef}
         className={`${styles.card__side} ${styles['card__side--front']}`}
+        lang="en"
       >
         <div className={styles.card__details}>
           <MDEditor.Markdown

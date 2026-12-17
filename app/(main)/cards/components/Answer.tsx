@@ -34,7 +34,7 @@ const Answer = ({ card }: IProps) => {
   return (
     <div className="rounded-card bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="min-w-0 break-words text-[26px] font-extrabold">
+        <p className="min-w-0 break-words text-[26px] font-extrabold" lang="en">
           {card.fields.word}
         </p>
         {/* A card without audio has nothing to play. One group, so a word too
@@ -46,13 +46,15 @@ const Answer = ({ card }: IProps) => {
           </span>
         )}
       </div>
-      <p className="text-muted">{card.fields.spelling}</p>
+      <p className="text-muted" lang="en">
+        {card.fields.spelling}
+      </p>
       <p className="mt-3 inline-block rounded-full bg-tint-orange px-3 py-1 font-semibold text-action-dark">
         {card.fields.translate}
       </p>
       <div className="mt-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p>
+          <p lang="en">
             {markSentence(card.fields.example.sentence, (word) => (
               <b>{word}</b>
             ))}
