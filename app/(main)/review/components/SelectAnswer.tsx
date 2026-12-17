@@ -10,6 +10,7 @@ interface IProps {
   quizType: string;
   onSelected?: (selection: string | null) => void;
   result?: Result;
+  disabled?: boolean;
 }
 
 const optionColors = {
@@ -25,6 +26,7 @@ const SelectAnswer = ({
   onSelected,
   value,
   result,
+  disabled,
 }: IProps) => {
   const [selected, setSelected] = useState<string | undefined>(value);
 
@@ -53,6 +55,7 @@ const SelectAnswer = ({
             key={i}
             type="button"
             aria-pressed={isPicked}
+            disabled={disabled}
             className={`min-h-[56px] break-words rounded-button border-2 px-4 py-3 text-center font-semibold ${
               optionColors[isPicked ? (result ?? 'picked') : 'idle']
             }`}
