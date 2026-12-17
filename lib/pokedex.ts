@@ -1,0 +1,38 @@
+import { Pokedex, PokedexToday } from '../types/api';
+
+// Home plays the catch moment for a catch made within this time.
+export const CATCH_MOMENT_MS = 2 * 60 * 1000;
+
+export const isJustCaught = (today: PokedexToday, now: Date) =>
+  today.state === 'caught' &&
+  today.caught_at !== null &&
+  now.getTime() - new Date(today.caught_at).getTime() < CATCH_MOMENT_MS;
+
+export type PokedexSlot =
+  | { id: number; kind: 'caught'; name: string; caughtAt: string }
+  | { id: number; kind: 'ran_away'; name: string }
+  | { id: number; kind: 'unknown' };
+
+export const pokedexSlots = (dex: Pokedex): PokedexSlot[] => {
+  const caught = new Map(dex.caught.map((p) => [p.id, p]));
+  const ranAway = new Map(dex.ran_away.map((p) => [p.id, p]));
+  return Array.from({ length: dex.total }, (_, i): PokedexSlot => {
+    const id = i + 1;
+    const c = caught.get(id);
+    if (c) return { id, kind: 'caught', name: c.name, caughtAt: c.caught_at };
+    const r = ranAway.get(id);
+    if (r) return { id, kind: 'ran_away', name: r.name };
+    return { id, kind: 'unknown' };
+  });
+};
+
+export const dexNumber = (id: number) => `#${String(id).padStart(3, '0')}`;
+
+// dd/mm of the Vietnam day, the day the learner studied, whatever the
+// server's time zone.
+export const formatCaughtDay = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+  }).format(new Date(iso));

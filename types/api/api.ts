@@ -279,6 +279,31 @@ export interface CardTranslation {
 /**
  * 
  * @export
+ * @interface CaughtPokemon
+ */
+export interface CaughtPokemon {
+    /**
+     * 
+     * @type {number}
+     * @memberof CaughtPokemon
+     */
+    'id': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof CaughtPokemon
+     */
+    'name': string;
+    /**
+     * The first time it was caught
+     * @type {string}
+     * @memberof CaughtPokemon
+     */
+    'caught_at': string;
+}
+/**
+ * 
+ * @export
  * @interface CurrentUser
  */
 export interface CurrentUser {
@@ -758,6 +783,44 @@ export interface GetApiV1LearningStatistic200ResponseDataWordLevels {
 /**
  * 
  * @export
+ * @interface GetApiV1Pokedex200Response
+ */
+export interface GetApiV1Pokedex200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1Pokedex200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {Pokedex}
+     * @memberof GetApiV1Pokedex200Response
+     */
+    'data': Pokedex;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1PokedexToday200Response
+ */
+export interface GetApiV1PokedexToday200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1PokedexToday200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PokedexToday}
+     * @memberof GetApiV1PokedexToday200Response
+     */
+    'data': PokedexToday;
+}
+/**
+ * 
+ * @export
  * @interface GetApiV1Reminders200Response
  */
 export interface GetApiV1Reminders200Response {
@@ -786,6 +849,85 @@ export interface GetApiV1Reminders200ResponseData {
      * @memberof GetApiV1Reminders200ResponseData
      */
     'enabled': boolean;
+}
+/**
+ * 
+ * @export
+ * @interface Pokedex
+ */
+export interface Pokedex {
+    /**
+     * The number of slots: 151
+     * @type {number}
+     * @memberof Pokedex
+     */
+    'total': number;
+    /**
+     * By number
+     * @type {Array<CaughtPokemon>}
+     * @memberof Pokedex
+     */
+    'caught': Array<CaughtPokemon>;
+    /**
+     * Met on a past day and never caught, by number
+     * @type {Array<Pokemon>}
+     * @memberof Pokedex
+     */
+    'ran_away': Array<Pokemon>;
+}
+/**
+ * Today is the Vietnam day. The request creates today\'s Pokémon when there is something to study.
+ * @export
+ * @interface PokedexToday
+ */
+export interface PokedexToday {
+    /**
+     * `rest`: nothing to study today, so no Pokémon. `complete`: all 151 are caught. `pokemon` is null for both.
+     * @type {string}
+     * @memberof PokedexToday
+     */
+    'state': PokedexTodayStateEnum;
+    /**
+     * 
+     * @type {Pokemon}
+     * @memberof PokedexToday
+     */
+    'pokemon': Pokemon | null;
+    /**
+     * Set only for `caught`
+     * @type {string}
+     * @memberof PokedexToday
+     */
+    'caught_at': string | null;
+}
+
+export const PokedexTodayStateEnum = {
+    Wild: 'wild',
+    Caught: 'caught',
+    Rest: 'rest',
+    Complete: 'complete'
+} as const;
+
+export type PokedexTodayStateEnum = typeof PokedexTodayStateEnum[keyof typeof PokedexTodayStateEnum];
+
+/**
+ * 
+ * @export
+ * @interface Pokemon
+ */
+export interface Pokemon {
+    /**
+     * The National Pokédex number, 1-151
+     * @type {number}
+     * @memberof Pokemon
+     */
+    'id': number;
+    /**
+     * The English name, such as `Pikachu`
+     * @type {string}
+     * @memberof Pokemon
+     */
+    'name': string;
 }
 /**
  * 
@@ -1875,6 +2017,74 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary The Pokémon the current user caught or saw run away
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1Pokedex: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Today\'s wild Pokémon for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexToday: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex/today`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Whether review reminders are on for the current user
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -2764,6 +2974,26 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary The Pokémon the current user caught or saw run away
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1Pokedex(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1Pokedex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1Pokedex(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @summary Today\'s wild Pokémon for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1PokedexToday(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1PokedexToday200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1PokedexToday(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary Whether review reminders are on for the current user
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -3100,6 +3330,24 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         getApiV1LearningsReviews(options?: any): AxiosPromise<GetApiV1Cards200Response> {
             return localVarFp.getApiV1LearningsReviews(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary The Pokémon the current user caught or saw run away
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1Pokedex(options?: any): AxiosPromise<GetApiV1Pokedex200Response> {
+            return localVarFp.getApiV1Pokedex(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Today\'s wild Pokémon for the current user
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexToday(options?: any): AxiosPromise<GetApiV1PokedexToday200Response> {
+            return localVarFp.getApiV1PokedexToday(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -3444,6 +3692,28 @@ export class DefaultApi extends BaseAPI {
      */
     public getApiV1LearningsReviews(options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getApiV1LearningsReviews(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary The Pokémon the current user caught or saw run away
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1Pokedex(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1Pokedex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Today\'s wild Pokémon for the current user
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1PokedexToday(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1PokedexToday(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

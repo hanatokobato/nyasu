@@ -824,6 +824,28 @@ paths:
               required:
                 - user
                 - token
+  /api/v1/pokedex/today:
+    get:
+      summary: Today's wild Pokémon for the current user
+      operationId: get-api-v1-pokedex-today
+      responses:
+        '200':
+          $ref: '#/components/responses/pokedex-today'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
+  /api/v1/pokedex:
+    get:
+      summary: The Pokémon the current user caught or saw run away
+      operationId: get-api-v1-pokedex
+      responses:
+        '200':
+          $ref: '#/components/responses/pokedex'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
 components:
   schemas:
     current-user:
@@ -1121,6 +1143,82 @@ components:
       required:
         - success
         - errors
+    pokemon:
+      title: pokemon
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 'The National Pokédex number, 1-151'
+        name:
+          type: string
+          description: 'The English name, such as `Pikachu`'
+      required:
+        - id
+        - name
+    caught-pokemon:
+      title: caught-pokemon
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        caught_at:
+          type: string
+          format: date-time
+          description: The first time it was caught
+      required:
+        - id
+        - name
+        - caught_at
+    pokedex-today:
+      title: pokedex-today
+      type: object
+      description: 'Today is the Vietnam day. The request creates today''s Pokémon when there is something to study.'
+      properties:
+        state:
+          type: string
+          enum:
+            - wild
+            - caught
+            - rest
+            - complete
+          description: '`rest`: nothing to study today, so no Pokémon. `complete`: all 151 are caught. `pokemon` is null for both.'
+        pokemon:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/pokemon'
+        caught_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set only for `caught`
+      required:
+        - state
+        - pokemon
+        - caught_at
+    pokedex:
+      title: pokedex
+      type: object
+      properties:
+        total:
+          type: integer
+          description: 'The number of slots: 151'
+        caught:
+          type: array
+          description: By number
+          items:
+            $ref: '#/components/schemas/caught-pokemon'
+        ran_away:
+          type: array
+          description: 'Met on a past day and never caught, by number'
+          items:
+            $ref: '#/components/schemas/pokemon'
+      required:
+        - total
+        - caught
+        - ran_away
   securitySchemes:
     authorization:
       type: http
@@ -1617,6 +1715,34 @@ components:
                     type: boolean
                 required:
                   - enabled
+            required:
+              - success
+              - data
+    pokedex-today:
+      description: Today's wild Pokémon
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                $ref: '#/components/schemas/pokedex-today'
+            required:
+              - success
+              - data
+    pokedex:
+      description: The caught and ran-away Pokémon
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                $ref: '#/components/schemas/pokedex'
             required:
               - success
               - data
