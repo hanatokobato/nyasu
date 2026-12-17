@@ -47,6 +47,24 @@ module.exports = {
         card: '0 2px 8px rgba(27,36,64,.08)',
         action: '0 4px 12px rgba(194,65,12,.35)',
       },
+      keyframes: {
+        // Three wobbles, then the ball is gone.
+        'ball-shake': {
+          '0%, 26%, 52%, 78%': { transform: 'rotate(0deg)' },
+          '8%, 34%, 60%': { transform: 'rotate(-16deg)' },
+          '17%, 43%, 69%': { transform: 'rotate(16deg)' },
+          '90%': { opacity: '1' },
+          '100%': { opacity: '0', visibility: 'hidden' },
+        },
+        'catch-reveal': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+      },
+      animation: {
+        'ball-shake': 'ball-shake 1.5s ease-in-out both',
+        'catch-reveal': 'catch-reveal 300ms ease-out 1.5s both',
+      },
     },
   },
   plugins: [],
