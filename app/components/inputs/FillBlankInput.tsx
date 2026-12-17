@@ -61,7 +61,9 @@ const FillBlankInput = ({
 
   return (
     <div className="rounded-card bg-white px-5 py-4 text-center shadow-card">
-      <form>
+      {/* With a single box, Enter submits the form and the page reloads.
+          keyDownHandler already checks the answer. */}
+      <form onSubmit={(e) => e.preventDefault()}>
         {Array.from(Array(numOfChars).keys()).map((i) => (
           <input
             key={`input-${i}`}
