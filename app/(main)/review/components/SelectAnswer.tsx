@@ -57,6 +57,7 @@ const SelectAnswer = ({
               optionColors[isPicked ? (result ?? 'picked') : 'idle']
             }`}
             onClick={() => selectHandler(card.id)}
+            lang={quizType === 'translate' ? undefined : 'en'}
           >
             {quizType === 'translate'
               ? card.fields.translate

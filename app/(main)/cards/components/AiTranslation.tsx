@@ -8,7 +8,9 @@ interface IProps {
 
 const Example = ({ en, vi }: { en: string; vi: string }) => (
   <div className="mt-4">
-    <p className="text-base">{en}</p>
+    <p className="text-base" lang="en">
+      {en}
+    </p>
     <p className="text-sm font-medium mt-1" lang="vi">
       {vi}
     </p>
@@ -30,7 +32,9 @@ const Result = ({ translation }: { translation: CardTranslation }) => {
       <p className="text-sm font-bold" lang="vi">
         Giải thích bằng AI
       </p>
-      <p className="text-base mt-2">{translation.ipa}</p>
+      <p className="text-base mt-2" lang="en">
+        {translation.ipa}
+      </p>
       <p className="text-base font-bold mt-1" lang="vi">
         {translation.meaning_vi}
       </p>

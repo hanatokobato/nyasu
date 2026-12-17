@@ -22,12 +22,20 @@ const Question = ({ card, quizType }: IProps) => {
   let question: React.ReactNode = '';
   switch (quizType) {
     case 'translate':
-      question = markSentence(card.fields.example.sentence, () => (
-        <span className="border-b-2 border-navy">{card.fields.word}</span>
-      ));
+      question = (
+        <span lang="en">
+          {markSentence(card.fields.example.sentence, () => (
+            <span className="border-b-2 border-navy">{card.fields.word}</span>
+          ))}
+        </span>
+      );
       break;
     case 'fillblank':
-      question = markSentence(card.fields.example.sentence, () => '______');
+      question = (
+        <span lang="en">
+          {markSentence(card.fields.example.sentence, () => '______')}
+        </span>
+      );
       break;
     case 'freeinput':
       question = (
