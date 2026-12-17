@@ -7,12 +7,12 @@ interface IProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string;
 }
 
-const Input = (props: IProps) => {
+const Input = ({ register, name, className, ...rest }: IProps) => {
   return (
     <input
-      {...props.register(props.name)}
-      {...props}
-      className={`${fieldClass} ${props.className ?? ''}`}
+      {...register(name)}
+      {...rest}
+      className={`${fieldClass} ${className ?? ''}`}
     />
   );
 };
