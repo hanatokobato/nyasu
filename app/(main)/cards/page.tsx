@@ -15,6 +15,8 @@ import LearnButton from '../../components/buttons/Button';
 import { useCards } from '@/hooks/cards/useCards';
 import { Card as ICard } from '@/types/api';
 import { useLearnings } from '@/hooks/learnings/useLearnings';
+import SoundButton from '@/app/components/buttons/SoundButton';
+import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 
 enum QuestionType {
   FREE_INPUT = 'FREE_INPUT',
@@ -98,6 +100,10 @@ const Cards = () => {
     }
   }, [learningCards, currentAnswer]);
 
+  const playAudio = useCallback(() => {
+    if (learningCards[0]?.audioUrl) new Audio(learningCards[0].audioUrl).play();
+  }, [learningCards]);
+
   const initData = useCallback(async () => {
     setIsLoading(true);
     await loadLearningCards(deckId!);
@@ -145,6 +151,18 @@ const Cards = () => {
             {learningCards.length > 0 && !learningCards[0].currentQuestion && (
               <Card card={learningCards[0]} />
             )}
+            {/* The questions give only the word's sound, so it can be played
+                again. */}
+            {learningCards.length > 0 &&
+              learningCards[0].currentQuestion &&
+              learningCards[0].audioUrl && (
+                <div className="mb-4 flex items-center justify-center gap-3">
+                  <SoundButton onClick={playAudio} />
+                  <MerriamWebsterLogo
+                    audioSource={learningCards[0].audioSource}
+                  />
+                </div>
+              )}
             {learningCards.length > 0 &&
               learningCards[0].currentQuestion === QuestionType.FREE_INPUT && (
                 <GameInput
