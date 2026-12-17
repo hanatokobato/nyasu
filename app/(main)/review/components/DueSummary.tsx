@@ -23,7 +23,9 @@ const DueSummary = ({ currCount, waitCount, upcoming }: IProps) => {
         </>
       ) : (
         <>
-          <WaitReviewBtn date={new Date(upcoming)} />
+          {/* A new time starts a new countdown: once finished, react-countdown
+              doesn't restart, and the old one would keep asking the server. */}
+          <WaitReviewBtn key={upcoming} date={new Date(upcoming)} />
           {waitCount > 0 && (
             <p className="mt-3 text-muted">Chuẩn bị ôn tập: {waitCount} từ</p>
           )}
