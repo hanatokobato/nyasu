@@ -236,10 +236,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
         </div>
         <div className="space-y-6 bg-white">
           <div className="p-4">
-            <label
-              htmlFor="username"
-              className="block text-sm text-muted dark:text-gray-300"
-            >
+            <label htmlFor="username" className="block text-sm text-muted">
               Từ
             </label>
 
@@ -307,9 +304,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
             </p>
           </div>
           <div className="p-4">
-            <label className="block text-sm text-muted dark:text-gray-300">
-              Ví dụ
-            </label>
+            <label className="block text-sm text-muted">Ví dụ</label>
 
             <input
               {...register('example', { required: true })}

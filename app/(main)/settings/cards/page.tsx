@@ -176,7 +176,7 @@ const Cards = () => {
                     icon={<TfiMoreAlt />}
                   />
                 </div>
-                <div className="select-none cursor-pointer rounded-card bg-white shadow-card dark:bg-gray-800 flex flex-1 items-center p-4">
+                <div className="select-none cursor-pointer rounded-card bg-white shadow-card flex flex-1 items-center p-4">
                   <Link
                     href={`/settings/cards/${card.id}`}
                     className="w-full h-full"
