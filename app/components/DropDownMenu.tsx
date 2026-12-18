@@ -31,9 +31,7 @@ const DropDownMenu = (props: Props) => {
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={` ${
-            props.withBackground
-              ? 'border border-line bg-white dark:bg-gray-800 shadow-sm'
-              : ''
+            props.withBackground ? 'border border-line bg-white shadow-sm' : ''
           } flex items-center justify-center w-full rounded-md  px-4 text-sm font-medium text-navy hover:bg-page focus:bg-page focus:outline-none `}
           id="options-menu"
         >
@@ -54,7 +52,7 @@ const DropDownMenu = (props: Props) => {
       </div>
 
       {(props.forceOpen || isOpen) && (
-        <div className="absolute right-0 w-56 mt-2 origin-top-right rounded-card bg-white shadow-card dark:bg-gray-800 ring-1 ring-line">
+        <div className="absolute right-0 w-56 mt-2 origin-top-right rounded-card bg-white shadow-card ring-1 ring-line">
           <div
             className={`py-1 ${
               props.withDivider ? 'divide-y divide-line' : ''
@@ -70,7 +68,7 @@ const DropDownMenu = (props: Props) => {
                   href={item.link || '#'}
                   className={`${
                     item.icon ? 'flex items-center' : 'block'
-                  } block px-4 py-2 text-md text-navy hover:bg-page hover:text-navy dark:text-gray-100 dark:hover:text-white dark:hover:bg-gray-600`}
+                  } block px-4 py-2 text-md text-navy hover:bg-page hover:text-navy`}
                   role="menuitem"
                   onClick={item.clickHandler}
                 >

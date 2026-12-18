@@ -16,11 +16,11 @@ const Pagination = ({ pageCount, onPageChange }: IProps) => {
       pageCount={pageCount}
       previousLabel="< previous"
       containerClassName="flex"
-      pageLinkClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page  dark:text-white dark:hover:bg-gray-700 dark:hover:text-white"
-      previousClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page dark:text-white dark:hover:bg-gray-700 dark:hover:text-white"
-      nextClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page dark:text-white dark:hover:bg-gray-700 dark:hover:text-white"
+      pageLinkClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page"
+      previousClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page"
+      nextClassName="relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 hover:bg-page"
       activeLinkClassName="relative block rounded bg-tint-green px-3 py-1.5 text-sm font-medium text-correct transition-all duration-300"
-      disabledClassName="pointer-events-none relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300 dark:text-gray-400"
+      disabledClassName="pointer-events-none relative block rounded bg-transparent px-3 py-1.5 text-sm text-muted transition-all duration-300"
       breakLabel="..."
       renderOnZeroPageCount={null}
     />
