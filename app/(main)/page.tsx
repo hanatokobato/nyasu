@@ -13,14 +13,17 @@ import { GetApiV1LearningStatistic200Response } from '../../types/api';
 import { buildApiClient } from '../../lib/apiClient';
 import { isJustCaught } from '../../lib/pokedex';
 import { loadPokedexToday } from '../../lib/pokedexApi';
+import { serverApiCall } from '../../lib/serverApi';
 
 const apiClient = buildApiClient();
 
 const getData = async (session: Session) => {
   const response: AxiosResponse<GetApiV1LearningStatistic200Response> =
-    await apiClient.getApiV1LearningStatistic({
-      headers: { Authorization: `Bearer ${session.user.auth_token}` },
-    });
+    await serverApiCall(() =>
+      apiClient.getApiV1LearningStatistic({
+        headers: { Authorization: `Bearer ${session.user.auth_token}` },
+      })
+    );
   return response.data.data!;
 };
 

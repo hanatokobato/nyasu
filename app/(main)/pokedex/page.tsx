@@ -1,5 +1,6 @@
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { buildApiClient } from '@/lib/apiClient';
+import { serverApiCall } from '@/lib/serverApi';
 import { getServerSession } from 'next-auth';
 import PokedexGrid from './components/PokedexGrid';
 
@@ -9,9 +10,11 @@ const getData = async () => {
   const session = await getServerSession(authOptions);
   if (!session) return undefined;
 
-  const response = await apiClient.getApiV1Pokedex({
-    headers: { Authorization: `Bearer ${session.user.auth_token}` },
-  });
+  const response = await serverApiCall(() =>
+    apiClient.getApiV1Pokedex({
+      headers: { Authorization: `Bearer ${session.user.auth_token}` },
+    })
+  );
   return response.data.data;
 };
 
