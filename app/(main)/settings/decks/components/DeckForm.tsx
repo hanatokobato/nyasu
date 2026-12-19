@@ -1,11 +1,13 @@
 'use client';
 
+import DeckPhoto from '@/app/components/DeckPhoto';
+import { useAskAgain, useDeckPhoto } from '@/hooks/decks/useDeckPhoto';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { DeckDetail } from '@/types/api';
-import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 import { useForm, Resolver } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
+import { AiOutlinePicture } from 'react-icons/ai';
 
 interface IProps {
   deck?: DeckDetail;
@@ -31,7 +33,8 @@ const resolver: Resolver<FormValues> = async (values) => {
   };
 };
 
-const DeckForm: React.FC<IProps> = ({ deck }) => {
+const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
+  const router = useRouter();
   const [image, setImage] = useState<string>();
   const {
     register,
@@ -41,26 +44,61 @@ const DeckForm: React.FC<IProps> = ({ deck }) => {
   } = useForm({
     resolver,
     defaultValues: {
-      name: deck?.name,
-      description: deck?.description,
+      name: serverDeck?.name,
+      description: serverDeck?.description,
     },
   });
-  const { createDeck, updateDeck } = useDecks();
+  const {
+    deck: hookDeck,
+    setDeck,
+    loadDeck,
+    createDeck,
+    updateDeck,
+  } = useDecks();
+  const { loading: photoLoading, makePhoto } = useDeckPhoto();
+  // The hook's deck once it has one (after a save, a press or a reload), and
+  // otherwise the server page's.
+  const deck = hookDeck ?? serverDeck;
+  const deckId = deck?.id;
+
+  const reload = useCallback(async () => {
+    if (deckId) await loadDeck(deckId);
+  }, [deckId, loadDeck]);
+  useAskAgain(Boolean(deck?.photo_pending), reload);
 
   const submitHandler = useCallback(
-    (data: FormValues) => {
+    async (data: FormValues) => {
       const deckParams = {
         name: data.name,
         description: data.description,
         file: data.photo[0],
       };
 
-      const res = deck?.id
-        ? updateDeck(deck.id, deckParams)
-        : createDeck(deckParams);
+      if (deckId) {
+        await updateDeck(deckId, deckParams);
+        return;
+      }
+      // A new deck opens its own form, where its picture shows up.
+      const created = await createDeck(deckParams);
+      router.replace(`/settings/decks/${created.id}`);
     },
-    [deck?.id, updateDeck, createDeck]
+    [deckId, updateDeck, createDeck, router]
   );
+
+  const makePhotoHandler = useCallback(async () => {
+    if (photoLoading || !deckId) return;
+    const made = await makePhoto(deckId);
+    if (made) setDeck(made);
+  }, [photoLoading, deckId, makePhoto, setDeck]);
+
+  // Only a saved deck has the button, and not for an uploaded photo or while
+  // a file is chosen.
+  const photoLabel =
+    !deckId || image || deck?.photo_source === 'upload'
+      ? undefined
+      : deck?.photo_source === 'ai'
+      ? 'Tạo ảnh khác'
+      : 'Tạo ảnh';
 
   const onImageChange = (event: any) => {
     if (event.target.files && event.target.files[0]) {
@@ -70,7 +108,6 @@ const DeckForm: React.FC<IProps> = ({ deck }) => {
 
   return (
     <section className="h-screen bg-page">
-      <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <form
         className="container max-w-2xl mx-auto overflow-hidden rounded-card bg-white shadow-card md:w-3/4"
         onSubmit={handleSubmit(submitHandler)}
@@ -122,14 +159,27 @@ const DeckForm: React.FC<IProps> = ({ deck }) => {
                 id="formFile"
                 {...register('photo', { onChange: onImageChange })}
               />
-              {(deck?.photo_url || image) && (
-                <Image
-                  src={(image ? image : deck?.photo_url) ?? ''}
-                  width={80}
-                  height={80}
-                  alt="deck"
-                  className="mt-4 object-cover rounded-full h-20 w-20"
-                />
+              <DeckPhoto
+                name={deck?.name ?? ''}
+                photoUrl={image ?? deck?.photo_url}
+                pending={!image && deck?.photo_pending}
+                size={80}
+                className="mt-4 rounded-full"
+              />
+              {photoLabel && (
+                <button
+                  type="button"
+                  aria-disabled={photoLoading}
+                  className={`mt-4 self-start py-1.5 px-4 flex justify-center items-center border-2 border-correct bg-white hover:bg-tint-green focus:ring-navy focus:ring-offset-white text-correct transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-white ${
+                    photoLoading ? 'cursor-wait' : ''
+                  }`}
+                  onClick={makePhotoHandler}
+                >
+                  <div className="flex items-center justify-center">
+                    <AiOutlinePicture />
+                    <span className="ml-2 whitespace-nowrap">{photoLabel}</span>
+                  </div>
+                </button>
               )}
             </div>
           </div>

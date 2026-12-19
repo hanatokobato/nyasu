@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import DeckPhoto from '@/app/components/DeckPhoto';
 import { DeckListItem } from '@/types/api';
 
 interface IProps {
@@ -14,20 +14,12 @@ const DeckItem: React.FC<IProps> = ({ deck }) => {
         deck.has_unlearned_card ? '' : 'cursor-not-allowed'
       }`}
     >
-      {deck.photo_url ? (
-        <Image
-          src={deck.photo_url}
-          width={72}
-          height={72}
-          alt=""
-          className="h-[72px] w-[72px] shrink-0 rounded-field object-cover"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="h-[72px] w-[72px] shrink-0 rounded-field bg-page"
-        />
-      )}
+      <DeckPhoto
+        name={deck.name}
+        photoUrl={deck.photo_url}
+        size={72}
+        className="rounded-field"
+      />
       <div className="min-w-0">
         <p className="text-base font-extrabold">{deck.name}</p>
         {deck.description && <p className="text-muted">{deck.description}</p>}
