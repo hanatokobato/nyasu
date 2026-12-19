@@ -11,8 +11,6 @@ module.exports = {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
-        stripes:
-          'repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px)',
         'action-gradient': 'linear-gradient(135deg, #ea580c, #c2410c)',
         'hero-gradient':
           'linear-gradient(135deg, #ffe082 0%, #ffb547 55%, #ff8a3d 100%)',
