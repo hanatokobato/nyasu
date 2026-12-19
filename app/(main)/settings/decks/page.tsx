@@ -22,18 +22,21 @@ const SettingsDecks = () => {
   const {
     register: searchRegister,
     handleSubmit: handleSearch,
-    getValues: getSearchValues,
   } = useForm<ISearchInput>();
-  const { decks, totalPage, loadDecks, deleteDeck } = useDecks();
+  // The search the list shows. Changing page keeps it, whatever the box
+  // holds now.
+  const [search, setSearch] = useState('');
+  const { decks, currentPage, totalPage, loadDecks, deleteDeck } = useDecks();
 
   const pageChangeHandler = useCallback(
     async (selectedItem: { selected: number }) => {
-      loadDecks(selectedItem.selected + 1, 10, getSearchValues('search'));
+      loadDecks(selectedItem.selected + 1, 10, search);
     },
-    [loadDecks, getSearchValues]
+    [loadDecks, search]
   );
 
   const onSubmitSearch: SubmitHandler<ISearchInput> = async (data) => {
+    setSearch(data.search);
     loadDecks(1, 10, data.search);
   };
 
@@ -180,6 +183,7 @@ const SettingsDecks = () => {
             <div className="flex flex-col items-center px-5 py-5 bg-white xs:flex-row xs:justify-between">
               <Pagination
                 pageCount={totalPage}
+                forcePage={currentPage - 1}
                 onPageChange={pageChangeHandler}
               />
             </div>
