@@ -9,11 +9,16 @@ const levelColors = [
   'bg-level-5',
 ];
 
-// The largest level fills its track; with no words every bar stays empty.
+// A level with any words keeps at least this much of its track, so it never
+// looks empty.
+const MIN_WIDTH = 2;
+
+// Each bar is its level's share of all the words: a full track means every
+// word is at that level. With no words every bar stays empty.
 export const levelWidths = (counts: number[]): number[] => {
-  const largest = Math.max(...counts);
+  const total = sum(counts);
   return counts.map((count) =>
-    largest === 0 ? 0 : Math.round((count / largest) * 100)
+    count === 0 ? 0 : Math.max(MIN_WIDTH, Math.round((count / total) * 100))
   );
 };
 

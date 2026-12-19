@@ -76,13 +76,19 @@ const Header = () => {
           )}
           {isLoggedIn && (
             <div ref={menuRef}>
+              {/* The account's first letter, in a quiet color: orange is for
+                  the page's own actions. */}
               <button
                 type="button"
                 aria-label="Mở menu"
                 aria-expanded={isOpenMenu}
-                className="block h-9 w-9 rounded-full border-2 border-white bg-action-gradient max-lg:h-7 max-lg:w-7"
+                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 font-extrabold text-white hover:bg-white/25 max-lg:h-7 max-lg:w-7 max-lg:text-sm ${
+                  isOpenMenu ? 'bg-white/25' : 'bg-white/15'
+                }`}
                 onClick={() => setIsOpenMenu((isOp) => !isOp)}
-              />
+              >
+                {session?.user?.email?.charAt(0).toUpperCase()}
+              </button>
               {isOpenMenu && (
                 <div className="absolute right-2.5 top-16 z-50 w-11/12 max-w-xs rounded-2xl bg-white p-2 text-navy shadow-card max-lg:top-14">
                   {menuLinks.map((link) => (

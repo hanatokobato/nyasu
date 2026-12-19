@@ -51,28 +51,34 @@ const cardCopy = (
 
 const EncounterCard = ({ today, dueCount, justCaught }: IProps) => {
   const { title, text, link } = cardCopy(today, dueCount);
+  // The button starts where the words start. On a phone it takes the card's
+  // whole width under the picture instead, since a label like ÔN TẬP ĐỂ BẮT →
+  // doesn't fit beside it.
   const content = (
-    <>
-      <div className="flex items-center gap-4">
-        {today.pokemon ? (
-          <PokemonImage id={today.pokemon.id} size={96} className="shrink-0" />
-        ) : (
-          <NyasuImage size={96} alt="" className="shrink-0" />
-        )}
-        <div className="min-w-0 flex-1">
-          {justCaught && (
-            <p lang="en" className="text-sm font-extrabold text-accent">
-              Gotcha!
-            </p>
-          )}
-          <h2 className="text-lg font-extrabold leading-snug">{title}</h2>
-          {text && <p className="mt-1 text-muted">{text}</p>}
-        </div>
+    <div className="grid grid-cols-[auto_1fr] items-center gap-4">
+      {today.pokemon ? (
+        <PokemonImage
+          id={today.pokemon.id}
+          size={96}
+          className="sm:row-span-2"
+        />
+      ) : (
+        <NyasuImage size={96} alt="" className="sm:row-span-2" />
+      )}
+      <div className="min-w-0">
+        <h2 className="text-lg font-extrabold leading-snug">
+          {justCaught && <span lang="en">Gotcha! </span>}
+          {title}
+        </h2>
+        {text && <p className="mt-1 text-muted">{text}</p>}
       </div>
-      <ActionLink href={link.href} className="mt-4 w-full max-w-xs">
+      <ActionLink
+        href={link.href}
+        className="col-span-2 w-full sm:col-span-1 sm:col-start-2 sm:mx-0 sm:max-w-xs"
+      >
         {link.label}
       </ActionLink>
-    </>
+    </div>
   );
 
   return (
