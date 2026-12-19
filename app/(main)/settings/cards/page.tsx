@@ -43,6 +43,16 @@ const Cards = () => {
     await loadCards({ page: currentPage + 1, deckId });
   }, [currentPage, deckId, loadCards]);
 
+  // No scroll event fires while the cards fit on screen, so load more here.
+  useEffect(() => {
+    if (
+      currentPage < totalPage &&
+      document.documentElement.scrollHeight <= window.innerHeight
+    ) {
+      loadMoreCards();
+    }
+  }, [currentPage, totalPage, loadMoreCards]);
+
   const deleteCardHandler = useCallback(
     async (id: string) => {
       try {
@@ -150,7 +160,10 @@ const Cards = () => {
           next={loadMoreCards}
           hasMore={currentPage < totalPage}
           dataLength={cards.length}
-          loader={<h4>Loading...</h4>}
+          // The cards come as one <ul>, which the library doesn't count as
+          // children, so without this it shows the loader all the time.
+          hasChildren={cards.length > 0}
+          loader={<p className="text-center text-muted">Đang tải...</p>}
         >
           <ul className="flex flex-wrap">
             {cards.map((card) => (
