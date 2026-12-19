@@ -27,7 +27,7 @@ const DueSummary = ({ currCount, waitCount, upcoming }: IProps) => {
               doesn't restart, and the old one would keep asking the server. */}
           <WaitReviewBtn key={upcoming} date={new Date(upcoming)} />
           {waitCount > 0 && (
-            <p className="mt-3 text-muted">Chuẩn bị ôn tập: {waitCount} từ</p>
+            <p className="mt-1 text-muted">Chuẩn bị ôn tập: {waitCount} từ</p>
           )}
         </>
       )}
