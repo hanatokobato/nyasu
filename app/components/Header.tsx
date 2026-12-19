@@ -44,7 +44,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="absolute top-0 h-16 w-full bg-navy bg-stripes max-lg:h-14">
+    <header className="absolute top-0 h-16 w-full bg-navy max-lg:h-14">
       <nav className="flex h-full items-center px-8 max-lg:px-3">
         <div className="flex-1">
           <Wordmark className="text-2xl text-white max-lg:text-xl" />

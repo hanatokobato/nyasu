@@ -4,7 +4,7 @@ import { SiSteamdeck } from 'react-icons/si';
 const SideBar = () => {
   return (
     <div className="flex h-auto">
-      <div className="flex flex-col h-full p-3 bg-navy bg-stripes shadow w-60 max-lg:w-full">
+      <div className="flex flex-col h-full p-3 bg-navy shadow w-60 max-lg:w-full">
         <div className="space-y-3 max-lg:flex max-lg:items-center max-lg:gap-6 max-lg:space-y-0">
           <div className="flex items-center">
             <h2 className="text-xl font-bold text-white">Quản lý</h2>

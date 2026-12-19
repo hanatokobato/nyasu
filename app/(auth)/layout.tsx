@@ -16,7 +16,7 @@ export default function RootLayout({
     <html lang="vi">
       <body className={beVietnamPro.className}>
         <NextAuthProvider>
-          <div className="min-h-screen bg-navy bg-stripes">{children}</div>
+          <div className="min-h-screen bg-navy">{children}</div>
         </NextAuthProvider>
       </body>
     </html>

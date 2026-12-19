@@ -19,7 +19,7 @@ const LinkActionView = ({
   done,
   onAction,
 }: Props) => (
-  <div className="flex min-h-full-minus-header items-center justify-center bg-navy bg-stripes px-4 py-16">
+  <div className="flex min-h-full-minus-header items-center justify-center bg-navy px-4 py-16">
     <AuthCard>
       <div className="text-center">
         {status === 'done' ? (
