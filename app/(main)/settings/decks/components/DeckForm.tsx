@@ -120,8 +120,7 @@ const DeckForm: React.FC<IProps> = ({ deck }) => {
                 className="relative m-0 block min-w-0 flex-auto rounded-field border-2 border-solid border-line bg-clip-padding px-3 py-[0.32rem] text-base font-normal text-navy transition duration-300 ease-in-out file:-mx-3 file:-my-[0.32rem] file:overflow-hidden file:rounded-none file:border-0 file:border-solid file:border-inherit file:bg-page file:px-3 file:py-[0.32rem] file:text-navy file:transition file:duration-150 file:ease-in-out file:[border-inline-end-width:1px] file:[margin-inline-end:0.75rem] hover:file:bg-line focus:border-navy focus:text-navy focus:shadow-te-primary focus:outline-none"
                 type="file"
                 id="formFile"
-                {...register('photo')}
-                onChange={onImageChange}
+                {...register('photo', { onChange: onImageChange })}
               />
               {(deck?.photo_url || image) && (
                 <Image
