@@ -710,12 +710,37 @@ paths:
           $ref: '#/components/responses/error'
       security:
         - authorization: []
+  /api/v1/cards/same-word:
+    get:
+      summary: Find the cards that already have a word
+      description: |-
+        Every card whose word matches `word` in one Unicode form (NFC), trimmed, with each run of spaces as one and ignoring capitals, in any deck that still exists, newest first. Reads only. The new-card and edit forms list these under the word.
+        Errors: 400 missing, blank or too-long word; 401 not logged in or not an admin.
+      tags: []
+      operationId: get-api-v1-cards-same-word
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+          in: query
+          name: word
+          required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/same-word-cards'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
   /api/v1/cards/fill:
     post:
       summary: Fill a new card with AI
       description: |-
         Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
-        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
       tags: []
       operationId: post-api-v1-cards-fill
       requestBody:
@@ -731,6 +756,8 @@ paths:
           $ref: '#/components/responses/error'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
         '429':
           $ref: '#/components/responses/error'
         '502':
@@ -1149,8 +1176,29 @@ components:
           type: string
           maxLength: 300
           description: 'The admin''s own example sentence; blank or absent when there is none'
+        deck_id:
+          type: string
+          description: 'The deck the card is for: the AI then picks a meaning that fits it and that it has no card for yet. Absent or empty when there is none.'
       required:
         - word
+    same-word-card:
+      title: same-word-card
+      type: object
+      description: 'A card that already has the word: its deck''s name and its meaning as saved.'
+      properties:
+        id:
+          type: string
+        deck_id:
+          type: string
+        deck_name:
+          type: string
+        translate:
+          type: string
+      required:
+        - id
+        - deck_id
+        - deck_name
+        - translate
     card-fill:
       title: card-fill
       type: object
@@ -1330,6 +1378,27 @@ components:
                 properties:
                   fields:
                     $ref: '#/components/schemas/card-fill'
+            required:
+              - success
+              - data
+    same-word-cards:
+      description: 'The cards that already have the word, newest first; possibly none'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - cards
+                properties:
+                  cards:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/same-word-card'
             required:
               - success
               - data

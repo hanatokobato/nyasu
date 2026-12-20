@@ -19,7 +19,9 @@ import {
 } from '@/types/api';
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
+import { useSameWord } from '@/hooks/cards/useSameWord';
 import { backOf, frontOf } from '@/lib/cardFaces';
+import { sameWordLine } from '@/lib/sameWord';
 import { sanitizePlugins } from '@/lib/markdown';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
@@ -76,7 +78,10 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
   const { loading: filling, fill } = useCardFill();
-  const fillBlocked = filling || (watch('word') ?? '').trim() === '';
+  const word = watch('word') ?? '';
+  const fillBlocked = filling || word.trim() === '';
+  // The other cards with this word: this deck's first, then the other decks'.
+  const sameWord = sameWordLine(useSameWord(word), deckId, card?.id);
 
   const onChooseImageAttachment = useCallback(
     async (state: TextState, api: TextAreaTextApi) => {
@@ -175,7 +180,11 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   // the answer comes, and only the ones still empty are filled.
   const fillWithAi = useCallback(async () => {
     const typed = getValues();
-    const fields = await fill(typed.word.trim(), (typed.example ?? '').trim());
+    const fields = await fill(
+      typed.word.trim(),
+      (typed.example ?? '').trim(),
+      deckId
+    );
     if (!fields) return;
     const empty = FILLED_BY_AI.filter(
       ([name]) => (getValues(name) ?? '').trim() === ''
@@ -194,7 +203,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       setContent((cur) => ({ ...cur, front: frontOf(values) }));
     if (filled.includes('translate') || filled.includes('spelling'))
       setContent((cur) => ({ ...cur, back: backOf(values) }));
-  }, [fill, getValues, setValue]);
+  }, [deckId, fill, getValues, setValue]);
 
   useEffect(() => {
     if (audio) {
@@ -250,6 +259,36 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                   : 'border-line focus:border-navy focus:ring-navy/20'
               }`}
             />
+
+            {/* Stays mounted, so screen readers read the line when it changes.
+                Empty, it takes no room. Each meaning keeps its deck on its
+                line when they fit, and wraps inside when they don't. */}
+            <div
+              role="status"
+              className="text-sm leading-relaxed text-muted [overflow-wrap:anywhere]"
+            >
+              {sameWord.length > 0 && (
+                <p className="mt-2">
+                  Đã có:{' '}
+                  {sameWord.map((item, i) => (
+                    <React.Fragment key={item.id}>
+                      {i > 0 && ' · '}
+                      <span className="inline-block">
+                        <a
+                          href={`/settings/cards/${item.id}`}
+                          target="_blank"
+                          rel="noopener"
+                          className="rounded-sm text-navy underline decoration-muted/40 underline-offset-2 hover:decoration-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
+                        >
+                          {item.translate}
+                        </a>
+                        {` (${item.deck})`}
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </p>
+              )}
+            </div>
 
             {/* Thêm thẻ only: the edit form always has a card. aria-disabled,
                 not disabled: a disabled button loses the focus, and after a

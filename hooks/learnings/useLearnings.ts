@@ -5,6 +5,10 @@ import { buildApiClient } from '../../lib/apiClient';
 
 const apiClient = buildApiClient();
 
+// The review drops cards with the question's word or meaning and needs 3
+// left (SPEC-repeated-word.md B7).
+const RANDOM_CARDS = 6;
+
 const useLearnings = () => {
   const [reviews, setReviews] = useState<Card[]>([]);
   const [randomCards, setRandomCards] = useState<Card[]>([]);
@@ -25,7 +29,7 @@ const useLearnings = () => {
 
   const loadRandomCards = useCallback(async () => {
     const response: AxiosResponse<GetApiV1Cards200Response> =
-      await apiClient.getApiV1CardsRandom();
+      await apiClient.getApiV1CardsRandom(RANDOM_CARDS);
     setRandomCards(response.data.data?.cards ?? []);
   }, []);
 
