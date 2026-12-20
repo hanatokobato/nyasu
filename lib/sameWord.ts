@@ -36,7 +36,9 @@ export interface ChoiceCard {
 // The review's wrong answers for a question, from the random cards in the
 // order given, so that no two buttons show the same word or meaning: never
 // the question itself, a card with its word or its meaning, or a card with
-// the word or meaning of one kept already. Keeps the first max.
+// the word or meaning of one kept already. Cards saved before cards had
+// fields (2023-07) have no word or meaning to show, so they are left out too.
+// Keeps the first max.
 export const answerChoices = <T extends ChoiceCard>(
   question: T,
   randomCards: T[],
@@ -48,8 +50,12 @@ export const answerChoices = <T extends ChoiceCard>(
   const kept: T[] = [];
   for (const card of randomCards) {
     if (kept.length === max) break;
-    const word = normalWord(card.fields.word);
-    const meaning = normalWord(card.fields.translate);
+    const savedWord: unknown = card.fields?.word;
+    const savedMeaning: unknown = card.fields?.translate;
+    if (typeof savedWord !== 'string' || typeof savedMeaning !== 'string')
+      continue;
+    const word = normalWord(savedWord);
+    const meaning = normalWord(savedMeaning);
     if (ids.has(card.id) || words.has(word) || meanings.has(meaning)) continue;
     kept.push(card);
     ids.add(card.id);
