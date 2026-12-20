@@ -199,6 +199,23 @@ paths:
         description: ''
       security:
         - authorization: []
+  /api/v1/decks/photos:
+    post:
+      summary: Queue the decks that need a picture
+      description: |-
+        Queues every deck that needs a picture (it has no photo, or a picture the API made for an earlier name) and isn't in the queue already, and answers at once with their number, which may be 0. The pictures come later, one deck at a time. An uploaded photo is never replaced.
+        Errors: 401 not logged in or not an admin; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. Nothing is queued in either case.
+      tags: []
+      operationId: post-api-v1-decks-photos
+      responses:
+        '202':
+          $ref: '#/components/responses/deck-photos'
+        '401':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   '/api/v1/decks/{id}':
     get:
       summary: Get deck
@@ -323,6 +340,37 @@ paths:
         '401':
           $ref: '#/components/responses/error'
         '404':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
+  '/api/v1/decks/{id}/photo':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    post:
+      summary: Make a new picture for the deck now
+      description: |-
+        Makes a new AI picture for the deck at once, without the queue, and answers with the deck as it is then: if an upload or the queue's picture landed meanwhile, the answer shows that one. An uploaded photo is never replaced.
+        Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 409 the deck has an uploaded photo; 429 a model's free quota is used up, with a message to show as it is; 502 the picture could not be made; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. The deck is unchanged in all these cases.
+      tags: []
+      operationId: post-api-v1-decks-id-photo
+      responses:
+        '200':
+          $ref: '#/components/responses/deck-detail'
+        '401':
+          $ref: '#/components/responses/error'
+        '404':
+          $ref: '#/components/responses/error'
+        '409':
+          $ref: '#/components/responses/error'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
           $ref: '#/components/responses/error'
         '503':
           $ref: '#/components/responses/error'
@@ -917,6 +965,14 @@ components:
           x-stoplight:
             id: 4aj1i4huw4s2a
           format: date-time
+        photo_source:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/photo-source'
+          description: 'Who made the photo. Null when the deck has no photo.'
+        photo_pending:
+          type: boolean
+          description: 'True while the deck waits in the picture queue or its picture is being made.'
       required:
         - id
         - name
@@ -946,6 +1002,14 @@ components:
           type: integer
           minimum: 0
           description: 'How many of the deck''s cards need audio and aren''t in the queue already: they have none, or audio the API made for an earlier word. Sent by GET /api/v1/decks/{id} only.'
+        photo_source:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/photo-source'
+          description: 'Who made the photo. Null when the deck has no photo.'
+        photo_pending:
+          type: boolean
+          description: 'True while the deck waits in the picture queue or its picture is being made.'
     audio-source:
       title: audio-source
       type: string
@@ -954,6 +1018,13 @@ components:
         - ai
         - upload
       description: 'A Merriam-Webster recording or a voice file, which the API made, or a file the admin uploaded.'
+    photo-source:
+      title: photo-source
+      type: string
+      enum:
+        - ai
+        - upload
+      description: 'A picture the API made, or a photo the admin uploaded.'
     card:
       title: card
       x-stoplight:
@@ -1304,6 +1375,27 @@ components:
             required:
               - success
               - data
+    deck-photos:
+      description: 'How many decks this press added to the picture queue, which may be 0'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - queued
+                properties:
+                  queued:
+                    type: integer
+                    minimum: 0
+                    description: 'The decks queued: each needs a picture and wasn''t in the queue already.'
+            required:
+              - success
+              - data
     error:
       description: Error envelope
       content:
@@ -1413,6 +1505,10 @@ components:
                     type: integer
                     x-stoplight:
                       id: lcgzl50ez0drs
+                  decks_without_photo:
+                    type: integer
+                    minimum: 0
+                    description: 'How many decks need a picture and aren''t in the queue already: they have no photo, or a picture the API made for an earlier name. Counts all decks, whatever the search or page.'
             required:
               - success
               - data

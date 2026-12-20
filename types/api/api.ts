@@ -376,7 +376,21 @@ export interface DeckDetail {
      * @memberof DeckDetail
      */
     'cards_without_audio'?: number;
+    /**
+     * 
+     * @type {PhotoSource}
+     * @memberof DeckDetail
+     */
+    'photo_source'?: PhotoSource | null;
+    /**
+     * True while the deck waits in the picture queue or its picture is being made.
+     * @type {boolean}
+     * @memberof DeckDetail
+     */
+    'photo_pending'?: boolean;
 }
+
+
 /**
  * 
  * @export
@@ -419,7 +433,21 @@ export interface DeckListItem {
      * @memberof DeckListItem
      */
     'created_at'?: string;
+    /**
+     * 
+     * @type {PhotoSource}
+     * @memberof DeckListItem
+     */
+    'photo_source'?: PhotoSource | null;
+    /**
+     * True while the deck waits in the picture queue or its picture is being made.
+     * @type {boolean}
+     * @memberof DeckListItem
+     */
+    'photo_pending'?: boolean;
 }
+
+
 /**
  * 
  * @export
@@ -680,6 +708,12 @@ export interface GetApiV1Decks200ResponseData {
      * @memberof GetApiV1Decks200ResponseData
      */
     'total_page': number;
+    /**
+     * How many decks need a picture and aren\'t in the queue already: they have no photo, or a picture the API made for an earlier name. Counts all decks, whatever the search or page.
+     * @type {number}
+     * @memberof GetApiV1Decks200ResponseData
+     */
+    'decks_without_photo'?: number;
 }
 /**
  * 
@@ -850,6 +884,20 @@ export interface GetApiV1Reminders200ResponseData {
      */
     'enabled': boolean;
 }
+/**
+ * A picture the API made, or a photo the admin uploaded.
+ * @export
+ * @enum {string}
+ */
+
+export const PhotoSource = {
+    Ai: 'ai',
+    Upload: 'upload'
+} as const;
+
+export type PhotoSource = typeof PhotoSource[keyof typeof PhotoSource];
+
+
 /**
  * 
  * @export
@@ -1411,6 +1459,38 @@ export interface PostApiV1DecksIdSuggestions200ResponseData {
      * @memberof PostApiV1DecksIdSuggestions200ResponseData
      */
     'suggestions': Array<CardFill>;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1DecksPhotos202Response
+ */
+export interface PostApiV1DecksPhotos202Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1DecksPhotos202Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1DecksPhotos202ResponseData}
+     * @memberof PostApiV1DecksPhotos202Response
+     */
+    'data': PostApiV1DecksPhotos202ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1DecksPhotos202ResponseData
+ */
+export interface PostApiV1DecksPhotos202ResponseData {
+    /**
+     * The decks queued: each needs a picture and wasn\'t in the queue already.
+     * @type {number}
+     * @memberof PostApiV1DecksPhotos202ResponseData
+     */
+    'queued': number;
 }
 /**
  * 
@@ -2564,6 +2644,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Makes a new AI picture for the deck at once, without the queue, and answers with the deck as it is then: if an upload or the queue\'s picture landed meanwhile, the answer shows that one. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 409 the deck has an uploaded photo; 429 a model\'s free quota is used up, with a message to show as it is; 502 the picture could not be made; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. The deck is unchanged in all these cases.
+         * @summary Make a new picture for the deck now
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdPhoto: async (id: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('postApiV1DecksIdPhoto', 'id', id)
+            const localVarPath = `/api/v1/decks/{id}/photo`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Suggest words for a deck with AI
          * @param {string} id 
@@ -2599,6 +2717,40 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(wordSuggestionsRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Queues every deck that needs a picture (it has no photo, or a picture the API made for an earlier name) and isn\'t in the queue already, and answers at once with their number, which may be 0. The pictures come later, one deck at a time. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. Nothing is queued in either case.
+         * @summary Queue the decks that need a picture
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksPhotos: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/decks/photos`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -3128,6 +3280,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Makes a new AI picture for the deck at once, without the queue, and answers with the deck as it is then: if an upload or the queue\'s picture landed meanwhile, the answer shows that one. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 409 the deck has an uploaded photo; 429 a model\'s free quota is used up, with a message to show as it is; 502 the picture could not be made; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. The deck is unchanged in all these cases.
+         * @summary Make a new picture for the deck now
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1DecksIdPhoto(id: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1Decks200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1DecksIdPhoto(id, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Suggest words for a deck with AI
          * @param {string} id 
@@ -3137,6 +3300,16 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          */
         async postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1DecksIdSuggestions200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Queues every deck that needs a picture (it has no photo, or a picture the API made for an earlier name) and isn\'t in the queue already, and answers at once with their number, which may be 0. The pictures come later, one deck at a time. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. Nothing is queued in either case.
+         * @summary Queue the decks that need a picture
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1DecksPhotos(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1DecksPhotos202Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1DecksPhotos(options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -3473,6 +3646,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.postApiV1DecksIdAudio(id, options).then((request) => request(axios, basePath));
         },
         /**
+         * Makes a new AI picture for the deck at once, without the queue, and answers with the deck as it is then: if an upload or the queue\'s picture landed meanwhile, the answer shows that one. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 409 the deck has an uploaded photo; 429 a model\'s free quota is used up, with a message to show as it is; 502 the picture could not be made; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. The deck is unchanged in all these cases.
+         * @summary Make a new picture for the deck now
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksIdPhoto(id: string, options?: any): AxiosPromise<PostApiV1Decks200Response> {
+            return localVarFp.postApiV1DecksIdPhoto(id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Suggest words for a deck with AI
          * @param {string} id 
@@ -3482,6 +3665,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: any): AxiosPromise<PostApiV1DecksIdSuggestions200Response> {
             return localVarFp.postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Queues every deck that needs a picture (it has no photo, or a picture the API made for an earlier name) and isn\'t in the queue already, and answers at once with their number, which may be 0. The pictures come later, one deck at a time. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. Nothing is queued in either case.
+         * @summary Queue the decks that need a picture
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1DecksPhotos(options?: any): AxiosPromise<PostApiV1DecksPhotos202Response> {
+            return localVarFp.postApiV1DecksPhotos(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -3864,6 +4056,18 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
+     * Makes a new AI picture for the deck at once, without the queue, and answers with the deck as it is then: if an upload or the queue\'s picture landed meanwhile, the answer shows that one. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 404 malformed or unknown deck id; 409 the deck has an uploaded photo; 429 a model\'s free quota is used up, with a message to show as it is; 502 the picture could not be made; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. The deck is unchanged in all these cases.
+     * @summary Make a new picture for the deck now
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1DecksIdPhoto(id: string, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1DecksIdPhoto(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * Suggests up to 10 English words that fit the deck and the admin\'s request and are in no deck yet, each as a draft of a card\'s fields in the deck\'s sense. The words in `exclude` never come back. The list may be empty. Nothing is stored: cards are created only by POST /api/v1/cards. Errors: 400 the request is too long or not text, or `exclude` is not a list of up to 200 words of up to 60 characters (no AI call); 401 not logged in or not an admin; 404 malformed or unknown deck id (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
      * @summary Suggest words for a deck with AI
      * @param {string} id 
@@ -3874,6 +4078,17 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1DecksIdSuggestions(id: string, wordSuggestionsRequest?: WordSuggestionsRequest, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1DecksIdSuggestions(id, wordSuggestionsRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Queues every deck that needs a picture (it has no photo, or a picture the API made for an earlier name) and isn\'t in the queue already, and answers at once with their number, which may be 0. The pictures come later, one deck at a time. An uploaded photo is never replaced. Errors: 401 not logged in or not an admin; 503 a picture setting (AI_IMAGE_*) or a text-model setting (AI_*) is missing on the server. Nothing is queued in either case.
+     * @summary Queue the decks that need a picture
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1DecksPhotos(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1DecksPhotos(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

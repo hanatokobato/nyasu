@@ -1,20 +1,23 @@
 'use client';
 
-import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toast, ToastContainer } from 'react-toastify';
-import { AiOutlineDelete } from 'react-icons/ai';
+import { toast } from 'react-toastify';
+import { AiOutlineDelete, AiOutlinePicture } from 'react-icons/ai';
 import { BsSearch } from 'react-icons/bs';
 import { GiCardRandom } from 'react-icons/gi';
+import DeckPhoto from '@/app/components/DeckPhoto';
 import Pagination from '@/app/components/Pagination';
 import { SubmitHandler, useForm } from 'react-hook-form';
+import { useAskAgain, useDeckPhoto } from '@/hooks/decks/useDeckPhoto';
 import { useDecks } from '@/hooks/decks/useDecks';
 
 interface ISearchInput {
   search: string;
 }
+
+const queuedMessage = (n: number) => `Đang tạo ảnh cho ${n} chủ đề.`;
 
 const SettingsDecks = () => {
   const router = useRouter();
@@ -26,7 +29,29 @@ const SettingsDecks = () => {
   // The search the list shows. Changing page keeps it, whatever the box
   // holds now.
   const [search, setSearch] = useState('');
-  const { decks, currentPage, totalPage, loadDecks, deleteDeck } = useDecks();
+  const {
+    decks,
+    currentPage,
+    totalPage,
+    decksWithoutPhoto,
+    loadDecks,
+    reloadDecks,
+    deleteDeck,
+  } = useDecks();
+  const { loading: photosLoading, makePhotos } = useDeckPhoto();
+
+  useAskAgain(
+    decks.some((deck) => deck.photo_pending),
+    reloadDecks
+  );
+
+  const makePhotosHandler = useCallback(async () => {
+    if (photosLoading) return;
+    const queued = await makePhotos();
+    if (queued === undefined) return;
+    if (queued > 0) toast(queuedMessage(queued), { type: 'info' });
+    await reloadDecks();
+  }, [photosLoading, makePhotos, reloadDecks]);
 
   const pageChangeHandler = useCallback(
     async (selectedItem: { selected: number }) => {
@@ -50,13 +75,12 @@ const SettingsDecks = () => {
 
   return (
     <>
-      <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="py-8">
         <div className="flex flex-row justify-between w-full mb-1 sm:mb-0">
           <h2 className="text-2xl leading-tight">Các chủ đề</h2>
           <div className="text-end">
             <form
-              className="flex flex-col justify-center items-center space-y-3 md:flex-row md:w-full md:space-x-3 md:space-y-0"
+              className="flex flex-col justify-center items-center gap-3 md:flex-row md:flex-wrap md:justify-end md:w-full"
               onSubmit={handleSearch(onSubmitSearch)}
             >
               <div className=" relative ">
@@ -76,12 +100,29 @@ const SettingsDecks = () => {
                 <span className="ml-2 whitespace-nowrap">Tìm kiếm</span>
               </button>
               <button
-                className="text-action-dark hover:underline background-transparent font-bold uppercase px-8 py-3 outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                className="text-action-dark hover:underline background-transparent font-bold uppercase px-8 py-3 outline-none focus:outline-none ease-linear transition-all duration-150"
                 type="button"
                 onClick={() => router.push(`/settings/decks/new`)}
               >
                 <span className="whitespace-nowrap">Tạo chủ đề mới</span>
               </button>
+              {decksWithoutPhoto > 0 && (
+                <button
+                  type="button"
+                  aria-disabled={photosLoading}
+                  className={`py-1.5 px-4 flex justify-center items-center border-2 border-correct bg-white hover:bg-tint-green focus:ring-navy focus:ring-offset-white text-correct transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-white ${
+                    photosLoading ? 'cursor-wait' : ''
+                  }`}
+                  onClick={makePhotosHandler}
+                >
+                  <div className="flex items-center justify-center">
+                    <AiOutlinePicture />
+                    <span className="ml-2 whitespace-nowrap">
+                      Tạo ảnh cho {decksWithoutPhoto} chủ đề
+                    </span>
+                  </div>
+                </button>
+              )}
             </form>
           </div>
         </div>
@@ -120,15 +161,13 @@ const SettingsDecks = () => {
                     <td className="px-5 py-5 text-sm bg-white border-b border-line">
                       <div className="flex items-center">
                         <div className="flex-shrink-0">
-                          <a href="#" className="relative block">
-                            <Image
-                              width={40}
-                              height={40}
-                              alt="profil"
-                              src={deck.photo_url ?? ''}
-                              className="mx-auto object-cover rounded-full h-10 w-10 "
-                            />
-                          </a>
+                          <DeckPhoto
+                            name={deck.name}
+                            photoUrl={deck.photo_url}
+                            pending={deck.photo_pending}
+                            size={40}
+                            className="rounded-full"
+                          />
                         </div>
                         <div className="ml-3">
                           <p className="text-navy whitespace-no-wrap">
