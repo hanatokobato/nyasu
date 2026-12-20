@@ -740,7 +740,7 @@ paths:
       summary: Fill a new card with AI
       description: |-
         Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
-        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
       tags: []
       operationId: post-api-v1-cards-fill
       requestBody:
@@ -756,6 +756,8 @@ paths:
           $ref: '#/components/responses/error'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
         '429':
           $ref: '#/components/responses/error'
         '502':
@@ -1174,6 +1176,9 @@ components:
           type: string
           maxLength: 300
           description: 'The admin''s own example sentence; blank or absent when there is none'
+        deck_id:
+          type: string
+          description: 'The deck the card is for: the AI then picks a meaning that fits it and that it has no card for yet. Absent or empty when there is none.'
       required:
         - word
     same-word-card:
