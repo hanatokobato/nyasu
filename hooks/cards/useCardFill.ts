@@ -20,12 +20,21 @@ const useCardFill = () => {
   const [loading, setLoading] = useState<boolean>(false);
 
   // One request per press: nothing retries on its own. Resolves to the draft
-  // fields, or to undefined once the toast has said why it failed.
+  // fields, or to undefined once the toast has said why it failed. The deck
+  // lets the AI pick the meaning that fits it.
   const fill = useCallback(
-    async (word: string, sentence: string): Promise<CardFill | undefined> => {
+    async (
+      word: string,
+      sentence: string,
+      deckId?: string
+    ): Promise<CardFill | undefined> => {
       setLoading(true);
       try {
-        const response = await apiClient.postApiV1CardsFill({ word, sentence });
+        const response = await apiClient.postApiV1CardsFill({
+          word,
+          sentence,
+          deck_id: deckId,
+        });
         return response.data.data.fields;
       } catch (e) {
         toast(failureMessage(e), { type: 'error' });
