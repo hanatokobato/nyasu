@@ -35,18 +35,14 @@ const SettingsDecks = () => {
     totalPage,
     decksWithoutPhoto,
     loadDecks,
+    reloadDecks,
     deleteDeck,
   } = useDecks();
   const { loading: photosLoading, makePhotos } = useDeckPhoto();
 
-  // The page and search on screen, loaded again.
-  const reload = useCallback(
-    () => loadDecks(currentPage, 10, search),
-    [currentPage, loadDecks, search]
-  );
   useAskAgain(
     decks.some((deck) => deck.photo_pending),
-    reload
+    reloadDecks
   );
 
   const makePhotosHandler = useCallback(async () => {
@@ -54,8 +50,8 @@ const SettingsDecks = () => {
     const queued = await makePhotos();
     if (queued === undefined) return;
     if (queued > 0) toast(queuedMessage(queued), { type: 'info' });
-    await reload();
-  }, [photosLoading, makePhotos, reload]);
+    await reloadDecks();
+  }, [photosLoading, makePhotos, reloadDecks]);
 
   const pageChangeHandler = useCallback(
     async (selectedItem: { selected: number }) => {
