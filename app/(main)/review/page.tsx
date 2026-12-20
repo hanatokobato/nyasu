@@ -30,6 +30,7 @@ import GameInput from '@/app/components/inputs/TextInput';
 import FillBlankInput from '@/app/components/inputs/FillBlankInput';
 import { Card as ICard } from '@/types/api';
 import { useLearnings } from '@/hooks/learnings/useLearnings';
+import { answerChoices } from '@/lib/sameWord';
 
 interface IPassedCard {
   id: string;
@@ -107,11 +108,17 @@ const Review = () => {
   }, [reviews]);
 
   // The right card goes in among the random ones at a random place, once a
-  // question. Always last, it gave the answer away.
+  // question. Always last, it gave the answer away. No wrong answer shares a
+  // word or a meaning with the question or with another button.
   const options = useMemo(
     () =>
       reviews.length > 0
-        ? shuffle(uniqBy([...(randomCards || []), reviews[0]], 'id'))
+        ? shuffle(
+            uniqBy(
+              [...answerChoices(reviews[0], randomCards || []), reviews[0]],
+              'id'
+            )
+          )
         : [],
     [randomCards, reviews]
   );

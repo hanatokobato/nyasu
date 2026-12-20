@@ -27,6 +27,38 @@ export interface SameWordItem {
 
 export const THIS_DECK = 'chủ đề này';
 
+// A card as the review offers it as an answer.
+export interface ChoiceCard {
+  id: string;
+  fields: { word: string; translate: string };
+}
+
+// The review's wrong answers for a question, from the random cards in the
+// order given, so that no two buttons show the same word or meaning: never
+// the question itself, a card with its word or its meaning, or a card with
+// the word or meaning of one kept already. Keeps the first max.
+export const answerChoices = <T extends ChoiceCard>(
+  question: T,
+  randomCards: T[],
+  max = 3
+): T[] => {
+  const ids = new Set([question.id]);
+  const words = new Set([normalWord(question.fields.word)]);
+  const meanings = new Set([normalWord(question.fields.translate)]);
+  const kept: T[] = [];
+  for (const card of randomCards) {
+    if (kept.length === max) break;
+    const word = normalWord(card.fields.word);
+    const meaning = normalWord(card.fields.translate);
+    if (ids.has(card.id) || words.has(word) || meanings.has(meaning)) continue;
+    kept.push(card);
+    ids.add(card.id);
+    words.add(word);
+    meanings.add(meaning);
+  }
+  return kept;
+};
+
 // The line's meanings, without the card being edited: this deck's cards
 // first, newest first as the API sends them, then the other decks by name.
 export const sameWordLine = (
