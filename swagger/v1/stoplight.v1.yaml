@@ -710,6 +710,31 @@ paths:
           $ref: '#/components/responses/error'
       security:
         - authorization: []
+  /api/v1/cards/same-word:
+    get:
+      summary: Find the cards that already have a word
+      description: |-
+        Every card whose word matches `word` in one Unicode form (NFC), trimmed, with each run of spaces as one and ignoring capitals, in any deck that still exists, newest first. Reads only. The new-card and edit forms list these under the word.
+        Errors: 400 missing, blank or too-long word; 401 not logged in or not an admin.
+      tags: []
+      operationId: get-api-v1-cards-same-word
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+          in: query
+          name: word
+          required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/same-word-cards'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
   /api/v1/cards/fill:
     post:
       summary: Fill a new card with AI
@@ -1151,6 +1176,24 @@ components:
           description: 'The admin''s own example sentence; blank or absent when there is none'
       required:
         - word
+    same-word-card:
+      title: same-word-card
+      type: object
+      description: 'A card that already has the word: its deck''s name and its meaning as saved.'
+      properties:
+        id:
+          type: string
+        deck_id:
+          type: string
+        deck_name:
+          type: string
+        translate:
+          type: string
+      required:
+        - id
+        - deck_id
+        - deck_name
+        - translate
     card-fill:
       title: card-fill
       type: object
@@ -1330,6 +1373,27 @@ components:
                 properties:
                   fields:
                     $ref: '#/components/schemas/card-fill'
+            required:
+              - success
+              - data
+    same-word-cards:
+      description: 'The cards that already have the word, newest first; possibly none'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - cards
+                properties:
+                  cards:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/same-word-card'
             required:
               - success
               - data
