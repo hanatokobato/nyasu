@@ -58,12 +58,29 @@ module.exports = {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        'battle-hit': {
+          '0%, 100%': { transform: 'translateX(0)', opacity: '1' },
+          '25%, 75%': { transform: 'translateX(-6px)', opacity: '0.4' },
+          '50%': { transform: 'translateX(6px)', opacity: '1' },
+        },
+        'battle-dodge': {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '50%': { transform: 'translateX(14px)' },
+        },
+        // Sinks and fades, and stays that way.
+        'battle-faint': {
+          '0%': { transform: 'translateY(0)', opacity: '1' },
+          '100%': { transform: 'translateY(8px)', opacity: '0.3' },
+        },
       },
       animation: {
         'ball-shake': 'ball-shake 1.5s ease-in-out both',
         'catch-reveal': 'catch-reveal 300ms ease-out 1.5s both',
         // Hidden for 400 ms, so a quick page change shows no loading screen.
         'loading-reveal': 'catch-reveal 300ms ease-out 400ms both',
+        'battle-hit': 'battle-hit 300ms ease-in-out',
+        'battle-dodge': 'battle-dodge 300ms ease-out',
+        'battle-faint': 'battle-faint 600ms ease-in both',
       },
     },
   },
