@@ -1,5 +1,18 @@
-const PokeBall = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 64 64" className={className}>
+// Decorative wherever it appears: the catch and loading say it in words.
+const PokeBall = ({
+  className,
+  size,
+}: {
+  className?: string;
+  size?: number;
+}) => (
+  <svg
+    viewBox="0 0 64 64"
+    width={size}
+    height={size}
+    aria-hidden="true"
+    className={className}
+  >
     <circle cx="32" cy="32" r="28" fill="#fff" />
     <path d="M4 32a28 28 0 0 1 56 0z" fill="#ef4444" />
     <circle

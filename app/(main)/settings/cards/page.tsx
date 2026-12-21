@@ -20,6 +20,7 @@ import {
 } from 'react-icons/ai';
 import { TfiMoreAlt } from 'react-icons/tfi';
 import InfiniteScroll from 'react-infinite-scroll-component';
+import PokeBallSpinner from '@/app/components/PokeBallSpinner';
 import { toast } from 'react-toastify';
 
 const queuedMessage = (n: number) =>
@@ -163,7 +164,7 @@ const Cards = () => {
           // The cards come as one <ul>, which the library doesn't count as
           // children, so without this it shows the loader all the time.
           hasChildren={cards.length > 0}
-          loader={<p className="text-center text-muted">Đang tải...</p>}
+          loader={<PokeBallSpinner size={32} />}
         >
           <ul className="flex flex-wrap">
             {cards.map((card) => (
