@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from '@/app/components/buttons/Button';
+import PokeBallSpinner from '@/app/components/PokeBallSpinner';
 
 type Props = {
   email: string | null;
@@ -24,7 +25,7 @@ const AccountView = ({
   <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8">
     <h1 className="text-2xl font-extrabold">Tài khoản</h1>
     {email === null ? (
-      <p className="text-muted">Đang tải...</p>
+      <PokeBallSpinner size={32} />
     ) : (
       <>
         <div className="rounded-card bg-white p-5 shadow-card">

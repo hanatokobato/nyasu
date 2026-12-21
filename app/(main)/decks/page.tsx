@@ -4,6 +4,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import DeckItem from './components/DeckItem';
 import Link from 'next/link';
 import { useDecks } from '../../../hooks/decks/useDecks';
+import PokeBallSpinner from '@/app/components/PokeBallSpinner';
 
 const Decks = () => {
   const { decks, currentPage, totalPage, loadDecks, loadMoreDecks } =
@@ -42,7 +43,7 @@ const Decks = () => {
         dataLength={decks.length}
         next={loadNextPage}
         hasMore={currentPage < totalPage}
-        loader={<p className="text-center text-muted">Đang tải...</p>}
+        loader={<PokeBallSpinner size={32} />}
         // The default overflow: auto clips the cards' shadows.
         style={{ overflow: 'visible' }}
       >

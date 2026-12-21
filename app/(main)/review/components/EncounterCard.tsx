@@ -3,7 +3,7 @@ import NyasuImage from '@/app/components/NyasuImage';
 import PokemonImage from '@/app/components/PokemonImage';
 import { ActionLink } from '@/app/components/buttons/Button';
 import { PokedexToday } from '@/types/api';
-import PokeBall from './PokeBall';
+import PokeBall from '@/app/components/PokeBall';
 
 interface IProps {
   today: PokedexToday;
