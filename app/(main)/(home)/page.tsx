@@ -1,19 +1,19 @@
 import { AxiosResponse } from 'axios';
 import { sum } from 'lodash';
-import ConfirmationSentNotice from '../components/ConfirmationSentNotice';
-import DueSummary from './review/components/DueSummary';
-import EncounterCard from './review/components/EncounterCard';
-import HomeHero from './review/components/HomeHero';
-import LevelBars from './review/components/LevelBars';
-import WelcomeView from './review/components/WelcomeView';
+import ConfirmationSentNotice from '../../components/ConfirmationSentNotice';
+import DueSummary from '../review/components/DueSummary';
+import EncounterCard from '../review/components/EncounterCard';
+import HomeHero from '../review/components/HomeHero';
+import LevelBars from '../review/components/LevelBars';
+import WelcomeView from '../review/components/WelcomeView';
 import { getServerSession, Session } from 'next-auth';
-import { authOptions } from '../api/auth/[...nextauth]/route';
-import { GetApiV1LearningStatistic200Response } from '../../types/api';
+import { authOptions } from '../../api/auth/[...nextauth]/route';
+import { GetApiV1LearningStatistic200Response } from '../../../types/api';
 
-import { buildApiClient } from '../../lib/apiClient';
-import { isJustCaught } from '../../lib/pokedex';
-import { loadPokedexToday } from '../../lib/pokedexApi';
-import { serverApiCall } from '../../lib/serverApi';
+import { buildApiClient } from '../../../lib/apiClient';
+import { isJustCaught } from '../../../lib/pokedex';
+import { loadPokedexToday } from '../../../lib/pokedexApi';
+import { serverApiCall } from '../../../lib/serverApi';
 
 const apiClient = buildApiClient();
 
