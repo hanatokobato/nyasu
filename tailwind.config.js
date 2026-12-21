@@ -62,6 +62,8 @@ module.exports = {
       animation: {
         'ball-shake': 'ball-shake 1.5s ease-in-out both',
         'catch-reveal': 'catch-reveal 300ms ease-out 1.5s both',
+        // Hidden for 400 ms, so a quick page change shows no loading screen.
+        'loading-reveal': 'catch-reveal 300ms ease-out 400ms both',
       },
     },
   },
