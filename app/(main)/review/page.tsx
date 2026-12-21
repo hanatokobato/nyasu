@@ -24,6 +24,9 @@ import Answer from '../cards/components/Answer';
 import ResultBanner from '@/app/components/ResultBanner';
 import { Result, reviewResult } from '@/lib/resultText';
 import ReviewProgress from './components/ReviewProgress';
+import BattleRow, { BattleSlot } from './components/BattleRow';
+import { battleMoment, hpLeft } from '@/lib/battle';
+import { useBattleFoe } from '@/hooks/pokedex/useBattleFoe';
 import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
 import GameInput from '@/app/components/inputs/TextInput';
@@ -46,6 +49,7 @@ const QUESTION_TYPES = ['translate', 'fillblank', 'freeinput', 'fillinput'];
 
 const Review = () => {
   const router = useRouter();
+  const { loading: battleLoading, foe } = useBattleFoe('review');
   const [selectedAnswer, setSelectedAnswer] = useState<string>();
   const [answerText, setAnswerText] = useState<string>();
   const [passedCards, setPassedCards] = useState<IPassedCard[]>([]);
@@ -141,7 +145,8 @@ const Review = () => {
           ),
       });
 
-      router.prefetch('/');
+      // Without it, Next's client cache can show home from before the save.
+      router.refresh();
       router.push('/');
     } catch (e: any) {
       toast(e.message, { type: 'error' });
@@ -202,13 +207,28 @@ const Review = () => {
         : 'wrong'
       : undefined;
   const total = passedCards.length + reviews.length;
+  const hitShowing = result === 'right';
+  const hpLeftNow = hpLeft(total, passedCards.length, hitShowing);
+  const battle = foe && total > 0 ? foe : null;
 
   return (
     <>
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8 max-lg:py-5">
-        {total > 0 && (
-          <ReviewProgress done={passedCards.length} total={total} />
+        {battleLoading ? (
+          <BattleSlot />
+        ) : battle ? (
+          <BattleRow
+            foe={battle}
+            total={total}
+            left={hpLeftNow}
+            moment={battleMoment(hpLeftNow, hitShowing, result === 'wrong')}
+            label="Tiến độ ôn tập"
+          />
+        ) : (
+          total > 0 && (
+            <ReviewProgress done={passedCards.length} total={total} />
+          )
         )}
         {reviews && reviews.length > 0 && (
           <>
@@ -279,7 +299,11 @@ const Review = () => {
           disabled={isEmpty(selectedAnswer)}
           onClick={checkAnswerHandler}
         >
-          {isSubmitted ? 'TIẾP TỤC' : 'KIỂM TRA'}
+          {!isSubmitted
+            ? 'KIỂM TRA'
+            : battle && hpLeftNow === 0
+              ? 'NÉM BÓNG →'
+              : 'TIẾP TỤC'}
         </LearnButton>
       </div>
     </>

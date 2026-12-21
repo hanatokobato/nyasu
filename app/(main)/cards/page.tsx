@@ -17,6 +17,9 @@ import { Card as ICard } from '@/types/api';
 import { useLearnings } from '@/hooks/learnings/useLearnings';
 import SoundButton from '@/app/components/buttons/SoundButton';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
+import BattleRow, { BattleSlot } from '../review/components/BattleRow';
+import { battleMoment, hpLeft } from '@/lib/battle';
+import { useBattleFoe } from '@/hooks/pokedex/useBattleFoe';
 
 enum QuestionType {
   FREE_INPUT = 'FREE_INPUT',
@@ -31,6 +34,7 @@ interface ICardLearning extends ICard {
 
 const Cards = () => {
   const router = useRouter();
+  const { loading: battleLoading, foe } = useBattleFoe('learning');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const searchParams = useSearchParams();
   const deckId = searchParams.get('deck_id') || undefined;
@@ -130,6 +134,8 @@ const Cards = () => {
       try {
         await postLearning({ deckId, cardIds: passedCards.map((c) => c.id) });
 
+        // Without it, Next's client cache can show home from before the save.
+        router.refresh();
         router.push('/');
       } catch (e: any) {
         toast(e.message, { type: 'error' });
@@ -141,13 +147,50 @@ const Cards = () => {
     }
   }, [learningCards, passedCards, router, deckId, postLearning]);
 
+  // A card passes when both of its questions were right: that result is the hit.
+  const current = learningCards[0];
+  const total = passedCards.length + learningCards.length;
+  const hitShowing =
+    current?.currentQuestion === QuestionType.FILL_BLANK &&
+    current.currentAnswer === true &&
+    current.correctCount >= 2;
+  const hpLeftNow = hpLeft(total, passedCards.length, hitShowing);
+  const battle = foe && total > 0 ? foe : null;
+
   return (
     <div className="flex min-h-full-minus-header">
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
       <div className="flex-auto w-1/4 max-lg:hidden"></div>
       <div className="flex-auto w-2/3 relative max-lg:w-full">
         <div className="flex justify-center flex-wrap mx-6 mt-2">
-          <div className="w-6/12 mt-10 max-lg:w-full">
+          {/* The button floats over the page's bottom: below a card pushed
+              down by the battle row, it needs room of its own. */}
+          <div
+            className={`w-6/12 mt-10 max-lg:w-full ${
+              (battleLoading || battle) && current?.currentAnswer === undefined
+                ? 'pb-40 max-lg:pb-24'
+                : ''
+            }`}
+          >
+            {battleLoading ? (
+              <BattleSlot />
+            ) : (
+              battle && (
+                <div className="mb-4">
+                  <BattleRow
+                    foe={battle}
+                    total={total}
+                    left={hpLeftNow}
+                    moment={battleMoment(
+                      hpLeftNow,
+                      hitShowing,
+                      current?.currentAnswer === false
+                    )}
+                    label="Tiến độ học từ mới"
+                  />
+                </div>
+              )
+            )}
             {learningCards.length > 0 && !learningCards[0].currentQuestion && (
               <Card card={learningCards[0]} />
             )}
@@ -192,7 +235,7 @@ const Cards = () => {
         </div>
         <div className="flex justify-center absolute w-full bottom-24 max-lg:bottom-8">
           <LearnButton className="w-60" onClick={goNextHandler}>
-            TIẾP TỤC
+            {battle && hpLeftNow === 0 ? 'NÉM BÓNG →' : 'TIẾP TỤC'}
           </LearnButton>
         </div>
         {learningCards.length > 0 &&
