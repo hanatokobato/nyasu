@@ -30,6 +30,7 @@ const getData = async (session: Session) => {
 const Home = async () => {
   const session = await getServerSession(authOptions);
   let content = <WelcomeView />;
+  let dashboard = false;
   if (session) {
     const [
       {
@@ -54,30 +55,40 @@ const Home = async () => {
     );
     // Before a first deck there is no review to count down to, so the
     // welcome view asks for one.
-    content =
-      sum(Object.values(word_levels)) === 0 ? (
-        <>
-          <ConfirmationSentNotice />
-          <WelcomeView />
-          {encounter}
-        </>
-      ) : (
-        <>
-          <ConfirmationSentNotice />
-          <HomeHero streakDays={streak_days} studiedToday={studied_today} />
-          {encounter}
+    dashboard = sum(Object.values(word_levels)) > 0;
+    content = dashboard ? (
+      <>
+        <ConfirmationSentNotice />
+        <HomeHero streakDays={streak_days} studiedToday={studied_today} />
+        {/* What to do now comes first. From lg it takes the left column and
+            the word levels the right one. */}
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <div className="flex flex-col gap-4">
+            <DueSummary
+              currCount={curr_review_count}
+              waitCount={wait_review_count}
+              upcoming={upcoming}
+            />
+            {encounter}
+          </div>
           <LevelBars wordLevels={word_levels} />
-          <DueSummary
-            currCount={curr_review_count}
-            waitCount={wait_review_count}
-            upcoming={upcoming}
-          />
-        </>
-      );
+        </div>
+      </>
+    ) : (
+      <>
+        <ConfirmationSentNotice />
+        <WelcomeView />
+        {encounter}
+      </>
+    );
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-8 max-lg:py-5">
+    <div
+      className={`mx-auto flex max-w-xl flex-col gap-4 px-4 py-8 max-lg:py-5 ${
+        dashboard ? 'lg:max-w-5xl' : ''
+      }`}
+    >
       {content}
     </div>
   );

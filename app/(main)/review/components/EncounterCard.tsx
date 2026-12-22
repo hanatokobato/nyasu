@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import Link from 'next/link';
 import NyasuImage from '@/app/components/NyasuImage';
 import PokemonImage from '@/app/components/PokemonImage';
 import { ActionLink } from '@/app/components/buttons/Button';
@@ -11,25 +12,30 @@ interface IProps {
   justCaught: boolean;
 }
 
-const POKEDEX_LINK = { href: '/pokedex', label: 'XEM POKÉDEX' };
+interface ILink {
+  href: string;
+  label: string;
+}
 
+const POKEDEX_LINK: ILink = { href: '/pokedex', label: 'Xem Pokédex →' };
+
+// `action` is a filled button, kept for what no other part of home offers:
+// due words already have the review card's button, and the Pokédex is in the
+// top nav, so it is a plain `link`.
 const cardCopy = (
   today: PokedexToday,
   dueCount: number
-): { title: ReactNode; text?: string; link: typeof POKEDEX_LINK } => {
+): { title: ReactNode; text?: string; action?: ILink; link?: ILink } => {
   const name = <span lang="en">{today.pokemon?.name}</span>;
   switch (today.state) {
     case 'wild':
       return {
         title: <>Nyasu phát hiện một {name} hoang dã!</>,
         ...(dueCount > 0
-          ? {
-              text: `Ôn ${dueCount} từ đến hạn để bắt nó.`,
-              link: { href: '/review', label: 'ÔN TẬP ĐỂ BẮT →' },
-            }
+          ? { text: `Ôn ${dueCount} từ đến hạn để bắt nó.` }
           : {
               text: 'Học từ mới hôm nay để bắt nó.',
-              link: { href: '/decks', label: 'HỌC TỪ MỚI →' },
+              action: { href: '/decks', label: 'HỌC TỪ MỚI →' },
             }),
       };
     case 'caught':
@@ -50,20 +56,21 @@ const cardCopy = (
 };
 
 const EncounterCard = ({ today, dueCount, justCaught }: IProps) => {
-  const { title, text, link } = cardCopy(today, dueCount);
-  // The button starts where the words start. On a phone it takes the card's
-  // whole width under the picture instead, since a label like ÔN TẬP ĐỂ BẮT →
-  // doesn't fit beside it.
+  const { title, text, action, link } = cardCopy(today, dueCount);
+  // The button starts where the words start, as wide as the app's other
+  // action links. On a phone it takes the card's whole width under the
+  // picture instead.
+  const pictureClass = action ? 'sm:row-span-2' : undefined;
   const content = (
     <div className="grid grid-cols-[auto_1fr] items-center gap-4">
       {today.pokemon ? (
         <PokemonImage
           id={today.pokemon.id}
           size={96}
-          className="sm:row-span-2"
+          className={pictureClass}
         />
       ) : (
-        <NyasuImage size={96} alt="" className="sm:row-span-2" />
+        <NyasuImage size={96} alt="" className={pictureClass} />
       )}
       <div className="min-w-0">
         <h2 className="text-lg font-extrabold leading-snug">
@@ -71,13 +78,23 @@ const EncounterCard = ({ today, dueCount, justCaught }: IProps) => {
           {title}
         </h2>
         {text && <p className="mt-1 text-muted">{text}</p>}
+        {link && (
+          <Link
+            href={link.href}
+            className="mt-2 inline-block font-extrabold text-action-dark hover:underline"
+          >
+            {link.label}
+          </Link>
+        )}
       </div>
-      <ActionLink
-        href={link.href}
-        className="col-span-2 w-full sm:col-span-1 sm:col-start-2 sm:mx-0 sm:max-w-xs"
-      >
-        {link.label}
-      </ActionLink>
+      {action && (
+        <ActionLink
+          href={action.href}
+          className="col-span-2 w-full sm:col-span-1 sm:col-start-2 sm:mx-0 sm:w-60"
+        >
+          {action.label}
+        </ActionLink>
+      )}
     </div>
   );
 
