@@ -11,13 +11,12 @@ const Button = (
   { className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>,
   ref: ForwardedRef<HTMLButtonElement>
 ) => {
+  const off = props.disabled || props['aria-disabled'];
   return (
     <button
       ref={ref}
       {...props}
-      className={`${base} ${props.disabled ? disabled : enabled} ${
-        className ?? ''
-      }`}
+      className={`${base} ${off ? disabled : enabled} ${className ?? ''}`}
     />
   );
 };

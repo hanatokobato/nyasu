@@ -15,12 +15,14 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body className={beVietnamPro.className}>
+        {/* Not around the page: a session that arrives while the page is
+            still hydrating makes React swap it for its loading view. */}
         <NextAuthProvider>
           <Header />
-          <div className="pt-16 max-lg:pt-14 min-h-screen bg-page text-navy">
-            {children}
-          </div>
         </NextAuthProvider>
+        <div className="pt-16 max-lg:pt-14 min-h-screen bg-page text-navy">
+          {children}
+        </div>
       </body>
     </html>
   );

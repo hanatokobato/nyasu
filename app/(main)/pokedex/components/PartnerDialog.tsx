@@ -87,10 +87,12 @@ const PartnerDialog = ({ slot, isPartner, onPick, onClose }: IProps) => {
             Đang là bạn đồng hành
           </p>
         ) : (
+          // aria-disabled, not disabled: a disabled button loses the focus,
+          // and after a failure the learner should be able to press again.
           <Button
             type="button"
-            disabled={pending}
-            onClick={pick}
+            aria-disabled={pending}
+            onClick={pending ? undefined : pick}
             className="mt-4 w-full"
           >
             CHỌN LÀM BẠN ĐỒNG HÀNH
