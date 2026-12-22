@@ -34,7 +34,7 @@ interface ICardLearning extends ICard {
 
 const Cards = () => {
   const router = useRouter();
-  const { loading: battleLoading, foe } = useBattleFoe('learning');
+  const { loading: battleLoading, foe, partner } = useBattleFoe('learning');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const searchParams = useSearchParams();
   const deckId = searchParams.get('deck_id') || undefined;
@@ -179,6 +179,7 @@ const Cards = () => {
                 <div className="mb-4">
                   <BattleRow
                     foe={battle}
+                    partner={partner}
                     total={total}
                     left={hpLeftNow}
                     moment={battleMoment(

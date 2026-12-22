@@ -37,7 +37,7 @@ const LevelBars = ({ wordLevels }: IProps) => {
   const widths = levelWidths(counts);
 
   return (
-    <div className="rounded-card bg-white p-5 shadow-card">
+    <div className="grow rounded-card bg-white p-5 shadow-card">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="font-extrabold">Cấp độ từ vựng</h2>
         <span className="text-sm font-semibold text-muted">

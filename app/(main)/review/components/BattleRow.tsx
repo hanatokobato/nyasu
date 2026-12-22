@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import NyasuImage from '@/app/components/NyasuImage';
 import PokemonImage from '@/app/components/PokemonImage';
-import { BattleMoment } from '@/lib/battle';
+import { BattleMoment, partnerHits } from '@/lib/battle';
 import { Pokemon } from '@/types/api';
 import { progressPercent } from './ReviewProgress';
 
@@ -20,10 +20,18 @@ const FOE_MOTION: Record<BattleMoment, string> = {
     'animate-battle-faint motion-reduce:animate-none motion-reduce:opacity-30',
 };
 
-const caption = (moment: BattleMoment, name: ReactNode): ReactNode => {
+const caption = (
+  moment: BattleMoment,
+  name: ReactNode,
+  attacker: Pokemon | null
+): ReactNode => {
   switch (moment) {
     case 'hit':
-      return (
+      return attacker ? (
+        <>
+          <span lang="en">{attacker.name}</span> tấn công!
+        </>
+      ) : (
         <>
           Nyasu dùng <span lang="en">Pay Day</span>!
         </>
@@ -39,18 +47,28 @@ const caption = (moment: BattleMoment, name: ReactNode): ReactNode => {
 
 interface IProps {
   foe: Pokemon;
+  partner?: Pokemon | null;
   total: number;
   left: number;
   moment: BattleMoment;
   label: string;
 }
 
-const BattleRow = ({ foe, total, left, moment, label }: IProps) => {
+const BattleRow = ({ foe, partner, total, left, moment, label }: IProps) => {
   const name = <span lang="en">{foe.name}</span>;
+  // null: Nyasu's turn.
+  const attacker = partner && partnerHits(total - left) ? partner : null;
 
   return (
     <div data-battle className={`flex items-center gap-3 ${BATTLE_ROW_HEIGHT}`}>
-      <NyasuImage size={48} alt="" className="shrink-0" />
+      {partner ? (
+        <div className="flex shrink-0 items-end">
+          <NyasuImage size={48} alt="" className="shrink-0" />
+          <PokemonImage id={partner.id} size={40} className="-ml-3" />
+        </div>
+      ) : (
+        <NyasuImage size={48} alt="" className="shrink-0" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-baseline justify-between gap-2 text-sm font-extrabold">
           <span lang="en" className="truncate">
@@ -80,7 +98,7 @@ const BattleRow = ({ foe, total, left, moment, label }: IProps) => {
           data-battle-caption
           className="h-4 truncate text-xs font-semibold leading-4 text-muted"
         >
-          {caption(moment, name)}
+          {caption(moment, name, attacker)}
         </p>
       </div>
       <span data-battle-foe className={`block shrink-0 ${FOE_MOTION[moment]}`}>

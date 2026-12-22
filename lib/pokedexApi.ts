@@ -3,10 +3,9 @@ import {
   GetApiV1Cards200Response,
   GetApiV1PokedexToday200Response,
   PokedexToday,
-  Pokemon,
 } from '../types/api';
 import { buildApiClient } from './apiClient';
-import { BattlePage, battleFoe } from './battle';
+import { Battle, BattlePage, battleFoe } from './battle';
 
 const apiClient = buildApiClient();
 
@@ -34,9 +33,7 @@ export const loadPokedexToday = async (
 export const BATTLE_LOAD_TIMEOUT_MS = 5000;
 
 // In the browser: the client takes the session's token itself.
-export const loadBattleFoe = async (
-  page: BattlePage
-): Promise<Pokemon | null> => {
+export const loadBattleFoe = async (page: BattlePage): Promise<Battle> => {
   const options = { timeout: BATTLE_LOAD_TIMEOUT_MS };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -65,13 +62,18 @@ export const loadBattleFoe = async (
         );
       }),
     ]);
-    return battleFoe(today, page, dueCount);
+    const foe = battleFoe(today, page, dueCount);
+    const partner = foe && today?.partner;
+    return {
+      foe,
+      partner: partner ? { id: partner.id, name: partner.name } : null,
+    };
   } catch (err) {
     console.error(
       'Battle foe failed:',
       err instanceof Error ? err.message : String(err)
     );
-    return null;
+    return { foe: null, partner: null };
   } finally {
     clearTimeout(timer);
   }

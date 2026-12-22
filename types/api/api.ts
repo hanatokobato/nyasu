@@ -301,11 +301,29 @@ export interface CaughtPokemon {
      */
     'name': string;
     /**
-     * The first time it was caught
+     * The first time it was caught, or a partner evolved into it
      * @type {string}
      * @memberof CaughtPokemon
      */
     'caught_at': string;
+    /**
+     * Toward its next form, earned as the partner
+     * @type {number}
+     * @memberof CaughtPokemon
+     */
+    'points': number;
+    /**
+     * The points its next form needs. Null without a next form.
+     * @type {number}
+     * @memberof CaughtPokemon
+     */
+    'goal': number | null;
+    /**
+     * Words studied together, earlier forms included
+     * @type {number}
+     * @memberof CaughtPokemon
+     */
+    'words': number;
 }
 /**
  * 
@@ -923,6 +941,87 @@ export interface GetApiV1Reminders200ResponseData {
     'enabled': boolean;
 }
 /**
+ * The Pokémon that grows with the user\'s words. It can evolve when `goal` isn\'t null and `points` has reached it.
+ * @export
+ * @interface Partner
+ */
+export interface Partner {
+    /**
+     * 
+     * @type {number}
+     * @memberof Partner
+     */
+    'id': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof Partner
+     */
+    'name': string;
+    /**
+     * Toward the next form
+     * @type {number}
+     * @memberof Partner
+     */
+    'points': number;
+    /**
+     * The points the next form needs. Null without a next form.
+     * @type {number}
+     * @memberof Partner
+     */
+    'goal': number | null;
+    /**
+     * Words studied together, earlier forms included
+     * @type {number}
+     * @memberof Partner
+     */
+    'words': number;
+    /**
+     * More than one for Eevee only, empty without a next form
+     * @type {Array<PartnerForm>}
+     * @memberof Partner
+     */
+    'next_forms': Array<PartnerForm>;
+}
+/**
+ * 
+ * @export
+ * @interface PartnerChoice
+ */
+export interface PartnerChoice {
+    /**
+     * The National Pokédex number, 1-151
+     * @type {number}
+     * @memberof PartnerChoice
+     */
+    'pokemon_id': number;
+}
+/**
+ * 
+ * @export
+ * @interface PartnerForm
+ */
+export interface PartnerForm {
+    /**
+     * 
+     * @type {number}
+     * @memberof PartnerForm
+     */
+    'id': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof PartnerForm
+     */
+    'name': string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PartnerForm
+     */
+    'in_pokedex': boolean;
+}
+/**
  * A picture the API made, or a photo the admin uploaded.
  * @export
  * @enum {string}
@@ -949,17 +1048,23 @@ export interface Pokedex {
      */
     'total': number;
     /**
-     * By number
+     * Caught or evolved into, by number
      * @type {Array<CaughtPokemon>}
      * @memberof Pokedex
      */
     'caught': Array<CaughtPokemon>;
     /**
-     * Met on a past day and never caught, by number
+     * Met on a past day and not in the Pokédex since, by number
      * @type {Array<Pokemon>}
      * @memberof Pokedex
      */
     'ran_away': Array<Pokemon>;
+    /**
+     * The current partner. Null before the first pick.
+     * @type {number}
+     * @memberof Pokedex
+     */
+    'partner_id': number | null;
 }
 /**
  * Today is the Vietnam day. The request creates today\'s Pokémon when there is something to study.
@@ -985,6 +1090,18 @@ export interface PokedexToday {
      * @memberof PokedexToday
      */
     'caught_at': string | null;
+    /**
+     * 
+     * @type {Partner}
+     * @memberof PokedexToday
+     */
+    'partner': Partner | null;
+    /**
+     * Whether the Pokédex has a Pokémon to pick
+     * @type {boolean}
+     * @memberof PokedexToday
+     */
+    'can_pick_partner': boolean;
 }
 
 export const PokedexTodayStateEnum = {
@@ -1533,6 +1650,44 @@ export interface PostApiV1DecksPhotos202ResponseData {
 /**
  * 
  * @export
+ * @interface PostApiV1PokedexPartnerEvolve200Response
+ */
+export interface PostApiV1PokedexPartnerEvolve200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1PokedexPartnerEvolve200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1PokedexPartnerEvolve200ResponseData}
+     * @memberof PostApiV1PokedexPartnerEvolve200Response
+     */
+    'data': PostApiV1PokedexPartnerEvolve200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1PokedexPartnerEvolve200ResponseData
+ */
+export interface PostApiV1PokedexPartnerEvolve200ResponseData {
+    /**
+     * 
+     * @type {Partner}
+     * @memberof PostApiV1PokedexPartnerEvolve200ResponseData
+     */
+    'partner': Partner;
+    /**
+     * Whether the form had an empty slot in the Pokédex
+     * @type {boolean}
+     * @memberof PostApiV1PokedexPartnerEvolve200ResponseData
+     */
+    'new_in_pokedex': boolean;
+}
+/**
+ * 
+ * @export
  * @interface PutApiV1CardsIdRequestContent
  */
 export interface PutApiV1CardsIdRequestContent {
@@ -1636,6 +1791,25 @@ export interface PutApiV1CardsLearningRequest {
      * @memberof PutApiV1CardsLearningRequest
      */
     'failed_cards'?: Array<string>;
+}
+/**
+ * 
+ * @export
+ * @interface PutApiV1PokedexPartner200Response
+ */
+export interface PutApiV1PokedexPartner200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PutApiV1PokedexPartner200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {Partner}
+     * @memberof PutApiV1PokedexPartner200Response
+     */
+    'data': Partner;
 }
 /**
  * A card that already has the word: its deck\'s name and its meaning as saved.
@@ -2868,6 +3042,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
+         * @summary Evolve the partner into one of its next forms
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1PokedexPartnerEvolve: async (partnerChoice?: PartnerChoice, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex/partner/evolve`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(partnerChoice, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -3047,6 +3259,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = localVarFormParams;
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Any Pokémon in the user\'s Pokédex. Each one keeps its own progress. 400 when it isn\'t in the Pokédex.
+         * @summary Pick the current user\'s partner
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1PokedexPartner: async (partnerChoice?: PartnerChoice, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex/partner`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(partnerChoice, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -3434,6 +3684,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
+         * @summary Evolve the partner into one of its next forms
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1PokedexPartnerEvolve(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1PokedexPartnerEvolve200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1PokedexPartnerEvolve(partnerChoice, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -3481,6 +3742,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          */
         async putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1Decks200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1DecksId(id, name, description, file, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Any Pokémon in the user\'s Pokédex. Each one keeps its own progress. 400 when it isn\'t in the Pokédex.
+         * @summary Pick the current user\'s partner
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PutApiV1PokedexPartner200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1PokedexPartner(partnerChoice, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -3807,6 +4079,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.postApiV1DecksPhotos(options).then((request) => request(axios, basePath));
         },
         /**
+         * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
+         * @summary Evolve the partner into one of its next forms
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1PokedexPartnerEvolve(partnerChoice?: PartnerChoice, options?: any): AxiosPromise<PostApiV1PokedexPartnerEvolve200Response> {
+            return localVarFp.postApiV1PokedexPartnerEvolve(partnerChoice, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -3851,6 +4133,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: any): AxiosPromise<PostApiV1Decks200Response> {
             return localVarFp.putApiV1DecksId(id, name, description, file, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Any Pokémon in the user\'s Pokédex. Each one keeps its own progress. 400 when it isn\'t in the Pokédex.
+         * @summary Pick the current user\'s partner
+         * @param {PartnerChoice} [partnerChoice] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: any): AxiosPromise<PutApiV1PokedexPartner200Response> {
+            return localVarFp.putApiV1PokedexPartner(partnerChoice, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4235,6 +4527,18 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
+     * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
+     * @summary Evolve the partner into one of its next forms
+     * @param {PartnerChoice} [partnerChoice] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1PokedexPartnerEvolve(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1PokedexPartnerEvolve(partnerChoice, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary Turn review reminders off with the emailed link
      * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -4286,6 +4590,18 @@ export class DefaultApi extends BaseAPI {
      */
     public putApiV1DecksId(id: string, name?: string, description?: string, file?: File, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).putApiV1DecksId(id, name, description, file, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Any Pokémon in the user\'s Pokédex. Each one keeps its own progress. 400 when it isn\'t in the Pokédex.
+     * @summary Pick the current user\'s partner
+     * @param {PartnerChoice} [partnerChoice] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).putApiV1PokedexPartner(partnerChoice, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
