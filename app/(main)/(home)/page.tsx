@@ -5,6 +5,7 @@ import DueSummary from '../review/components/DueSummary';
 import EncounterCard from '../review/components/EncounterCard';
 import HomeHero from '../review/components/HomeHero';
 import LevelBars from '../review/components/LevelBars';
+import PartnerCard from '../review/components/PartnerCard';
 import WelcomeView from '../review/components/WelcomeView';
 import { getServerSession, Session } from 'next-auth';
 import { authOptions } from '../../api/auth/[...nextauth]/route';
@@ -61,7 +62,7 @@ const Home = async () => {
         <ConfirmationSentNotice />
         <HomeHero streakDays={streak_days} studiedToday={studied_today} />
         {/* What to do now comes first. From lg it takes the left column and
-            the word levels the right one. */}
+            the partner and the word levels the right one. */}
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="flex flex-col gap-4">
             <DueSummary
@@ -71,7 +72,16 @@ const Home = async () => {
             />
             {encounter}
           </div>
-          <LevelBars wordLevels={word_levels} />
+          <div className="flex flex-col gap-4">
+            {/* An API without partners yet sends neither field. */}
+            {today && (
+              <PartnerCard
+                partner={today.partner ?? null}
+                canPick={today.can_pick_partner ?? false}
+              />
+            )}
+            <LevelBars wordLevels={word_levels} />
+          </div>
         </div>
       </>
     ) : (

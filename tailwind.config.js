@@ -72,6 +72,22 @@ module.exports = {
           '0%': { transform: 'translateY(0)', opacity: '1' },
           '100%': { transform: 'translateY(8px)', opacity: '0.3' },
         },
+        // Turns into a white shape, which then pulses and stays white.
+        'evolve-glow': {
+          '0%': { filter: 'brightness(1) invert(0)', transform: 'scale(1)' },
+          '30%, 60%': {
+            filter: 'brightness(0) invert(1)',
+            transform: 'scale(0.8)',
+          },
+          '45%, 75%': {
+            filter: 'brightness(0) invert(1)',
+            transform: 'scale(1.05)',
+          },
+          '100%': {
+            filter: 'brightness(0) invert(1)',
+            transform: 'scale(0.9)',
+          },
+        },
       },
       animation: {
         'ball-shake': 'ball-shake 1.5s ease-in-out both',
@@ -81,6 +97,7 @@ module.exports = {
         'battle-hit': 'battle-hit 300ms ease-in-out',
         'battle-dodge': 'battle-dodge 300ms ease-out',
         'battle-faint': 'battle-faint 600ms ease-in both',
+        'evolve-glow': 'evolve-glow 1.5s ease-in-out both',
       },
     },
   },

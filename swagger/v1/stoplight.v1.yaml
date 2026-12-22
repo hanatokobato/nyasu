@@ -921,6 +921,44 @@ paths:
           $ref: '#/components/responses/unauthorized'
       security:
         - authorization: []
+  /api/v1/pokedex/partner:
+    put:
+      summary: Pick the current user's partner
+      description: 'Any Pokémon in the user''s Pokédex. Each one keeps its own progress. 400 when it isn''t in the Pokédex.'
+      operationId: put-api-v1-pokedex-partner
+      responses:
+        '200':
+          $ref: '#/components/responses/partner'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/partner-choice'
+      security:
+        - authorization: []
+  /api/v1/pokedex/partner/evolve:
+    post:
+      summary: Evolve the partner into one of its next forms
+      description: 'The new form becomes the partner and fills its Pokédex slot. 409 when the partner can''t become that form now, so sending the request twice evolves once.'
+      operationId: post-api-v1-pokedex-partner-evolve
+      responses:
+        '200':
+          $ref: '#/components/responses/partner-evolution'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '409':
+          $ref: '#/components/responses/error'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/partner-choice'
+      security:
+        - authorization: []
 components:
   schemas:
     current-user:
@@ -1286,11 +1324,24 @@ components:
         caught_at:
           type: string
           format: date-time
-          description: The first time it was caught
+          description: 'The first time it was caught, or a partner evolved into it'
+        points:
+          type: integer
+          description: 'Toward its next form, earned as the partner'
+        goal:
+          type: integer
+          nullable: true
+          description: The points its next form needs. Null without a next form.
+        words:
+          type: integer
+          description: 'Words studied together, earlier forms included'
       required:
         - id
         - name
         - caught_at
+        - points
+        - goal
+        - words
     pokedex-today:
       title: pokedex-today
       type: object
@@ -1313,10 +1364,73 @@ components:
           format: date-time
           nullable: true
           description: Set only for `caught`
+        partner:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/partner'
+        can_pick_partner:
+          type: boolean
+          description: Whether the Pokédex has a Pokémon to pick
       required:
         - state
         - pokemon
         - caught_at
+        - partner
+        - can_pick_partner
+    partner:
+      title: partner
+      type: object
+      description: 'The Pokémon that grows with the user''s words. It can evolve when `goal` isn''t null and `points` has reached it.'
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        points:
+          type: integer
+          description: Toward the next form
+        goal:
+          type: integer
+          nullable: true
+          description: The points the next form needs. Null without a next form.
+        words:
+          type: integer
+          description: 'Words studied together, earlier forms included'
+        next_forms:
+          type: array
+          description: 'More than one for Eevee only, empty without a next form'
+          items:
+            $ref: '#/components/schemas/partner-form'
+      required:
+        - id
+        - name
+        - points
+        - goal
+        - words
+        - next_forms
+    partner-form:
+      title: partner-form
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        in_pokedex:
+          type: boolean
+      required:
+        - id
+        - name
+        - in_pokedex
+    partner-choice:
+      title: partner-choice
+      type: object
+      properties:
+        pokemon_id:
+          type: integer
+          description: 'The National Pokédex number, 1-151'
+      required:
+        - pokemon_id
     pokedex:
       title: pokedex
       type: object
@@ -1326,18 +1440,23 @@ components:
           description: 'The number of slots: 151'
         caught:
           type: array
-          description: By number
+          description: 'Caught or evolved into, by number'
           items:
             $ref: '#/components/schemas/caught-pokemon'
         ran_away:
           type: array
-          description: 'Met on a past day and never caught, by number'
+          description: 'Met on a past day and not in the Pokédex since, by number'
           items:
             $ref: '#/components/schemas/pokemon'
+        partner_id:
+          type: integer
+          nullable: true
+          description: The current partner. Null before the first pick.
       required:
         - total
         - caught
         - ran_away
+        - partner_id
   securitySchemes:
     authorization:
       type: http
@@ -1894,6 +2013,43 @@ components:
                 type: boolean
               data:
                 $ref: '#/components/schemas/pokedex-today'
+            required:
+              - success
+              - data
+    partner:
+      description: The partner
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                $ref: '#/components/schemas/partner'
+            required:
+              - success
+              - data
+    partner-evolution:
+      description: 'The new form, now the partner'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  partner:
+                    $ref: '#/components/schemas/partner'
+                  new_in_pokedex:
+                    type: boolean
+                    description: Whether the form had an empty slot in the Pokédex
+                required:
+                  - partner
+                  - new_in_pokedex
             required:
               - success
               - data

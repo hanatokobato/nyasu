@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { BattlePage } from '@/lib/battle';
+import { Battle, BattlePage } from '@/lib/battle';
 import { loadBattleFoe } from '@/lib/pokedexApi';
-import { Pokemon } from '@/types/api';
 
 const useBattleFoe = (page: BattlePage) => {
-  const [state, setState] = useState<{
-    loading: boolean;
-    foe: Pokemon | null;
-  }>({ loading: true, foe: null });
+  const [state, setState] = useState<{ loading: boolean } & Battle>({
+    loading: true,
+    foe: null,
+    partner: null,
+  });
 
   useEffect(() => {
     let active = true;
-    loadBattleFoe(page).then((foe) => {
-      if (active) setState({ loading: false, foe });
+    loadBattleFoe(page).then((battle) => {
+      if (active) setState({ loading: false, ...battle });
     });
     return () => {
       active = false;

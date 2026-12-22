@@ -1,4 +1,5 @@
 import { Pokedex, PokedexToday } from '../types/api';
+import { Growth } from './partner';
 
 // Home plays the catch moment for a catch made within this time.
 export const CATCH_MOMENT_MS = 2 * 60 * 1000;
@@ -9,9 +10,18 @@ export const isJustCaught = (today: PokedexToday, now: Date) =>
   now.getTime() - new Date(today.caught_at).getTime() < CATCH_MOMENT_MS;
 
 export type PokedexSlot =
-  | { id: number; kind: 'caught'; name: string; caughtAt: string }
+  | {
+      id: number;
+      kind: 'caught';
+      name: string;
+      caughtAt: string;
+      // null when the API is older than partners.
+      growth: Growth | null;
+    }
   | { id: number; kind: 'ran_away'; name: string }
   | { id: number; kind: 'unknown' };
+
+export type CaughtSlot = Extract<PokedexSlot, { kind: 'caught' }>;
 
 export const pokedexSlots = (dex: Pokedex): PokedexSlot[] => {
   const caught = new Map(dex.caught.map((p) => [p.id, p]));
@@ -19,7 +29,11 @@ export const pokedexSlots = (dex: Pokedex): PokedexSlot[] => {
   return Array.from({ length: dex.total }, (_, i): PokedexSlot => {
     const id = i + 1;
     const c = caught.get(id);
-    if (c) return { id, kind: 'caught', name: c.name, caughtAt: c.caught_at };
+    if (c) {
+      const { name, caught_at: caughtAt, points, goal, words } = c;
+      const growth = points === undefined ? null : { points, goal, words };
+      return { id, kind: 'caught', name, caughtAt, growth };
+    }
     const r = ranAway.get(id);
     if (r) return { id, kind: 'ran_away', name: r.name };
     return { id, kind: 'unknown' };

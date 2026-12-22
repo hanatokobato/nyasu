@@ -2,6 +2,10 @@ import { PokedexToday, Pokemon } from '../types/api';
 
 export type BattlePage = 'review' | 'learning';
 export type BattleMoment = 'idle' | 'hit' | 'dodge' | 'faint';
+export interface Battle {
+  foe: Pokemon | null;
+  partner: Pokemon | null;
+}
 
 // The word whose right answer is showing already counts, so the hit lands
 // with the result banner.
@@ -21,6 +25,9 @@ export const battleMoment = (
   if (dodgeShowing) return 'dodge';
   return 'idle';
 };
+
+// The partner and Nyasu take turns, the partner first. Hits count from 1.
+export const partnerHits = (hit: number): boolean => hit % 2 === 1;
 
 // Learning catches only when nothing is due, so the learning page fights only
 // then; an unknown due count means no fight.

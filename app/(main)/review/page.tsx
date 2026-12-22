@@ -49,7 +49,7 @@ const QUESTION_TYPES = ['translate', 'fillblank', 'freeinput', 'fillinput'];
 
 const Review = () => {
   const router = useRouter();
-  const { loading: battleLoading, foe } = useBattleFoe('review');
+  const { loading: battleLoading, foe, partner } = useBattleFoe('review');
   const [selectedAnswer, setSelectedAnswer] = useState<string>();
   const [answerText, setAnswerText] = useState<string>();
   const [passedCards, setPassedCards] = useState<IPassedCard[]>([]);
@@ -220,6 +220,7 @@ const Review = () => {
         ) : battle ? (
           <BattleRow
             foe={battle}
+            partner={partner}
             total={total}
             left={hpLeftNow}
             moment={battleMoment(hpLeftNow, hitShowing, result === 'wrong')}

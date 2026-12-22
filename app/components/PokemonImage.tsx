@@ -6,9 +6,19 @@ interface IProps {
   alt?: string;
   className?: string;
   priority?: boolean;
+  onLoad?: () => void;
+  onError?: () => void;
 }
 
-const PokemonImage = ({ id, size, alt = '', className, priority }: IProps) => (
+const PokemonImage = ({
+  id,
+  size,
+  alt = '',
+  className,
+  priority,
+  onLoad,
+  onError,
+}: IProps) => (
   <Image
     src={`/pokemon/${id}.webp`}
     width={size}
@@ -16,6 +26,8 @@ const PokemonImage = ({ id, size, alt = '', className, priority }: IProps) => (
     alt={alt}
     className={className}
     priority={priority}
+    onLoad={onLoad}
+    onError={onError}
   />
 );
 
