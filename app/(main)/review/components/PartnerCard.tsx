@@ -143,6 +143,16 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
   const [evolved, setEvolved] = useState<Evolved | null>(null);
   const [glowing, setGlowing] = useState(false);
 
+  // Once home has the new form, an old one is no longer late data: the learner
+  // picked it again on another device.
+  useEffect(() => {
+    setEvolved((last) => {
+      if (!last || !current) return last;
+      if (current.id === last.to.id) return { ...last, passed: [] };
+      return last.passed.includes(current.id) ? last : null;
+    });
+  }, [current]);
+
   // The pressed button is gone by now, and the focus with it.
   useEffect(() => {
     if (evolved && !glowing && document.activeElement === document.body) {
