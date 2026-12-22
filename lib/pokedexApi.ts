@@ -66,7 +66,9 @@ export const loadBattleFoe = async (page: BattlePage): Promise<Battle> => {
     const partner = foe && today?.partner;
     return {
       foe,
-      partner: partner ? { id: partner.id, name: partner.name } : null,
+      partner: partner
+        ? { id: partner.id, name: partner.name, shiny: partner.shiny }
+        : null,
     };
   } catch (err) {
     console.error(

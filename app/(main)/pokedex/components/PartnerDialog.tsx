@@ -57,7 +57,12 @@ const PartnerDialog = ({ slot, isPartner, onPick, onClose }: IProps) => {
         >
           Đóng
         </button>
-        <PokemonImage id={slot.id} size={144} className="mt-6" />
+        <PokemonImage
+          id={slot.id}
+          shiny={slot.shiny}
+          size={144}
+          className="mt-6"
+        />
         <p className="mt-2 text-sm font-bold text-muted">
           {dexNumber(slot.id)}
         </p>
@@ -68,6 +73,11 @@ const PartnerDialog = ({ slot, isPartner, onPick, onClose }: IProps) => {
         >
           {slot.name}
         </h2>
+        {slot.shiny && (
+          <p className="text-sm font-extrabold text-action-dark">
+            <span aria-hidden="true">✨</span> Lấp lánh
+          </p>
+        )}
         <p className="text-sm text-muted">{formatCaughtDay(slot.caughtAt)}</p>
         {slot.growth && (
           <p className="mt-2 font-semibold">{growthText(slot.growth)}</p>

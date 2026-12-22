@@ -1310,6 +1310,9 @@ components:
         name:
           type: string
           description: 'The English name, such as `Pikachu`'
+        shiny:
+          type: boolean
+          description: In its rare colours. Left out for one that ran away.
       required:
         - id
         - name
@@ -1321,6 +1324,9 @@ components:
           type: integer
         name:
           type: string
+        shiny:
+          type: boolean
+          description: 'Caught shiny, or evolved into from a shiny one'
         caught_at:
           type: string
           format: date-time
@@ -1338,6 +1344,7 @@ components:
       required:
         - id
         - name
+        - shiny
         - caught_at
         - points
         - goal
@@ -1386,6 +1393,8 @@ components:
           type: integer
         name:
           type: string
+        shiny:
+          type: boolean
         points:
           type: integer
           description: Toward the next form
@@ -1404,6 +1413,7 @@ components:
       required:
         - id
         - name
+        - shiny
         - points
         - goal
         - words

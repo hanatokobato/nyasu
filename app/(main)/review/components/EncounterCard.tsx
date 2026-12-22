@@ -17,6 +17,8 @@ interface ILink {
   label: string;
 }
 
+// One word to the eye: it never breaks over two lines.
+const SHINY = 'lấp\u00a0lánh';
 const POKEDEX_LINK: ILink = { href: '/pokedex', label: 'Xem Pokédex →' };
 
 // `action` is a filled button, kept for what no other part of home offers:
@@ -27,10 +29,15 @@ const cardCopy = (
   dueCount: number
 ): { title: ReactNode; text?: string; action?: ILink; link?: ILink } => {
   const name = <span lang="en">{today.pokemon?.name}</span>;
+  const shiny = today.pokemon?.shiny;
   switch (today.state) {
     case 'wild':
       return {
-        title: <>Nyasu phát hiện một {name} hoang dã!</>,
+        title: (
+          <>
+            Nyasu phát hiện một {name} {shiny ? SHINY : 'hoang dã'}!
+          </>
+        ),
         ...(dueCount > 0
           ? { text: `Ôn ${dueCount} từ đến hạn để bắt nó.` }
           : {
@@ -40,7 +47,12 @@ const cardCopy = (
       };
     case 'caught':
       return {
-        title: <>Đã bắt được {name}!</>,
+        title: (
+          <>
+            Đã bắt được {name}
+            {shiny && ` ${SHINY}`}!
+          </>
+        ),
         text: 'Ngày mai sẽ có Pokémon mới.',
         link: POKEDEX_LINK,
       };
@@ -62,10 +74,11 @@ const EncounterCard = ({ today, dueCount, justCaught }: IProps) => {
   // picture instead.
   const pictureClass = action ? 'sm:row-span-2' : undefined;
   const content = (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-4">
+    <div className="grid grid-cols-[auto_1fr] items-center gap-4 [&_[data-shiny-mark]]:animate-shiny-twinkle motion-reduce:[&_[data-shiny-mark]]:animate-none">
       {today.pokemon ? (
         <PokemonImage
           id={today.pokemon.id}
+          shiny={today.pokemon.shiny}
           size={96}
           className={pictureClass}
         />

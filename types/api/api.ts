@@ -301,6 +301,12 @@ export interface CaughtPokemon {
      */
     'name': string;
     /**
+     * Caught shiny, or evolved into from a shiny one
+     * @type {boolean}
+     * @memberof CaughtPokemon
+     */
+    'shiny': boolean;
+    /**
      * The first time it was caught, or a partner evolved into it
      * @type {string}
      * @memberof CaughtPokemon
@@ -959,6 +965,12 @@ export interface Partner {
      */
     'name': string;
     /**
+     * 
+     * @type {boolean}
+     * @memberof Partner
+     */
+    'shiny': boolean;
+    /**
      * Toward the next form
      * @type {number}
      * @memberof Partner
@@ -1131,6 +1143,12 @@ export interface Pokemon {
      * @memberof Pokemon
      */
     'name': string;
+    /**
+     * In its rare colours. Left out for one that ran away.
+     * @type {boolean}
+     * @memberof Pokemon
+     */
+    'shiny'?: boolean;
 }
 /**
  * 

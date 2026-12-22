@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PokeBall from '@/app/components/PokeBall';
 import PokemonImage from '@/app/components/PokemonImage';
+import PokemonName from '@/app/components/PokemonName';
 import Button from '@/app/components/buttons/Button';
 import { usePartner } from '@/hooks/pokedex/usePartner';
 import { apiErrorMessage } from '@/lib/apiError';
@@ -50,10 +51,12 @@ const GrowthBar = ({ points, goal }: { points: number; goal: number }) => (
 
 const FormChoice = ({
   forms,
+  shiny,
   chosen,
   onChoose,
 }: {
   forms: PartnerForm[];
+  shiny: boolean;
   chosen: number | null;
   onChoose: (id: number) => void;
 }) => (
@@ -70,7 +73,7 @@ const FormChoice = ({
             className="peer sr-only"
           />
           <span className="flex h-full flex-col items-center rounded-button border-2 border-line p-2 text-center peer-checked:border-navy peer-checked:bg-page peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
-            <PokemonImage id={form.id} size={72} />
+            <PokemonImage id={form.id} shiny={shiny} size={72} />
             <span lang="en" className="text-sm font-extrabold">
               {form.name}
             </span>
@@ -117,12 +120,14 @@ const EvolveGlow = ({
     >
       <PokemonImage
         id={from.id}
+        shiny={from.shiny}
         size={96}
         className="animate-evolve-glow motion-reduce:animate-none"
       />
       <div data-evolve-next className="absolute inset-0 opacity-0">
         <PokemonImage
           id={to.id}
+          shiny={to.shiny}
           size={96}
           priority
           onLoad={() => setPictureReady(true)}
@@ -215,13 +220,15 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
 
   const glow = justEvolved && glowing;
   const done = justEvolved && !glowing;
-  const name = <span lang="en">{partner.name}</span>;
+  const name = <PokemonName name={partner.name} shiny={partner.shiny} />;
   const forms = partner.next_forms;
   const ready = canEvolve(partner) && !glow;
   const form = forms.length > 1 ? chosen : forms[0]?.id;
 
   const title = () => {
-    const old = <span lang="en">{evolved?.from.name}</span>;
+    const old = (
+      <PokemonName name={evolved?.from.name} shiny={evolved?.from.shiny} />
+    );
     if (glow) return <>{old} đang tiến hóa!</>;
     if (done) {
       return (
@@ -252,7 +259,7 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
             onDone={() => setGlowing(false)}
           />
         ) : (
-          <PokemonImage id={partner.id} size={96} />
+          <PokemonImage id={partner.id} shiny={partner.shiny} size={96} />
         )}
         <div className="min-w-0">
           {!ready && !justEvolved && (
@@ -275,7 +282,12 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
       {ready && (
         <>
           {forms.length > 1 && (
-            <FormChoice forms={forms} chosen={chosen} onChoose={setChosen} />
+            <FormChoice
+              forms={forms}
+              shiny={partner.shiny}
+              chosen={chosen}
+              onChoose={setChosen}
+            />
           )}
           <Button
             type="button"

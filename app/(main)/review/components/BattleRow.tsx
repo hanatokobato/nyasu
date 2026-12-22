@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import NyasuImage from '@/app/components/NyasuImage';
 import PokemonImage from '@/app/components/PokemonImage';
+import PokemonName from '@/app/components/PokemonName';
 import { BattleMoment, partnerHits } from '@/lib/battle';
 import { Pokemon } from '@/types/api';
 import { progressPercent } from './ReviewProgress';
@@ -64,16 +65,19 @@ const BattleRow = ({ foe, partner, total, left, moment, label }: IProps) => {
       {partner ? (
         <div className="flex shrink-0 items-end">
           <NyasuImage size={48} alt="" className="shrink-0" />
-          <PokemonImage id={partner.id} size={40} className="-ml-3" />
+          <PokemonImage
+            id={partner.id}
+            shiny={partner.shiny}
+            size={40}
+            className="-ml-3"
+          />
         </div>
       ) : (
         <NyasuImage size={48} alt="" className="shrink-0" />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-baseline justify-between gap-2 text-sm font-extrabold">
-          <span lang="en" className="truncate">
-            {foe.name}
-          </span>
+          <PokemonName name={foe.name} shiny={foe.shiny} className="truncate" />
           <span className="shrink-0 tabular-nums text-muted">
             HP {left}/{total}
           </span>
@@ -102,7 +106,7 @@ const BattleRow = ({ foe, partner, total, left, moment, label }: IProps) => {
         </p>
       </div>
       <span data-battle-foe className={`block shrink-0 ${FOE_MOTION[moment]}`}>
-        <PokemonImage id={foe.id} size={56} />
+        <PokemonImage id={foe.id} shiny={foe.shiny} size={56} />
       </span>
     </div>
   );
