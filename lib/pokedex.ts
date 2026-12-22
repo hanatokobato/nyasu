@@ -14,6 +14,7 @@ export type PokedexSlot =
       id: number;
       kind: 'caught';
       name: string;
+      shiny: boolean;
       caughtAt: string;
       // null when the API is older than partners.
       growth: Growth | null;
@@ -30,9 +31,9 @@ export const pokedexSlots = (dex: Pokedex): PokedexSlot[] => {
     const id = i + 1;
     const c = caught.get(id);
     if (c) {
-      const { name, caught_at: caughtAt, points, goal, words } = c;
+      const { name, shiny, caught_at: caughtAt, points, goal, words } = c;
       const growth = points === undefined ? null : { points, goal, words };
-      return { id, kind: 'caught', name, caughtAt, growth };
+      return { id, kind: 'caught', name, shiny, caughtAt, growth };
     }
     const r = ranAway.get(id);
     if (r) return { id, kind: 'ran_away', name: r.name };

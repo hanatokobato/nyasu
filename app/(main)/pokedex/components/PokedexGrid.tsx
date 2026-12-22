@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import PokemonImage from '@/app/components/PokemonImage';
+import PokemonName from '@/app/components/PokemonName';
 import { usePartner } from '@/hooks/pokedex/usePartner';
 import {
   CaughtSlot,
@@ -14,48 +15,51 @@ import {
 import { Pokedex } from '@/types/api';
 import PartnerDialog from './PartnerDialog';
 
-const SlotContent = ({ slot }: { slot: PokedexSlot }) => (
-  <>
-    {slot.kind === 'unknown' ? (
-      <>
-        <span
-          aria-hidden="true"
-          className="flex h-[72px] w-[72px] items-center justify-center text-2xl font-extrabold text-line"
-        >
-          ???
+const SlotContent = ({ slot }: { slot: PokedexSlot }) => {
+  const shiny = slot.kind === 'caught' && slot.shiny;
+  return (
+    <>
+      {slot.kind === 'unknown' ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="flex h-[72px] w-[72px] items-center justify-center text-2xl font-extrabold text-line"
+          >
+            ???
+          </span>
+          <span className="sr-only">Chưa gặp</span>
+        </>
+      ) : (
+        <PokemonImage
+          id={slot.id}
+          shiny={shiny}
+          size={72}
+          className={
+            slot.kind === 'ran_away' ? 'brightness-0 opacity-25' : undefined
+          }
+        />
+      )}
+      <span className="mt-1 text-xs font-bold text-muted">
+        {dexNumber(slot.id)}
+      </span>
+      {slot.kind !== 'unknown' && (
+        <PokemonName
+          name={slot.name}
+          shiny={shiny}
+          className="max-w-full break-words text-xs font-extrabold sm:text-sm"
+        />
+      )}
+      {slot.kind === 'caught' && (
+        <span className="text-xs text-muted">
+          {formatCaughtDay(slot.caughtAt)}
         </span>
-        <span className="sr-only">Chưa gặp</span>
-      </>
-    ) : (
-      <PokemonImage
-        id={slot.id}
-        size={72}
-        className={
-          slot.kind === 'ran_away' ? 'brightness-0 opacity-25' : undefined
-        }
-      />
-    )}
-    <span className="mt-1 text-xs font-bold text-muted">
-      {dexNumber(slot.id)}
-    </span>
-    {slot.kind !== 'unknown' && (
-      <span
-        lang="en"
-        className="max-w-full break-words text-xs font-extrabold sm:text-sm"
-      >
-        {slot.name}
-      </span>
-    )}
-    {slot.kind === 'caught' && (
-      <span className="text-xs text-muted">
-        {formatCaughtDay(slot.caughtAt)}
-      </span>
-    )}
-    {slot.kind === 'ran_away' && (
-      <span className="text-xs text-muted">đã bỏ chạy</span>
-    )}
-  </>
-);
+      )}
+      {slot.kind === 'ran_away' && (
+        <span className="text-xs text-muted">đã bỏ chạy</span>
+      )}
+    </>
+  );
+};
 
 const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
   const router = useRouter();

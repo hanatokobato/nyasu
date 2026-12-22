@@ -72,6 +72,10 @@ module.exports = {
           '0%': { transform: 'translateY(0)', opacity: '1' },
           '100%': { transform: 'translateY(8px)', opacity: '0.3' },
         },
+        'shiny-twinkle': {
+          '0%, 100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
+          '50%': { transform: 'scale(1.4) rotate(20deg)', opacity: '0.5' },
+        },
         // Turns into a white shape, which then pulses and stays white.
         'evolve-glow': {
           '0%': { filter: 'brightness(1) invert(0)', transform: 'scale(1)' },
@@ -98,6 +102,7 @@ module.exports = {
         'battle-dodge': 'battle-dodge 300ms ease-out',
         'battle-faint': 'battle-faint 600ms ease-in both',
         'evolve-glow': 'evolve-glow 1.5s ease-in-out both',
+        'shiny-twinkle': 'shiny-twinkle 1.1s ease-in-out 3',
       },
     },
   },
