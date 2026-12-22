@@ -138,13 +138,22 @@ const EvolveGlow = ({
   );
 };
 
+// For when the pressed button is gone, and the focus with it.
+const keepFocus = (card: HTMLElement | null) => {
+  if (document.activeElement === document.body) {
+    card?.focus({ preventScroll: true });
+  }
+};
+
 const PartnerCard = ({ partner: current, canPick }: IProps) => {
   const router = useRouter();
   const { evolvePartner } = usePartner();
   const cardRef = useRef<HTMLElement>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ about: number; text: string } | null>(
+    null
+  );
   const [evolved, setEvolved] = useState<Evolved | null>(null);
   const [glowing, setGlowing] = useState(false);
 
@@ -158,14 +167,19 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
     });
   }, [current]);
 
-  // The pressed button is gone by now, and the focus with it.
   useEffect(() => {
-    if (evolved && !glowing && document.activeElement === document.body) {
-      cardRef.current?.focus({ preventScroll: true });
-    }
+    if (evolved && !glowing) keepFocus(cardRef.current);
   }, [evolved, glowing]);
 
   const { partner, justEvolved } = shownPartner(current, evolved);
+  const evolvable = partner && canEvolve(partner) ? partner.id : null;
+
+  // Evolved or switched somewhere else: the message no longer fits the card.
+  useEffect(() => {
+    if (!error || error.about === evolvable) return;
+    setError(null);
+    keepFocus(cardRef.current);
+  }, [error, evolvable]);
 
   if (!partner) {
     if (!canPick) return null;
@@ -210,7 +224,7 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
       // At once: leaving during the glow must not bring the old form back.
       router.refresh();
     } catch (e) {
-      setError(apiErrorMessage(e));
+      setError({ about: partner.id, text: apiErrorMessage(e) });
       // Evolved or switched somewhere else: show what is true now.
       if (axios.isAxiosError(e) && e.response?.status === 409) router.refresh();
     } finally {
@@ -289,10 +303,13 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
               onChoose={setChosen}
             />
           )}
+          {/* aria-disabled while it waits: a disabled button loses the focus,
+              and after a failure the learner should be able to press again. */}
           <Button
             type="button"
-            disabled={!form || pending}
-            onClick={() => form && evolve(form)}
+            disabled={!form}
+            aria-disabled={pending}
+            onClick={() => form && !pending && evolve(form)}
             className="mt-4 w-full"
           >
             TIẾN HÓA →
@@ -301,7 +318,7 @@ const PartnerCard = ({ partner: current, canPick }: IProps) => {
       )}
       {error && (
         <p role="alert" className="mt-3 text-incorrect">
-          {error}
+          {error.text}
         </p>
       )}
     </section>

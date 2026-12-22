@@ -10,10 +10,13 @@ export const growthLeft = ({ points, goal, words }: Growth): string =>
     ? `Đã cùng bạn học ${words} từ.`
     : `Còn ${goal - points} từ để tiến hóa.`;
 
-export const growthText = ({ points, goal, words }: Growth): string =>
-  goal === null
-    ? `Đã cùng bạn học ${words} từ.`
+export const growthText = (growth: Growth): string => {
+  const { points, goal, words } = growth;
+  if (goal === null) return `Đã cùng bạn học ${words} từ.`;
+  return canEvolve(growth)
+    ? 'Đã sẵn sàng tiến hóa!'
     : `${points}/${goal} từ để tiến hóa`;
+};
 
 export const EVOLVE_GLOW_MS = 1500;
 // The glow waits for the new form's picture, but no longer than this.
