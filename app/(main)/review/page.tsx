@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  cloneDeep,
-  isEmpty,
-  lowerCase,
-  sample,
-  set,
-  shuffle,
-  uniqBy,
-} from 'lodash';
+import { cloneDeep, isEmpty, sample, set, shuffle, uniqBy } from 'lodash';
 import React, {
   useCallback,
   useEffect,
@@ -34,6 +26,8 @@ import FillBlankInput from '@/app/components/inputs/FillBlankInput';
 import { Card as ICard } from '@/types/api';
 import { useLearnings } from '@/hooks/learnings/useLearnings';
 import { answerChoices } from '@/lib/sameWord';
+import { isSameAnswer } from '@/lib/sameAnswer';
+import { hasMark, withMarks } from '@/lib/markSentence';
 
 interface IPassedCard {
   id: string;
@@ -102,11 +96,16 @@ const Review = () => {
 
   const quizType = useMemo(() => {
     if (reviews.length > 0) {
+      const { audioUrl, fields } = reviews[0];
       // The listening question plays the card's audio, so a card without audio
-      // never gets it.
-      const types = reviews[0].audioUrl
-        ? QUESTION_TYPES
-        : QUESTION_TYPES.filter((type) => type !== 'freeinput');
+      // never gets it. The blank goes where the word is in the example, so an
+      // example without the word never gets that one.
+      const hasBlank = hasMark(withMarks(fields.example.sentence, fields.word));
+      const types = QUESTION_TYPES.filter(
+        (type) =>
+          (type !== 'freeinput' || audioUrl) &&
+          (type !== 'fillblank' || hasBlank)
+      );
       return sample(types) as string;
     }
   }, [reviews]);
@@ -251,8 +250,7 @@ const Review = () => {
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   // Checked as the learn page checks: capitals don't count.
                   selectAnswerHandler(
-                    lowerCase(e.target.value) ===
-                      lowerCase(reviews[0].fields.word)
+                    isSameAnswer(e.target.value, reviews[0].fields.word)
                       ? reviews[0].id
                       : '_'
                   );
@@ -273,8 +271,7 @@ const Review = () => {
                 numOfChars={reviews[0].fields.word.length}
                 onChange={(val) => {
                   selectAnswerHandler(
-                    lowerCase(val.join('')) ===
-                      lowerCase(reviews[0].fields.word)
+                    isSameAnswer(val.join(''), reviews[0].fields.word)
                       ? reviews[0].id
                       : '_'
                   );
