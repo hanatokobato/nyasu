@@ -63,7 +63,7 @@ const cardCopy = (
         link: POKEDEX_LINK,
       };
     default:
-      return { title: 'Bạn đã bắt đủ 151 Pokémon!', link: POKEDEX_LINK };
+      return { title: 'Bạn đã bắt được tất cả Pokémon!', link: POKEDEX_LINK };
   }
 };
 

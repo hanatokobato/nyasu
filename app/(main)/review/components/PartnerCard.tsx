@@ -62,7 +62,11 @@ const FormChoice = ({
 }) => (
   <fieldset className="mt-4">
     <legend className="font-semibold text-muted">Chọn một dạng:</legend>
-    <div className="mt-2 grid grid-cols-3 gap-2">
+    <div
+      className={`mt-2 grid gap-2 ${
+        forms.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+      }`}
+    >
       {forms.map((form) => (
         <label key={form.id} className="cursor-pointer">
           <input

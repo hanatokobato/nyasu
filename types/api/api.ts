@@ -989,7 +989,7 @@ export interface Partner {
      */
     'words': number;
     /**
-     * More than one for Eevee only, empty without a next form
+     * More than one to choose from for Eevee and the few that also have a regional next form, empty without a next form
      * @type {Array<PartnerForm>}
      * @memberof Partner
      */
@@ -1002,7 +1002,7 @@ export interface Partner {
  */
 export interface PartnerChoice {
     /**
-     * The National Pokédex number, 1-151
+     * The `id` of a Pokémon
      * @type {number}
      * @memberof PartnerChoice
      */
@@ -1054,19 +1054,25 @@ export type PhotoSource = typeof PhotoSource[keyof typeof PhotoSource];
  */
 export interface Pokedex {
     /**
-     * The number of slots: 151
+     * The number of slots without the forms: 151
      * @type {number}
      * @memberof Pokedex
      */
     'total': number;
     /**
-     * Caught or evolved into, by number
+     * The Alolan and Galarian forms, by region and number. Each has its own slot.
+     * @type {Array<PokedexForm>}
+     * @memberof Pokedex
+     */
+    'forms': Array<PokedexForm>;
+    /**
+     * Caught or evolved into, by id
      * @type {Array<CaughtPokemon>}
      * @memberof Pokedex
      */
     'caught': Array<CaughtPokemon>;
     /**
-     * Met on a past day and not in the Pokédex since, by number
+     * Met on a past day and not in the Pokédex since, by id
      * @type {Array<Pokemon>}
      * @memberof Pokedex
      */
@@ -1079,13 +1085,46 @@ export interface Pokedex {
     'partner_id': number | null;
 }
 /**
+ * 
+ * @export
+ * @interface PokedexForm
+ */
+export interface PokedexForm {
+    /**
+     * 
+     * @type {number}
+     * @memberof PokedexForm
+     */
+    'id': number;
+    /**
+     * The National Pokédex number, shared with the usual form
+     * @type {number}
+     * @memberof PokedexForm
+     */
+    'number': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof PokedexForm
+     */
+    'region': PokedexFormRegionEnum;
+}
+
+export const PokedexFormRegionEnum = {
+    Alola: 'Alola',
+    Galar: 'Galar'
+} as const;
+
+export type PokedexFormRegionEnum = typeof PokedexFormRegionEnum[keyof typeof PokedexFormRegionEnum];
+
+/**
  * Today is the Vietnam day. The request creates today\'s Pokémon when there is something to study.
  * @export
  * @interface PokedexToday
  */
 export interface PokedexToday {
     /**
-     * `rest`: nothing to study today, so no Pokémon. `complete`: all 151 are caught. `pokemon` is null for both.
+     * `rest`: nothing to study today, so no Pokémon. `complete`: every Pokémon is caught, the forms too. `pokemon` is null for both.
      * @type {string}
      * @memberof PokedexToday
      */
@@ -1132,13 +1171,13 @@ export type PokedexTodayStateEnum = typeof PokedexTodayStateEnum[keyof typeof Po
  */
 export interface Pokemon {
     /**
-     * The National Pokédex number, 1-151
+     * The National Pokédex number, 1-151. PokeAPI\'s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.
      * @type {number}
      * @memberof Pokemon
      */
     'id': number;
     /**
-     * The English name, such as `Pikachu`
+     * The English name, such as `Pikachu` or `Alolan Vulpix`
      * @type {string}
      * @memberof Pokemon
      */
