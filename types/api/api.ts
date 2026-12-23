@@ -1510,7 +1510,13 @@ export interface PostApiV1CardsFill200ResponseData {
      * @type {CardFill}
      * @memberof PostApiV1CardsFill200ResponseData
      */
-    'fields': CardFill;
+    'fields'?: CardFill;
+    /**
+     * 
+     * @type {WordSuggestion}
+     * @memberof PostApiV1CardsFill200ResponseData
+     */
+    'suggestion'?: WordSuggestion;
 }
 /**
  * 
@@ -1974,6 +1980,36 @@ export interface SameWordCard {
      */
     'translate': string;
 }
+/**
+ * Why the typed word may not be the one to learn
+ * @export
+ * @interface WordSuggestion
+ */
+export interface WordSuggestion {
+    /**
+     * 
+     * @type {string}
+     * @memberof WordSuggestion
+     */
+    'reason': WordSuggestionReasonEnum;
+    /**
+     * The word to use instead; absent for `several_words` and `unknown`
+     * @type {string}
+     * @memberof WordSuggestion
+     */
+    'word'?: string;
+}
+
+export const WordSuggestionReasonEnum = {
+    OtherForm: 'other_form',
+    Misspelled: 'misspelled',
+    NotEnglish: 'not_english',
+    SeveralWords: 'several_words',
+    Unknown: 'unknown'
+} as const;
+
+export type WordSuggestionReasonEnum = typeof WordSuggestionReasonEnum[keyof typeof WordSuggestionReasonEnum];
+
 /**
  * What the admin sent with a press. Only this text and the deck\'s name, description and words go to the AI provider.
  * @export
@@ -2892,7 +2928,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Fill a new card with AI
          * @param {CardFillRequest} cardFillRequest 
          * @param {*} [options] Override http request option.
@@ -3778,7 +3814,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
-         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Fill a new card with AI
          * @param {CardFillRequest} cardFillRequest 
          * @param {*} [options] Override http request option.
@@ -4191,7 +4227,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.postApiV1CardsAttachments(file, options).then((request) => request(axios, basePath));
         },
         /**
-         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+         * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
          * @summary Fill a new card with AI
          * @param {CardFillRequest} cardFillRequest 
          * @param {*} [options] Override http request option.
@@ -4635,7 +4671,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+     * Drafts a new card\'s fields from a word and, if there is one, the admin\'s own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`. The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there. Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
      * @summary Fill a new card with AI
      * @param {CardFillRequest} cardFillRequest 
      * @param {*} [options] Override http request option.

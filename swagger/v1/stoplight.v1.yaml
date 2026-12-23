@@ -765,6 +765,7 @@ paths:
       summary: Fill a new card with AI
       description: |-
         Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
+        The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there.
         Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
       tags: []
       operationId: post-api-v1-cards-fill
@@ -1312,6 +1313,24 @@ components:
         - translate
         - spelling
         - example
+    word-suggestion:
+      title: word-suggestion
+      type: object
+      description: Why the typed word may not be the one to learn
+      properties:
+        reason:
+          type: string
+          enum:
+            - other_form
+            - misspelled
+            - not_english
+            - several_words
+            - unknown
+        word:
+          type: string
+          description: 'The word to use instead; absent for `several_words` and `unknown`'
+      required:
+        - reason
     word-suggestions-request:
       title: word-suggestions-request
       type: object
@@ -1562,7 +1581,7 @@ components:
               - success
               - data
     card-fill:
-      description: 'A draft of the new card''s fields; nothing is stored'
+      description: 'A draft of the new card''s fields, a suggestion about the word, or both; nothing is stored'
       content:
         application/json:
           schema:
@@ -1572,11 +1591,11 @@ components:
                 type: boolean
               data:
                 type: object
-                required:
-                  - fields
                 properties:
                   fields:
                     $ref: '#/components/schemas/card-fill'
+                  suggestion:
+                    $ref: '#/components/schemas/word-suggestion'
             required:
               - success
               - data

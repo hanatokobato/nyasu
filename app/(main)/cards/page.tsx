@@ -3,12 +3,13 @@
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import Card from './components/Card';
 import { useSearchParams } from 'next/navigation';
-import { cloneDeep, lowerCase } from 'lodash';
+import { cloneDeep } from 'lodash';
 import GameInput from '../../components/inputs/TextInput';
 import FillBlankInput from '../../components/inputs/FillBlankInput';
 import Answer from './components/Answer';
 import ResultBanner from '@/app/components/ResultBanner';
 import { learningResult } from '@/lib/resultText';
+import { isSameAnswer } from '@/lib/sameAnswer';
 import { useRouter } from 'next/navigation';
 import { ToastContainer, toast } from 'react-toastify';
 import LearnButton from '../../components/buttons/Button';
@@ -63,12 +64,16 @@ const Cards = () => {
     ) {
       setLearingCards((curr) => {
         const currentCards = cloneDeep(curr);
-        currentCards[0].currentAnswer =
-          lowerCase(currentAnswer) === lowerCase(card.fields?.word);
+        currentCards[0].currentAnswer = isSameAnswer(
+          currentAnswer,
+          card.fields?.word
+        );
         if (currentCards[0].currentAnswer) currentCards[0].correctCount += 1;
         return currentCards;
       });
     } else if (card.currentQuestion === QuestionType.FREE_INPUT) {
+      // The next question starts empty: this answer isn't its answer.
+      setCurrentAnswer(undefined);
       setLearingCards((curr) => {
         const currentCards = cloneDeep(curr);
         currentCards[0].currentQuestion = QuestionType.FILL_BLANK;
@@ -81,12 +86,15 @@ const Cards = () => {
     ) {
       setLearingCards((curr) => {
         const currentCards = cloneDeep(curr);
-        currentCards[0].currentAnswer =
-          lowerCase(currentAnswer) === lowerCase(card.fields?.word);
+        currentCards[0].currentAnswer = isSameAnswer(
+          currentAnswer,
+          card.fields?.word
+        );
         if (currentCards[0].currentAnswer) currentCards[0].correctCount += 1;
         return currentCards;
       });
     } else {
+      setCurrentAnswer(undefined);
       setLearingCards((curr) => {
         const currentCards = cloneDeep(curr);
         const firstCard = currentCards.shift() as ICardLearning;

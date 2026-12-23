@@ -1,7 +1,7 @@
 import { Card as ICard } from '@/types/api';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
-import { markSentence } from '@/lib/markSentence';
+import { markSentence, withMarks } from '@/lib/markSentence';
 import React, { useCallback, useEffect } from 'react';
 
 interface IProps {
@@ -19,13 +19,14 @@ const Question = ({ card, quizType }: IProps) => {
     [card.audioUrl]
   );
 
+  const { word, example } = card.fields;
   let question: React.ReactNode = '';
   switch (quizType) {
     case 'translate':
       question = (
         <span lang="en">
-          {markSentence(card.fields.example.sentence, () => (
-            <span className="border-b-2 border-navy">{card.fields.word}</span>
+          {markSentence(withMarks(example.sentence, word), (marked) => (
+            <span className="border-b-2 border-navy">{marked}</span>
           ))}
         </span>
       );
@@ -33,7 +34,7 @@ const Question = ({ card, quizType }: IProps) => {
     case 'fillblank':
       question = (
         <span lang="en">
-          {markSentence(card.fields.example.sentence, () => '______')}
+          {markSentence(withMarks(example.sentence, word), () => '______')}
         </span>
       );
       break;

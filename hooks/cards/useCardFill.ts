@@ -1,4 +1,4 @@
-import { CardFill, ErrorResponse } from '@/types/api';
+import { ErrorResponse, PostApiV1CardsFill200ResponseData } from '@/types/api';
 import { isAxiosError } from 'axios';
 import { useCallback, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -20,14 +20,15 @@ const useCardFill = () => {
   const [loading, setLoading] = useState<boolean>(false);
 
   // One request per press: nothing retries on its own. Resolves to the draft
-  // fields, or to undefined once the toast has said why it failed. The deck
-  // lets the AI pick the meaning that fits it.
+  // fields, a suggestion about the word, or both, or to undefined once the
+  // toast has said why it failed. The deck lets the AI pick the meaning that
+  // fits it.
   const fill = useCallback(
     async (
       word: string,
       sentence: string,
       deckId?: string
-    ): Promise<CardFill | undefined> => {
+    ): Promise<PostApiV1CardsFill200ResponseData | undefined> => {
       setLoading(true);
       try {
         const response = await apiClient.postApiV1CardsFill({
@@ -35,7 +36,7 @@ const useCardFill = () => {
           sentence,
           deck_id: deckId,
         });
-        return response.data.data.fields;
+        return response.data.data;
       } catch (e) {
         toast(failureMessage(e), { type: 'error' });
         return undefined;

@@ -2,9 +2,12 @@
 // imports, so the end-to-end harness compiles and checks this file on its own.
 
 // Two words match when they are equal in one Unicode form, trimmed, with each
-// run of spaces as one, ignoring capitals: the API's normalText rule (A3).
+// run of spaces as one, ignoring capitals, the kind of apostrophe, and a hyphen
+// for a space: the API's wordKey rule (A3).
 export const normalWord = (value: unknown): string =>
   String(value ?? '')
+    .replace(/[‘’]/g, "'")
+    .replace(/[-\u2010\u2011]/g, ' ')
     .normalize('NFC')
     .trim()
     .replace(/\s+/g, ' ')

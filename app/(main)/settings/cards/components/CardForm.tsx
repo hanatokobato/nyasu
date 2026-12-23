@@ -16,6 +16,7 @@ import {
   CardFill,
   Card as ICard,
   PostApiV1CardsRequestContent,
+  WordSuggestion,
 } from '@/types/api';
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
@@ -25,6 +26,10 @@ import { sameWordLine } from '@/lib/sameWord';
 import { sanitizePlugins } from '@/lib/markdown';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
+import WordSuggestionLine from './WordSuggestionLine';
+
+// The API's limit for the AI fill and for "Đã có".
+const MAX_WORD = 60;
 
 interface IProps {
   card?: ICard;
@@ -78,8 +83,22 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
   const { loading: filling, fill } = useCardFill();
+  // What the AI said about the typed word.
+  const [checked, setChecked] = useState<{
+    typed: string;
+    suggestion?: WordSuggestion;
+  }>();
+  // What the AI last wrote, and for which word. A box that still holds it is
+  // the AI's to write again; any other text is the admin's.
+  const aiTexts = useRef<Partial<IFormInputs>>({});
+  const aiWord = useRef<string>();
+  const fillButtonRef = useRef<HTMLButtonElement>(null);
+  const saving = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
   const word = watch('word') ?? '';
   const fillBlocked = filling || word.trim() === '';
+  const suggestion =
+    !filling && checked?.typed === word.trim() ? checked.suggestion : undefined;
   // The other cards with this word: this deck's first, then the other decks'.
   const sameWord = sameWordLine(useSameWord(word), deckId, card?.id);
 
@@ -154,11 +173,15 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
 
   const submitHandler = useCallback(
     async (data: any) => {
+      // A ref, not the state: two quick presses can come before a render.
+      if (saving.current) return;
+      saving.current = true;
+      setIsSaving(true);
       const params: ICardParams = {
         deckId,
         content,
         fields: {
-          word: data.word,
+          word: data.word.trim(),
           translate: data.translate,
           spelling: data.spelling,
           example: {
@@ -169,41 +192,75 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       };
       if (audioAttachmentRef.current?.files?.length)
         params.file = audioAttachmentRef.current.files[0];
-      card?.id ? await updateCard(card.id, params) : await createCard(params);
+      try {
+        card?.id ? await updateCard(card.id, params) : await createCard(params);
+      } catch (e) {
+        saving.current = false;
+        setIsSaving(false);
+        throw e;
+      }
+      // Still locked: the form stays on screen until the deck's page is ready.
       toast('Card saved!', { type: 'success' });
       router.push(`/settings/cards?deck_id=${deckId}`);
     },
     [card?.id, createCard, updateCard, content, deckId, router]
   );
 
-  // The admin may type while the AI writes, so the boxes are read again when
-  // the answer comes, and only the ones still empty are filled.
+  // Writes the AI's text into the empty boxes and those that still hold its
+  // last text. Without fields, it only empties the latter.
+  const writeAiBoxes = useCallback(
+    (fields?: CardFill) => {
+      const open = FILLED_BY_AI.filter(([name]) => {
+        const text = (getValues(name) ?? '').trim();
+        return text === '' ? !!fields : text === aiTexts.current[name];
+      });
+      open.forEach(([name, textOf]) => {
+        const text = fields ? textOf(fields) : '';
+        aiTexts.current[name] = text;
+        setValue(name, text, { shouldDirty: true, shouldValidate: !!fields });
+      });
+      // The watch below acts on typing only, so the faces these boxes feed are
+      // rebuilt here, the same way typing rebuilds them.
+      const written = open.map(([name]) => name);
+      const values = getValues();
+      if (written.includes('example'))
+        setContent((cur) => ({ ...cur, front: frontOf(values) }));
+      if (written.includes('translate') || written.includes('spelling'))
+        setContent((cur) => ({ ...cur, back: backOf(values) }));
+    },
+    [getValues, setValue]
+  );
+
   const fillWithAi = useCallback(async () => {
-    const typed = getValues();
-    const fields = await fill(
-      typed.word.trim(),
-      (typed.example ?? '').trim(),
+    const typed = getValues('word').trim();
+    setChecked(undefined);
+    // The old word's text goes first, so a failed call can't leave it here.
+    if (aiWord.current !== typed) writeAiBoxes();
+    const example = (getValues('example') ?? '').trim();
+    const answer = await fill(
+      typed,
+      example === aiTexts.current.example ? '' : example,
       deckId
     );
-    if (!fields) return;
-    const empty = FILLED_BY_AI.filter(
-      ([name]) => (getValues(name) ?? '').trim() === ''
-    );
-    empty.forEach(([name, textOf]) =>
-      setValue(name, textOf(fields), {
-        shouldDirty: true,
-        shouldValidate: true,
-      })
-    );
-    // The watch below acts on typing only, so the faces the filled boxes feed
-    // are rebuilt here, the same way typing rebuilds them.
-    const filled = empty.map(([name]) => name);
-    const values = getValues();
-    if (filled.includes('example'))
-      setContent((cur) => ({ ...cur, front: frontOf(values) }));
-    if (filled.includes('translate') || filled.includes('spelling'))
-      setContent((cur) => ({ ...cur, back: backOf(values) }));
-  }, [deckId, fill, getValues, setValue]);
+    // The admin may type while the AI writes: an answer about another word
+    // than the one in the box now is dropped.
+    if (!answer || getValues('word').trim() !== typed) return;
+    setChecked({ typed, suggestion: answer.suggestion });
+    if (!answer.fields) return;
+    aiWord.current = typed;
+    writeAiBoxes(answer.fields);
+  }, [deckId, fill, getValues, writeAiBoxes]);
+
+  const takeSuggestedWord = useCallback(
+    (properWord: string) => {
+      setValue('word', properWord, { shouldDirty: true, shouldValidate: true });
+      setContent((cur) => ({ ...cur, back: backOf(getValues()) }));
+      // The line goes away with its button, which would lose the focus.
+      fillButtonRef.current?.focus();
+      fillWithAi();
+    },
+    [fillWithAi, getValues, setValue]
+  );
 
   useEffect(() => {
     if (audio) {
@@ -250,8 +307,12 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
             </label>
 
             <input
-              {...register('word', { required: true })}
+              {...register('word', {
+                // Not `required: true`, which takes spaces for a word.
+                validate: { required: (value) => value.trim() !== '' },
+              })}
               type="text"
+              maxLength={MAX_WORD}
               placeholder="Từ"
               className={`block mt-2 w-full rounded-field border-2 bg-white px-5 py-2.5 text-navy placeholder-muted focus:outline-none focus:ring ${
                 errors.word
@@ -295,6 +356,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 failed try the admin should be able to press again. */}
             {!card?.id && (
               <button
+                ref={fillButtonRef}
                 type="button"
                 onClick={fillBlocked ? undefined : fillWithAi}
                 aria-disabled={fillBlocked}
@@ -305,6 +367,19 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                 {filling ? 'Đang điền…' : 'Điền bằng AI'}
               </button>
             )}
+
+            {/* Stays mounted, as the line above, so screen readers read it. */}
+            <div
+              role="status"
+              className="text-sm leading-relaxed text-muted [overflow-wrap:anywhere]"
+            >
+              {suggestion && (
+                <WordSuggestionLine
+                  suggestion={suggestion}
+                  onUse={takeSuggestedWord}
+                />
+              )}
+            </div>
 
             <p className="mt-3 text-xs text-incorrect">
               {errors.word?.type === 'required' && 'This is required field.'}
@@ -442,9 +517,10 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
           <div className="w-full px-4 pb-4 ml-auto text-muted md:w-1/3">
             <button
               type="submit"
-              className="py-2 px-4 rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2"
+              aria-disabled={isSaving}
+              className="py-2 px-4 rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 aria-disabled:cursor-wait aria-disabled:opacity-50"
             >
-              Lưu
+              {isSaving ? 'Đang lưu…' : 'Lưu'}
             </button>
           </div>
         </div>
