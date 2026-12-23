@@ -231,33 +231,38 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     [getValues, setValue]
   );
 
-  const fillWithAi = useCallback(async () => {
-    const typed = getValues('word').trim();
-    setChecked(undefined);
-    // The old word's text goes first, so a failed call can't leave it here.
-    if (aiWord.current !== typed) writeAiBoxes();
-    const example = (getValues('example') ?? '').trim();
-    const answer = await fill(
-      typed,
-      example === aiTexts.current.example ? '' : example,
-      deckId
-    );
-    // The admin may type while the AI writes: an answer about another word
-    // than the one in the box now is dropped.
-    if (!answer || getValues('word').trim() !== typed) return;
-    setChecked({ typed, suggestion: answer.suggestion });
-    if (!answer.fields) return;
-    aiWord.current = typed;
-    writeAiBoxes(answer.fields);
-  }, [deckId, fill, getValues, writeAiBoxes]);
+  // `meaning` is the one the suggestion line showed for the word.
+  const fillWithAi = useCallback(
+    async (meaning?: string) => {
+      const typed = getValues('word').trim();
+      setChecked(undefined);
+      // The old word's text goes first, so a failed call can't leave it here.
+      if (aiWord.current !== typed) writeAiBoxes();
+      const example = (getValues('example') ?? '').trim();
+      const answer = await fill(
+        typed,
+        example === aiTexts.current.example ? '' : example,
+        deckId,
+        meaning
+      );
+      // The admin may type while the AI writes: an answer about another word
+      // than the one in the box now is dropped.
+      if (!answer || getValues('word').trim() !== typed) return;
+      setChecked({ typed, suggestion: answer.suggestion });
+      if (!answer.fields) return;
+      aiWord.current = typed;
+      writeAiBoxes(answer.fields);
+    },
+    [deckId, fill, getValues, writeAiBoxes]
+  );
 
   const takeSuggestedWord = useCallback(
-    (properWord: string) => {
+    (properWord: string, meaning?: string) => {
       setValue('word', properWord, { shouldDirty: true, shouldValidate: true });
       setContent((cur) => ({ ...cur, back: backOf(getValues()) }));
       // The line goes away with its button, which would lose the focus.
       fillButtonRef.current?.focus();
-      fillWithAi();
+      fillWithAi(meaning);
     },
     [fillWithAi, getValues, setValue]
   );
@@ -358,7 +363,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
               <button
                 ref={fillButtonRef}
                 type="button"
-                onClick={fillBlocked ? undefined : fillWithAi}
+                onClick={fillBlocked ? undefined : () => fillWithAi()}
                 aria-disabled={fillBlocked}
                 className={`mt-2 rounded-lg border border-correct px-4 py-1.5 text-sm font-semibold text-correct transition ease-in duration-200 hover:bg-tint-green focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${
                   filling ? 'cursor-wait' : 'aria-disabled:cursor-not-allowed'

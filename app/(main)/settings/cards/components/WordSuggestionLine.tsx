@@ -13,11 +13,11 @@ const UNKNOWN = 'Không tìm thấy từ này.';
 
 interface IProps {
   suggestion: WordSuggestion;
-  onUse: (word: string) => void;
+  onUse: (word: string, meaning?: string) => void;
 }
 
 const WordSuggestionLine = ({ suggestion, onUse }: IProps) => {
-  const { reason, word } = suggestion;
+  const { reason, word, translate } = suggestion;
   const around = AROUND_WORD[reason];
   if (!around || !word)
     return (
@@ -32,10 +32,11 @@ const WordSuggestionLine = ({ suggestion, onUse }: IProps) => {
         {word}
       </b>
       {around[1]}
+      {translate && ` ${translate}`}
       {' · '}
       <button
         type="button"
-        onClick={() => onUse(word)}
+        onClick={() => onUse(word, translate)}
         className="rounded-sm font-semibold text-navy underline decoration-muted/40 underline-offset-2 hover:decoration-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
       >
         Dùng từ này

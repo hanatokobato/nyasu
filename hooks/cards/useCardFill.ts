@@ -22,12 +22,13 @@ const useCardFill = () => {
   // One request per press: nothing retries on its own. Resolves to the draft
   // fields, a suggestion about the word, or both, or to undefined once the
   // toast has said why it failed. The deck lets the AI pick the meaning that
-  // fits it.
+  // fits it, unless `meaning` says which one to write about.
   const fill = useCallback(
     async (
       word: string,
       sentence: string,
-      deckId?: string
+      deckId?: string,
+      meaning?: string
     ): Promise<PostApiV1CardsFill200ResponseData | undefined> => {
       setLoading(true);
       try {
@@ -35,6 +36,7 @@ const useCardFill = () => {
           word,
           sentence,
           deck_id: deckId,
+          meaning,
         });
         return response.data.data;
       } catch (e) {
