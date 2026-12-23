@@ -735,6 +735,31 @@ paths:
           $ref: '#/components/responses/unauthorized'
       security:
         - authorization: []
+  /api/v1/cards/search:
+    get:
+      summary: Search the cards of every deck
+      description: |-
+        The cards with every word of `q` somewhere in their word or meaning, even as part of a word and in any order, in any deck that still exists. Capitals don't count. A letter without an accent matches all its accented forms; one with an accent matches only itself; "hòa" and "hoà" are the same. Best match first: words that start with `q`, words that contain it, meanings with it as whole words, then the rest; by word in each group. At most 50 cards; `total` counts every match. Reads only.
+        Errors: 400 missing, blank or too-long search; 401 not logged in or not an admin.
+      tags: []
+      operationId: get-api-v1-cards-search
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          in: query
+          name: q
+          required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/found-cards'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
   /api/v1/cards/fill:
     post:
       summary: Fill a new card with AI
@@ -1237,6 +1262,27 @@ components:
         - deck_id
         - deck_name
         - translate
+    found-card:
+      title: found-card
+      type: object
+      description: 'A card a search found: its word and meaning as saved, and its deck.'
+      properties:
+        id:
+          type: string
+        deck_id:
+          type: string
+        deck_name:
+          type: string
+        word:
+          type: string
+        translate:
+          type: string
+      required:
+        - id
+        - deck_id
+        - deck_name
+        - word
+        - translate
     card-fill:
       title: card-fill
       type: object
@@ -1552,6 +1598,30 @@ components:
                     type: array
                     items:
                       $ref: '#/components/schemas/same-word-card'
+            required:
+              - success
+              - data
+    found-cards:
+      description: 'The cards that match a search, best match first; possibly none'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - cards
+                  - total
+                properties:
+                  cards:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/found-card'
+                  total:
+                    type: integer
             required:
               - success
               - data

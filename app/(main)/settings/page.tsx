@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-// Các chủ đề is the only section so far, so Quản lý opens on it.
+// Quản lý opens on its first section.
 const Settings = () => {
   redirect('/settings/decks');
 };

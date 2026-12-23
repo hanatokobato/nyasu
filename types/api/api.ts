@@ -524,6 +524,43 @@ export interface ErrorResponseErrorsInner {
     'message': string;
 }
 /**
+ * A card a search found: its word and meaning as saved, and its deck.
+ * @export
+ * @interface FoundCard
+ */
+export interface FoundCard {
+    /**
+     * 
+     * @type {string}
+     * @memberof FoundCard
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof FoundCard
+     */
+    'deck_id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof FoundCard
+     */
+    'deck_name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof FoundCard
+     */
+    'word': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof FoundCard
+     */
+    'translate': string;
+}
+/**
  * 
  * @export
  * @interface GetApiV1AuthUser200Response
@@ -726,6 +763,44 @@ export interface GetApiV1CardsSameWord200ResponseData {
      * @memberof GetApiV1CardsSameWord200ResponseData
      */
     'cards': Array<SameWordCard>;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1CardsSearch200Response
+ */
+export interface GetApiV1CardsSearch200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1CardsSearch200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {GetApiV1CardsSearch200ResponseData}
+     * @memberof GetApiV1CardsSearch200Response
+     */
+    'data': GetApiV1CardsSearch200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1CardsSearch200ResponseData
+ */
+export interface GetApiV1CardsSearch200ResponseData {
+    /**
+     * 
+     * @type {Array<FoundCard>}
+     * @memberof GetApiV1CardsSearch200ResponseData
+     */
+    'cards': Array<FoundCard>;
+    /**
+     * 
+     * @type {number}
+     * @memberof GetApiV1CardsSearch200ResponseData
+     */
+    'total': number;
 }
 /**
  * 
@@ -2282,6 +2357,47 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * The cards with every word of `q` somewhere in their word or meaning, even as part of a word and in any order, in any deck that still exists. Capitals don\'t count. A letter without an accent matches all its accented forms; one with an accent matches only itself; \"hòa\" and \"hoà\" are the same. Best match first: words that start with `q`, words that contain it, meanings with it as whole words, then the rest; by word in each group. At most 50 cards; `total` counts every match. Reads only. Errors: 400 missing, blank or too-long search; 401 not logged in or not an admin.
+         * @summary Search the cards of every deck
+         * @param {string} q 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1CardsSearch: async (q: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'q' is not null or undefined
+            assertParamExists('getApiV1CardsSearch', 'q', q)
+            const localVarPath = `/api/v1/cards/search`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (q !== undefined) {
+                localVarQueryParameter['q'] = q;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary List decks of current user
          * @param {number} [page] 
@@ -3509,6 +3625,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * The cards with every word of `q` somewhere in their word or meaning, even as part of a word and in any order, in any deck that still exists. Capitals don\'t count. A letter without an accent matches all its accented forms; one with an accent matches only itself; \"hòa\" and \"hoà\" are the same. Best match first: words that start with `q`, words that contain it, meanings with it as whole words, then the rest; by word in each group. At most 50 cards; `total` counts every match. Reads only. Errors: 400 missing, blank or too-long search; 401 not logged in or not an admin.
+         * @summary Search the cards of every deck
+         * @param {string} q 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1CardsSearch(q: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1CardsSearch200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1CardsSearch(q, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary List decks of current user
          * @param {number} [page] 
@@ -3925,6 +4052,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getApiV1CardsSameWord(word, options).then((request) => request(axios, basePath));
         },
         /**
+         * The cards with every word of `q` somewhere in their word or meaning, even as part of a word and in any order, in any deck that still exists. Capitals don\'t count. A letter without an accent matches all its accented forms; one with an accent matches only itself; \"hòa\" and \"hoà\" are the same. Best match first: words that start with `q`, words that contain it, meanings with it as whole words, then the rest; by word in each group. At most 50 cards; `total` counts every match. Reads only. Errors: 400 missing, blank or too-long search; 401 not logged in or not an admin.
+         * @summary Search the cards of every deck
+         * @param {string} q 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1CardsSearch(q: string, options?: any): AxiosPromise<GetApiV1CardsSearch200Response> {
+            return localVarFp.getApiV1CardsSearch(q, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary List decks of current user
          * @param {number} [page] 
@@ -4328,6 +4465,18 @@ export class DefaultApi extends BaseAPI {
      */
     public getApiV1CardsSameWord(word: string, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getApiV1CardsSameWord(word, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * The cards with every word of `q` somewhere in their word or meaning, even as part of a word and in any order, in any deck that still exists. Capitals don\'t count. A letter without an accent matches all its accented forms; one with an accent matches only itself; \"hòa\" and \"hoà\" are the same. Best match first: words that start with `q`, words that contain it, meanings with it as whole words, then the rest; by word in each group. At most 50 cards; `total` counts every match. Reads only. Errors: 400 missing, blank or too-long search; 401 not logged in or not an admin.
+     * @summary Search the cards of every deck
+     * @param {string} q 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1CardsSearch(q: string, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1CardsSearch(q, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
