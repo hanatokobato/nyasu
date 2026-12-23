@@ -83,7 +83,7 @@ const Header = () => {
                 aria-label="Mở menu"
                 aria-expanded={isOpenMenu}
                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 font-extrabold text-white hover:bg-white/25 max-lg:h-7 max-lg:w-7 max-lg:text-sm ${
-                  isOpenMenu ? 'bg-white/25' : 'bg-white/15'
+                  isOpenMenu ? 'bg-white/25' : 'bg-white/10'
                 }`}
                 onClick={() => setIsOpenMenu((isOp) => !isOp)}
               >
