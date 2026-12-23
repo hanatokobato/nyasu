@@ -766,7 +766,7 @@ paths:
       description: |-
         Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
         The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there.
-        Errors: 400 blank or too-long word, or too-long sentence (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
+        Errors: 400 blank or too-long word, or too-long sentence or meaning (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
       tags: []
       operationId: post-api-v1-cards-fill
       requestBody:
@@ -1240,6 +1240,10 @@ components:
           type: string
           maxLength: 300
           description: 'The admin''s own example sentence; blank or absent when there is none'
+        meaning:
+          type: string
+          maxLength: 200
+          description: 'The meaning to write about, as a suggestion''s `translate` gave it, such as `(v) bất đồng`; blank or absent to let the AI choose'
         deck_id:
           type: string
           description: 'The deck the card is for: the AI then picks a meaning that fits it and that it has no card for yet. Absent or empty when there is none.'
@@ -1329,6 +1333,9 @@ components:
         word:
           type: string
           description: 'The word to use instead; absent for `several_words` and `unknown`'
+        translate:
+          type: string
+          description: 'The type and Vietnamese meaning of `word`, such as `(v) bất đồng`; absent when the AI gave none that can be shown'
       required:
         - reason
     word-suggestions-request:
