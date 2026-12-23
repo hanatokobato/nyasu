@@ -9,39 +9,70 @@ export const isJustCaught = (today: PokedexToday, now: Date) =>
   today.caught_at !== null &&
   now.getTime() - new Date(today.caught_at).getTime() < CATCH_MOMENT_MS;
 
-export type PokedexSlot =
-  | {
-      id: number;
-      kind: 'caught';
-      name: string;
-      shiny: boolean;
-      caughtAt: string;
-      // null when the API is older than partners.
-      growth: Growth | null;
-    }
-  | { id: number; kind: 'ran_away'; name: string }
-  | { id: number; kind: 'unknown' };
+interface Place {
+  id: number;
+  // The number to show. A regional form shares it with the usual form.
+  number: number;
+}
+
+export type PokedexSlot = Place &
+  (
+    | {
+        kind: 'caught';
+        name: string;
+        shiny: boolean;
+        caughtAt: string;
+        // null when the API is older than partners.
+        growth: Growth | null;
+      }
+    | { kind: 'ran_away'; name: string }
+    | { kind: 'unknown' }
+  );
 
 export type CaughtSlot = Extract<PokedexSlot, { kind: 'caught' }>;
 
-export const pokedexSlots = (dex: Pokedex): PokedexSlot[] => {
+const slotsAt = (dex: Pokedex, places: Place[]): PokedexSlot[] => {
   const caught = new Map(dex.caught.map((p) => [p.id, p]));
   const ranAway = new Map(dex.ran_away.map((p) => [p.id, p]));
-  return Array.from({ length: dex.total }, (_, i): PokedexSlot => {
-    const id = i + 1;
+  return places.map(({ id, number }): PokedexSlot => {
     const c = caught.get(id);
     if (c) {
       const { name, shiny, caught_at: caughtAt, points, goal, words } = c;
       const growth = points === undefined ? null : { points, goal, words };
-      return { id, kind: 'caught', name, shiny, caughtAt, growth };
+      return { id, number, kind: 'caught', name, shiny, caughtAt, growth };
     }
     const r = ranAway.get(id);
-    if (r) return { id, kind: 'ran_away', name: r.name };
-    return { id, kind: 'unknown' };
+    if (r) return { id, number, kind: 'ran_away', name: r.name };
+    return { id, number, kind: 'unknown' };
   });
 };
 
-export const dexNumber = (id: number) => `#${String(id).padStart(3, '0')}`;
+export const pokedexSlots = (dex: Pokedex): PokedexSlot[] =>
+  slotsAt(
+    dex,
+    Array.from({ length: dex.total }, (_, i) => ({ id: i + 1, number: i + 1 }))
+  );
+
+// None when the API is older than the forms.
+export const regionSlots = (
+  dex: Pokedex
+): { region: string; slots: PokedexSlot[] }[] => {
+  const forms = dex.forms ?? [];
+  const regions = Array.from(new Set(forms.map((form) => form.region)));
+  return regions.map((region) => ({
+    region,
+    slots: slotsAt(
+      dex,
+      forms.filter((form) => form.region === region)
+    ),
+  }));
+};
+
+export const caughtCount = (slots: PokedexSlot[]) =>
+  slots.filter((slot) => slot.kind === 'caught').length;
+
+export const dexNumber = (number: number) =>
+  `#${String(number).padStart(3, '0')}`;
 
 // dd/mm of the Vietnam day, the day the learner studied, whatever the
 // server's time zone.

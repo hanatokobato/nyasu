@@ -64,7 +64,7 @@ const PartnerDialog = ({ slot, isPartner, onPick, onClose }: IProps) => {
           className="mt-6"
         />
         <p className="mt-2 text-sm font-bold text-muted">
-          {dexNumber(slot.id)}
+          {dexNumber(slot.number)}
         </p>
         <h2
           id={nameId}

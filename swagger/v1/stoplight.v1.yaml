@@ -1306,10 +1306,10 @@ components:
       properties:
         id:
           type: integer
-          description: 'The National Pokédex number, 1-151'
+          description: 'The National Pokédex number, 1-151. PokeAPI''s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.'
         name:
           type: string
-          description: 'The English name, such as `Pikachu`'
+          description: 'The English name, such as `Pikachu` or `Alolan Vulpix`'
         shiny:
           type: boolean
           description: In its rare colours. Left out for one that ran away.
@@ -1361,7 +1361,7 @@ components:
             - caught
             - rest
             - complete
-          description: '`rest`: nothing to study today, so no Pokémon. `complete`: all 151 are caught. `pokemon` is null for both.'
+          description: '`rest`: nothing to study today, so no Pokémon. `complete`: every Pokémon is caught, the forms too. `pokemon` is null for both.'
         pokemon:
           nullable: true
           allOf:
@@ -1407,7 +1407,7 @@ components:
           description: 'Words studied together, earlier forms included'
         next_forms:
           type: array
-          description: 'More than one for Eevee only, empty without a next form'
+          description: 'More than one to choose from for Eevee and the few that also have a regional next form, empty without a next form'
           items:
             $ref: '#/components/schemas/partner-form'
       required:
@@ -1438,7 +1438,7 @@ components:
       properties:
         pokemon_id:
           type: integer
-          description: 'The National Pokédex number, 1-151'
+          description: The `id` of a Pokémon
       required:
         - pokemon_id
     pokedex:
@@ -1447,15 +1447,20 @@ components:
       properties:
         total:
           type: integer
-          description: 'The number of slots: 151'
+          description: 'The number of slots without the forms: 151'
+        forms:
+          type: array
+          description: 'The Alolan and Galarian forms, by region and number. Each has its own slot.'
+          items:
+            $ref: '#/components/schemas/pokedex-form'
         caught:
           type: array
-          description: 'Caught or evolved into, by number'
+          description: 'Caught or evolved into, by id'
           items:
             $ref: '#/components/schemas/caught-pokemon'
         ran_away:
           type: array
-          description: 'Met on a past day and not in the Pokédex since, by number'
+          description: 'Met on a past day and not in the Pokédex since, by id'
           items:
             $ref: '#/components/schemas/pokemon'
         partner_id:
@@ -1464,9 +1469,28 @@ components:
           description: The current partner. Null before the first pick.
       required:
         - total
+        - forms
         - caught
         - ran_away
         - partner_id
+    pokedex-form:
+      title: pokedex-form
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+          description: 'The National Pokédex number, shared with the usual form'
+        region:
+          type: string
+          enum:
+            - Alola
+            - Galar
+      required:
+        - id
+        - number
+        - region
   securitySchemes:
     authorization:
       type: http
