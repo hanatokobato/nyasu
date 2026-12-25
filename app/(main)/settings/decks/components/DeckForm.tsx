@@ -4,6 +4,7 @@ import DeckPhoto from '@/app/components/DeckPhoto';
 import { useAskAgain, useDeckPhoto } from '@/hooks/decks/useDeckPhoto';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { DeckDetail } from '@/types/api';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 import { useForm, Resolver } from 'react-hook-form';
@@ -114,8 +115,15 @@ const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
       >
         <div className="p-4 bg-page">
           <div className="max-w-sm mx-auto md:w-full md:mx-0">
-            <div className="inline-flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-4">
               <h1 className="text-muted">Chủ đề</h1>
+              {deckId && (
+                <Link href={`/settings/cards?deck_id=${deckId}`}>
+                  <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-action-dark bg-tint-orange">
+                    Các thẻ học
+                  </span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
