@@ -11,6 +11,7 @@ import MDEditor, {
 } from '@uiw/react-md-editor';
 import '@uiw/react-md-editor/dist/markdown-editor.css';
 import '@uiw/react-markdown-preview/dist/markdown.css';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   CardFill,
@@ -21,6 +22,7 @@ import {
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
 import { useCardFill } from '@/hooks/cards/useCardFill';
 import { useSameWord } from '@/hooks/cards/useSameWord';
+import { useDecks } from '@/hooks/decks/useDecks';
 import { backOf, frontOf } from '@/lib/cardFaces';
 import { sameWordLine } from '@/lib/sameWord';
 import { sanitizePlugins } from '@/lib/markdown';
@@ -83,6 +85,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const router = useRouter();
   const { uploadAttachment, createCard, updateCard } = useCards();
   const { loading: filling, fill } = useCardFill();
+  const { deck, loadDeck } = useDecks();
   // What the AI said about the typed word.
   const [checked, setChecked] = useState<{
     typed: string;
@@ -268,6 +271,10 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   );
 
   useEffect(() => {
+    if (deckId) loadDeck(deckId);
+  }, [deckId, loadDeck]);
+
+  useEffect(() => {
     if (audio) {
       audio.play();
     }
@@ -300,8 +307,15 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       >
         <div className="p-4 bg-page">
           <div className="max-w-sm mx-auto md:w-full md:mx-0">
-            <div className="inline-flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-4">
               <h1 className="text-muted">Thẻ</h1>
+              {deck && (
+                <Link href={`/settings/cards?deck_id=${deckId}`}>
+                  <span className="text-xs font-bold inline-block py-1 px-2 uppercase rounded-full text-action-dark bg-tint-orange">
+                    {deck.name}
+                  </span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
