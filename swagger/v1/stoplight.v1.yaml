@@ -168,6 +168,8 @@ paths:
           $ref: '#/components/responses/deck-detail'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '409':
+          $ref: '#/components/responses/error'
       x-stoplight:
         id: 210mnbhpogipe
       description: ''
@@ -245,6 +247,8 @@ paths:
           $ref: '#/components/responses/deck-detail'
         '401':
           $ref: '#/components/responses/unauthorized'
+        '409':
+          $ref: '#/components/responses/error'
       security:
         - authorization: []
       requestBody:
