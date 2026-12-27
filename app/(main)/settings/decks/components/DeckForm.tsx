@@ -3,12 +3,14 @@
 import DeckPhoto from '@/app/components/DeckPhoto';
 import { useAskAgain, useDeckPhoto } from '@/hooks/decks/useDeckPhoto';
 import { useDecks } from '@/hooks/decks/useDecks';
+import { apiErrorMessage } from '@/lib/apiError';
 import { DeckDetail } from '@/types/api';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 import { useForm, Resolver } from 'react-hook-form';
 import { AiOutlinePicture } from 'react-icons/ai';
+import { toast } from 'react-toastify';
 
 interface IProps {
   deck?: DeckDetail;
@@ -27,7 +29,7 @@ const resolver: Resolver<FormValues> = async (values) => {
       ? {
           name: {
             type: 'required',
-            message: 'This is required.',
+            message: 'Hãy nhập tên chủ đề.',
           },
         }
       : {},
@@ -37,6 +39,7 @@ const resolver: Resolver<FormValues> = async (values) => {
 const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
   const router = useRouter();
   const [image, setImage] = useState<string>();
+  const [saving, setSaving] = useState(false);
   const {
     register,
     handleSubmit,
@@ -69,21 +72,31 @@ const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
 
   const submitHandler = useCallback(
     async (data: FormValues) => {
+      // A second press would send the same new deck again, and the API would
+      // refuse it for its name.
+      if (saving) return;
       const deckParams = {
         name: data.name,
         description: data.description,
         file: data.photo[0],
       };
 
-      if (deckId) {
-        await updateDeck(deckId, deckParams);
-        return;
+      setSaving(true);
+      try {
+        if (deckId) {
+          await updateDeck(deckId, deckParams);
+          return;
+        }
+        // A new deck opens its own form, where its picture shows up.
+        const created = await createDeck(deckParams);
+        router.replace(`/settings/decks/${created.id}`);
+      } catch (e) {
+        toast(apiErrorMessage(e), { type: 'error' });
+      } finally {
+        setSaving(false);
       }
-      // A new deck opens its own form, where its picture shows up.
-      const created = await createDeck(deckParams);
-      router.replace(`/settings/decks/${created.id}`);
     },
-    [deckId, updateDeck, createDeck, router]
+    [saving, deckId, updateDeck, createDeck, router]
   );
 
   const makePhotoHandler = useCallback(async () => {
@@ -134,11 +147,21 @@ const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
               <div className=" relative ">
                 <input
                   type="text"
-                  className="flex-1 appearance-none rounded-field border-2 border-line w-full py-2 px-4 bg-white text-navy placeholder-muted shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-navy focus:border-navy"
+                  className={`flex-1 appearance-none rounded-field border-2 w-full py-2 px-4 bg-white text-navy placeholder-muted shadow-sm text-base focus:outline-none focus:ring-2 ${
+                    errors.name
+                      ? 'border-incorrect focus:ring-incorrect/30'
+                      : 'border-line focus:ring-navy focus:border-navy'
+                  }`}
                   placeholder="Tên chủ đề"
+                  aria-invalid={Boolean(errors.name)}
                   {...register('name')}
                 />
               </div>
+              {errors.name && (
+                <p role="alert" className="mt-3 text-xs text-incorrect">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
           </div>
           <hr />
@@ -195,7 +218,10 @@ const DeckForm: React.FC<IProps> = ({ deck: serverDeck }) => {
           <div className="w-full px-4 pb-4 ml-auto text-muted md:w-1/3">
             <button
               type="submit"
-              className="py-2 px-4 rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2"
+              aria-disabled={saving}
+              className={`py-2 px-4 rounded-button bg-action-dark font-bold text-white hover:shadow-action focus:ring-navy focus:ring-offset-white w-full transition ease-in duration-200 text-center text-base shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:shadow-md ${
+                saving ? 'cursor-wait' : ''
+              }`}
             >
               Lưu
             </button>
