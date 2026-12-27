@@ -24,7 +24,7 @@ import { useCardFill } from '@/hooks/cards/useCardFill';
 import { useSameWord } from '@/hooks/cards/useSameWord';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { backOf, frontOf } from '@/lib/cardFaces';
-import { sameWordLine } from '@/lib/sameWord';
+import { normalWord, sameWordLine } from '@/lib/sameWord';
 import { sanitizePlugins } from '@/lib/markdown';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
@@ -33,6 +33,8 @@ import WordSuggestionLine from './WordSuggestionLine';
 
 // The API's limit for the AI fill and for "Đã có".
 const MAX_WORD = 60;
+// The API's limit for the meaning sent with an AI fill.
+const MAX_MEANING = 200;
 
 interface IProps {
   card?: ICard;
@@ -101,10 +103,11 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     current: string;
     chosen: boolean;
   }>();
-  // What the AI last wrote, and for which word. A box that still holds it is
-  // the AI's to write again; any other text is the admin's.
+  // What the AI last wrote, and for which word: at first, a saved card's own.
+  // A box that still holds it is the AI's to write again; any other text is
+  // the admin's.
   const aiTexts = useRef<Partial<IFormInputs>>({});
-  const aiWord = useRef<string>();
+  const aiWord = useRef<string | undefined>(card?.fields.word);
   const fillButtonRef = useRef<HTMLButtonElement>(null);
   const saving = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -260,8 +263,9 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       const typed = getValues('word').trim();
       setChecked(undefined);
       // The old word's text goes first, so a failed call can't leave it here.
+      // A saved card's stays until the new text comes.
       if (aiWord.current !== typed) {
-        writeAiBoxes();
+        if (!card?.id) writeAiBoxes();
         setMeanings(undefined);
       }
       const example = (getValues('example') ?? '').trim();
@@ -291,7 +295,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
             }
       );
     },
-    [deckId, fill, getValues, writeAiBoxes]
+    [card?.id, deckId, fill, getValues, writeAiBoxes]
   );
 
   const takeSuggestedWord = useCallback(
@@ -305,9 +309,24 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     [fillWithAi, getValues, setValue]
   );
 
+  // On a saved card, a press rewrites every box, so the text in them becomes
+  // the AI's to replace. Returns the meaning to keep, if the word is the same:
+  // without it, the API avoids the meanings the deck has, this card's too.
+  const handOverBoxes = () => {
+    const values = getValues();
+    FILLED_BY_AI.forEach(([name]) => {
+      aiTexts.current[name] = (values[name] ?? '').trim();
+    });
+    return normalWord(values.word) === normalWord(aiWord.current)
+      ? aiTexts.current.translate?.slice(0, MAX_MEANING)
+      : undefined;
+  };
+
   // Pressed again after a choice, the button writes the card about it again.
-  const pressFill = () =>
-    choice?.chosen ? fillWithAi(choice.current, true) : fillWithAi();
+  const pressFill = () => {
+    const kept = card?.id ? handOverBoxes() : undefined;
+    return choice?.chosen ? fillWithAi(choice.current, true) : fillWithAi(kept);
+  };
 
   const takeMeaning = useCallback(
     (meaning: string) => {
@@ -418,22 +437,20 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
               )}
             </div>
 
-            {/* Thêm thẻ only: the edit form always has a card. aria-disabled,
-                not disabled: a disabled button loses the focus, and after a
-                failed try the admin should be able to press again. */}
-            {!card?.id && (
-              <button
-                ref={fillButtonRef}
-                type="button"
-                onClick={fillBlocked ? undefined : pressFill}
-                aria-disabled={fillBlocked}
-                className={`mt-2 rounded-lg border border-correct px-4 py-1.5 text-sm font-semibold text-correct transition ease-in duration-200 hover:bg-tint-green focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${
-                  filling ? 'cursor-wait' : 'aria-disabled:cursor-not-allowed'
-                }`}
-              >
-                {filling ? 'Đang điền…' : 'Điền bằng AI'}
-              </button>
-            )}
+            {/* aria-disabled, not disabled: a disabled button loses the focus,
+                and after a failed try the admin should be able to press
+                again. */}
+            <button
+              ref={fillButtonRef}
+              type="button"
+              onClick={fillBlocked ? undefined : pressFill}
+              aria-disabled={fillBlocked}
+              className={`mt-2 rounded-lg border border-correct px-4 py-1.5 text-sm font-semibold text-correct transition ease-in duration-200 hover:bg-tint-green focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${
+                filling ? 'cursor-wait' : 'aria-disabled:cursor-not-allowed'
+              }`}
+            >
+              {filling ? 'Đang điền…' : 'Điền bằng AI'}
+            </button>
 
             {/* Stays mounted, as the line above, so screen readers read it. */}
             <div
