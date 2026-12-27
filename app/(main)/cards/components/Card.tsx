@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import styles from './Card.module.scss';
 import MDEditor from '@uiw/react-md-editor';
 import { useMount } from 'react-use';
 import { Card as ICard } from '@/types/api';
 import { sanitizePlugins } from '@/lib/markdown';
+import { playSound } from '@/lib/playSound';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
 
@@ -14,9 +15,6 @@ interface IProps {
 const Card = ({ card }: IProps) => {
   const frontRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLInputElement>(null);
-  const [audio, setAudio] = useState<HTMLAudioElement | undefined>(
-    card?.audioUrl ? new Audio(card?.audioUrl) : undefined
-  );
 
   const cardClickHandler = useCallback((e: any) => {
     if (frontRef.current?.classList.contains(styles.rotate)) {
@@ -32,16 +30,14 @@ const Card = ({ card }: IProps) => {
     (e: any) => {
       e.stopPropagation();
 
-      setAudio(new Audio(card.audioUrl));
+      playSound(card.audioUrl);
     },
     [card.audioUrl]
   );
 
   useEffect(() => {
-    if (audio) {
-      audio.play();
-    }
-  }, [audio]);
+    playSound(card.audioUrl);
+  }, [card.audioUrl]);
 
   useMount(() => {
     setTimeout(() => {

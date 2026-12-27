@@ -2,6 +2,7 @@ import { Card as ICard } from '@/types/api';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
 import { markSentence } from '@/lib/markSentence';
+import { playSound } from '@/lib/playSound';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useState } from 'react';
 import AiTranslation from './AiTranslation';
@@ -12,24 +13,19 @@ interface IProps {
 
 const Answer = ({ card }: IProps) => {
   const [isShowTrans, setIsShowTrans] = useState<boolean>(false);
-  const [audio, setAudio] = useState<HTMLAudioElement | undefined>(
-    card?.audioUrl ? new Audio(card?.audioUrl) : undefined
-  );
 
   const playAudio = useCallback(
     (e: any) => {
       e.stopPropagation();
 
-      setAudio(new Audio(card.audioUrl));
+      playSound(card.audioUrl);
     },
     [card.audioUrl]
   );
 
   useEffect(() => {
-    if (audio) {
-      audio.play();
-    }
-  }, [audio]);
+    playSound(card.audioUrl);
+  }, [card.audioUrl]);
 
   return (
     <div className="rounded-card bg-white p-5 shadow-card">

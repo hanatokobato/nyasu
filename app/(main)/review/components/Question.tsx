@@ -2,6 +2,7 @@ import { Card as ICard } from '@/types/api';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
 import { markSentence, withMarks } from '@/lib/markSentence';
+import { playSound } from '@/lib/playSound';
 import React, { useCallback, useEffect } from 'react';
 
 interface IProps {
@@ -14,7 +15,7 @@ const Question = ({ card, quizType }: IProps) => {
     (e: any) => {
       e.stopPropagation();
 
-      new Audio(card.audioUrl).play();
+      playSound(card.audioUrl);
     },
     [card.audioUrl]
   );
@@ -53,7 +54,7 @@ const Question = ({ card, quizType }: IProps) => {
 
   useEffect(() => {
     if (quizType === 'freeinput') {
-      new Audio(card.audioUrl).play();
+      playSound(card.audioUrl);
     }
   }, [quizType, card.audioUrl]);
 

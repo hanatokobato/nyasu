@@ -10,6 +10,7 @@ import Answer from './components/Answer';
 import ResultBanner from '@/app/components/ResultBanner';
 import { learningResult } from '@/lib/resultText';
 import { isSameAnswer } from '@/lib/sameAnswer';
+import { playSound } from '@/lib/playSound';
 import { useRouter } from 'next/navigation';
 import { ToastContainer, toast } from 'react-toastify';
 import LearnButton from '../../components/buttons/Button';
@@ -113,7 +114,7 @@ const Cards = () => {
   }, [learningCards, currentAnswer]);
 
   const playAudio = useCallback(() => {
-    if (learningCards[0]?.audioUrl) new Audio(learningCards[0].audioUrl).play();
+    playSound(learningCards[0]?.audioUrl);
   }, [learningCards]);
 
   const initData = useCallback(async () => {
@@ -127,11 +128,13 @@ const Cards = () => {
     setLearingCards(cards.map((card) => ({ ...card, correctCount: 0 })));
   }, [cards]);
 
+  // Only the questions: Card and Answer play the sound themselves.
   useEffect(() => {
-    if (learningCards[0]?.audioUrl) {
-      new Audio(learningCards[0].audioUrl).play();
+    const card = learningCards[0];
+    if (card?.currentQuestion && card.currentAnswer === undefined) {
+      playSound(card.audioUrl);
     }
-  }, [learningCards, learningCards[0]?.currentQuestion]);
+  }, [learningCards]);
 
   useEffect(() => {
     initData();
