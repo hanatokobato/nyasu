@@ -770,6 +770,7 @@ paths:
       description: |-
         Drafts a new card's fields from a word and, if there is one, the admin's own example sentence. Nothing is stored: a card is created only by POST /api/v1/cards. A typed sentence comes back unchanged; `translate` starts with the word type in brackets, such as `(n) hành lý`.
         The AI also checks the word. When it looks wrong, `suggestion` says why: next to `fields` for another form of a word (`excuses`), and alone when there is nothing to fill. At least one of the two is there.
+        `other_meanings` lists the word's other meanings, so the admin can fill the card about one of them instead.
         Errors: 400 blank or too-long word, or too-long sentence or meaning (no AI call); 401 not logged in or not an admin; 404 deck_id names no deck (no AI call); 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
       tags: []
       operationId: post-api-v1-cards-fill
@@ -1247,7 +1248,7 @@ components:
         meaning:
           type: string
           maxLength: 200
-          description: 'The meaning to write about, as a suggestion''s `translate` gave it, such as `(v) bất đồng`; blank or absent to let the AI choose'
+          description: 'The meaning to write about, as a suggestion''s `translate` or one of `other_meanings` gave it, such as `(v) bất đồng`; blank or absent to let the AI choose'
         deck_id:
           type: string
           description: 'The deck the card is for: the AI then picks a meaning that fits it and that it has no card for yet. Absent or empty when there is none.'
@@ -1607,6 +1608,12 @@ components:
                     $ref: '#/components/schemas/card-fill'
                   suggestion:
                     $ref: '#/components/schemas/word-suggestion'
+                  other_meanings:
+                    type: array
+                    maxItems: 4
+                    description: 'Other meanings of the word, most common first, each like `translate`. Send one back as `meaning` to fill the card about it. Absent when there are none, when a sentence was typed, and next to a `suggestion`.'
+                    items:
+                      type: string
             required:
               - success
               - data

@@ -28,6 +28,7 @@ import { sameWordLine } from '@/lib/sameWord';
 import { sanitizePlugins } from '@/lib/markdown';
 import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
+import OtherMeanings from './OtherMeanings';
 import WordSuggestionLine from './WordSuggestionLine';
 
 // The API's limit for the AI fill and for "Đã có".
@@ -91,6 +92,15 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     typed: string;
     suggestion?: WordSuggestion;
   }>();
+  // The word's meanings as the AI gave them with the fill, the filled one
+  // first, the one the card is about now, and whether the admin chose it.
+  // Choosing keeps the list, so the admin can go back.
+  const [meanings, setMeanings] = useState<{
+    word: string;
+    all: string[];
+    current: string;
+    chosen: boolean;
+  }>();
   // What the AI last wrote, and for which word. A box that still holds it is
   // the AI's to write again; any other text is the admin's.
   const aiTexts = useRef<Partial<IFormInputs>>({});
@@ -102,6 +112,15 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const fillBlocked = filling || word.trim() === '';
   const suggestion =
     !filling && checked?.typed === word.trim() ? checked.suggestion : undefined;
+  // A sentence of the admin's own decides the meaning, so there is no choice.
+  const example = (watch('example') ?? '').trim();
+  const ownSentence = example !== '' && example !== aiTexts.current.example;
+  const choice =
+    meanings?.word === word.trim() && !suggestion && !ownSentence
+      ? meanings
+      : undefined;
+  const otherMeanings =
+    choice?.all.filter((meaning) => meaning !== choice.current) ?? [];
   // The other cards with this word: this deck's first, then the other decks'.
   const sameWord = sameWordLine(useSameWord(word), deckId, card?.id);
 
@@ -234,13 +253,17 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
     [getValues, setValue]
   );
 
-  // `meaning` is the one the suggestion line showed for the word.
+  // `meaning` is the one the suggestion line showed for the word, or with
+  // `fromList`, the one the admin chose among the word's meanings.
   const fillWithAi = useCallback(
-    async (meaning?: string) => {
+    async (meaning?: string, fromList = false) => {
       const typed = getValues('word').trim();
       setChecked(undefined);
       // The old word's text goes first, so a failed call can't leave it here.
-      if (aiWord.current !== typed) writeAiBoxes();
+      if (aiWord.current !== typed) {
+        writeAiBoxes();
+        setMeanings(undefined);
+      }
       const example = (getValues('example') ?? '').trim();
       const answer = await fill(
         typed,
@@ -255,6 +278,18 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       if (!answer.fields) return;
       aiWord.current = typed;
       writeAiBoxes(answer.fields);
+      const filled = answer.fields.translate;
+      const others = answer.other_meanings ?? [];
+      setMeanings((cur) =>
+        fromList && cur && meaning
+          ? { ...cur, current: meaning, chosen: true }
+          : {
+              word: typed,
+              all: [filled, ...others],
+              current: filled,
+              chosen: false,
+            }
+      );
     },
     [deckId, fill, getValues, writeAiBoxes]
   );
@@ -268,6 +303,19 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       fillWithAi(meaning);
     },
     [fillWithAi, getValues, setValue]
+  );
+
+  // Pressed again after a choice, the button writes the card about it again.
+  const pressFill = () =>
+    choice?.chosen ? fillWithAi(choice.current, true) : fillWithAi();
+
+  const takeMeaning = useCallback(
+    (meaning: string) => {
+      // Its button leaves the line, which would lose the focus.
+      fillButtonRef.current?.focus();
+      fillWithAi(meaning, true);
+    },
+    [fillWithAi]
   );
 
   useEffect(() => {
@@ -377,7 +425,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
               <button
                 ref={fillButtonRef}
                 type="button"
-                onClick={fillBlocked ? undefined : () => fillWithAi()}
+                onClick={fillBlocked ? undefined : pressFill}
                 aria-disabled={fillBlocked}
                 className={`mt-2 rounded-lg border border-correct px-4 py-1.5 text-sm font-semibold text-correct transition ease-in duration-200 hover:bg-tint-green focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${
                   filling ? 'cursor-wait' : 'aria-disabled:cursor-not-allowed'
@@ -398,6 +446,11 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
                   onUse={takeSuggestedWord}
                 />
               )}
+              <OtherMeanings
+                meanings={otherMeanings}
+                disabled={filling}
+                onUse={takeMeaning}
+              />
             </div>
 
             <p className="mt-3 text-xs text-incorrect">
