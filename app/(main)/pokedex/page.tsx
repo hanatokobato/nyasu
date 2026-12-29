@@ -18,12 +18,22 @@ const getData = async () => {
   return response.data.data;
 };
 
-const PokedexPage = async () => {
+interface IProps {
+  // ?pokemon=25 opens the window of that Pokémon.
+  searchParams: { pokemon?: string };
+}
+
+const PokedexPage = async ({ searchParams }: IProps) => {
   const dex = await getData();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 max-lg:py-5">
-      {dex && <PokedexGrid dex={dex} />}
+      {dex && (
+        <PokedexGrid
+          dex={dex}
+          linkedId={Number(searchParams.pokemon) || null}
+        />
+      )}
     </div>
   );
 };

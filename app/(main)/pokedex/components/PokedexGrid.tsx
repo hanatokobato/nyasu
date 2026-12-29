@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ActionLink } from '@/app/components/buttons/Button';
 import PokemonImage from '@/app/components/PokemonImage';
 import PokemonName from '@/app/components/PokemonName';
 import { usePartner } from '@/hooks/pokedex/usePartner';
@@ -63,6 +65,8 @@ const SlotContent = ({ slot }: { slot: PokedexSlot }) => {
   );
 };
 
+const slotButtonId = (id: number) => `pokemon-${id}`;
+
 const SlotList = ({
   slots,
   partnerId,
@@ -71,7 +75,7 @@ const SlotList = ({
   slots: PokedexSlot[];
   partnerId: number | null;
   // Left out when no partner can be picked.
-  onOpen?: (slot: CaughtSlot, button: HTMLButtonElement) => void;
+  onOpen?: (id: number) => void;
 }) => (
   <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
     {slots.map((slot) =>
@@ -79,8 +83,9 @@ const SlotList = ({
         <li key={slot.id} className="rounded-card bg-white shadow-card">
           <button
             type="button"
+            id={slotButtonId(slot.id)}
             aria-haspopup="dialog"
-            onClick={(e) => onOpen(slot, e.currentTarget)}
+            onClick={() => onOpen(slot.id)}
             className="flex h-full w-full flex-col items-center rounded-card p-2 text-center"
           >
             <SlotContent slot={slot} />
@@ -103,11 +108,16 @@ const SlotList = ({
   </ul>
 );
 
-const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
+interface IProps {
+  dex: Pokedex;
+  // The Pokémon in the address, whose window opens by itself.
+  linkedId: number | null;
+}
+
+const PokedexGrid = ({ dex, linkedId }: IProps) => {
   const router = useRouter();
   const { pickPartner } = usePartner();
-  const openerRef = useRef<HTMLButtonElement | null>(null);
-  const [openSlot, setOpenSlot] = useState<CaughtSlot | null>(null);
+  const [openId, setOpenId] = useState(linkedId);
   const [picked, setPicked] = useState<number | null>(null);
 
   // Fresh data from the server beats the pick made here.
@@ -116,8 +126,15 @@ const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
   // An API older than partners sends no partner_id.
   const canPick = dex.partner_id !== undefined;
   const partnerId = picked ?? dex.partner_id;
+  // Neither has an API older than skills.
+  const skillsDue = dex.skills_due ?? 0;
   const slots = pokedexSlots(dex);
   const regions = regionSlots(dex);
+  const openSlot = [slots, ...regions.map((region) => region.slots)]
+    .flat()
+    .find(
+      (slot): slot is CaughtSlot => slot.id === openId && slot.kind === 'caught'
+    );
 
   const pick = async (id: number) => {
     await pickPartner(id);
@@ -125,16 +142,13 @@ const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
     router.refresh();
   };
 
-  const open = (slot: CaughtSlot, button: HTMLButtonElement) => {
-    openerRef.current = button;
-    setOpenSlot(slot);
-  };
-
-  // Safari doesn't focus a pressed button, so the browser alone would not
-  // bring the focus back to it.
-  const close = () => {
-    setOpenSlot(null);
-    openerRef.current?.focus();
+  // Safari doesn't focus a pressed button, and a window opened by the address
+  // had none, so the browser alone would not bring the focus to the slot.
+  const close = (id: number) => {
+    setOpenId(null);
+    document.getElementById(slotButtonId(id))?.focus();
+    // Loading the page again must not open the window again.
+    if (linkedId !== null) router.replace('/pokedex', { scroll: false });
   };
 
   return (
@@ -162,10 +176,15 @@ const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
           Chạm vào một Pokémon để chọn bạn đồng hành.
         </p>
       )}
+      {skillsDue > 0 && (
+        <ActionLink href="/pokedex/review" className="mt-4 w-full max-w-xs">
+          ÔN KỸ NĂNG ({skillsDue}) →
+        </ActionLink>
+      )}
       <SlotList
         slots={slots}
         partnerId={partnerId}
-        onOpen={canPick ? open : undefined}
+        onOpen={canPick ? setOpenId : undefined}
       />
       {regions.map(({ region, slots: forms }) => (
         <section
@@ -186,17 +205,23 @@ const PokedexGrid = ({ dex }: { dex: Pokedex }) => {
           <SlotList
             slots={forms}
             partnerId={partnerId}
-            onOpen={canPick ? open : undefined}
+            onOpen={canPick ? setOpenId : undefined}
           />
         </section>
       ))}
+      <Link
+        href="/pokedex/credits"
+        className="mx-auto mt-8 block w-fit py-2 text-sm text-muted hover:underline"
+      >
+        Nguồn âm thanh
+      </Link>
       {openSlot && (
         <PartnerDialog
           key={openSlot.id}
           slot={openSlot}
           isPartner={openSlot.id === partnerId}
           onPick={pick}
-          onClose={close}
+          onClose={() => close(openSlot.id)}
         />
       )}
     </>

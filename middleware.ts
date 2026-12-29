@@ -49,5 +49,7 @@ export const config = {
     '/cards',
     '/account',
     '/pokedex',
+    '/pokedex/learn',
+    '/pokedex/review',
   ],
 };

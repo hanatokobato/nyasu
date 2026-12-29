@@ -8,6 +8,7 @@ import LevelBars from '../review/components/LevelBars';
 import PartnerCard from '../review/components/PartnerCard';
 import WelcomeView from '../review/components/WelcomeView';
 import { getServerSession, Session } from 'next-auth';
+import Link from 'next/link';
 import { authOptions } from '../../api/auth/[...nextauth]/route';
 import { GetApiV1LearningStatistic200Response } from '../../../types/api';
 
@@ -54,6 +55,7 @@ const Home = async () => {
         justCaught={isJustCaught(today, new Date())}
       />
     );
+    const skillsDue = today?.skills_due ?? 0;
     // Before a first deck there is no review to count down to, so the
     // welcome view asks for one.
     dashboard = sum(Object.values(word_levels)) > 0;
@@ -79,6 +81,14 @@ const Home = async () => {
                 partner={today.partner ?? null}
                 canPick={today.can_pick_partner ?? false}
               />
+            )}
+            {skillsDue > 0 && (
+              <Link
+                href="/pokedex/review"
+                className="px-5 py-1 font-extrabold text-action-dark hover:underline"
+              >
+                {skillsDue} từ kỹ năng cần ôn →
+              </Link>
             )}
             <LevelBars wordLevels={word_levels} />
           </div>
