@@ -1,8 +1,9 @@
-import { ReactNode } from 'react';
+import { sample } from 'lodash';
+import { ReactNode, useMemo } from 'react';
 import NyasuImage from '@/app/components/NyasuImage';
 import PokemonImage from '@/app/components/PokemonImage';
 import PokemonName from '@/app/components/PokemonName';
-import { BattleMoment, partnerHits } from '@/lib/battle';
+import { BattleMoment, BattlePartner, partnerHits } from '@/lib/battle';
 import { Pokemon } from '@/types/api';
 import { progressPercent } from './ReviewProgress';
 
@@ -21,21 +22,31 @@ const FOE_MOTION: Record<BattleMoment, string> = {
     'animate-battle-faint motion-reduce:animate-none motion-reduce:opacity-30',
 };
 
+// The name of a skill stays in one piece when the text needs a second line.
+const using = (skill: string) => (
+  <>
+    dùng{' '}
+    <span className="whitespace-nowrap">
+      <span lang="en">{skill}</span>!
+    </span>
+  </>
+);
+
 const caption = (
   moment: BattleMoment,
   name: ReactNode,
-  attacker: Pokemon | null
+  attacker: Pokemon | null,
+  skill?: string
 ): ReactNode => {
   switch (moment) {
     case 'hit':
       return attacker ? (
         <>
-          <span lang="en">{attacker.name}</span> tấn công!
+          <span lang="en">{attacker.name}</span>{' '}
+          {skill ? using(skill) : 'tấn công!'}
         </>
       ) : (
-        <>
-          Nyasu dùng <span lang="en">Pay Day</span>!
-        </>
+        <>Nyasu {using('Pay Day')}</>
       );
     case 'dodge':
       return <>{name} né được!</>;
@@ -48,7 +59,7 @@ const caption = (
 
 interface IProps {
   foe: Pokemon;
-  partner?: Pokemon | null;
+  partner?: BattlePartner | null;
   total: number;
   left: number;
   moment: BattleMoment;
@@ -59,6 +70,9 @@ const BattleRow = ({ foe, partner, total, left, moment, label }: IProps) => {
   const name = <span lang="en">{foe.name}</span>;
   // null: Nyasu's turn.
   const attacker = partner && partnerHits(total - left) ? partner : null;
+  // One of the unlocked skills, if any, picked when the partner's turn comes:
+  // the row can render again while the result shows.
+  const skill = useMemo(() => sample(attacker?.skills), [attacker]);
 
   return (
     <div data-battle className={`flex items-center gap-3 ${BATTLE_ROW_HEIGHT}`}>
@@ -96,13 +110,14 @@ const BattleRow = ({ foe, partner, total, left, moment, label }: IProps) => {
             style={{ width: `${progressPercent(left, total)}%` }}
           />
         </div>
-        {/* The result banner already announces each answer. */}
+        {/* The result banner already announces each answer. A long text goes
+            on in the free space under the row. */}
         <p
           aria-hidden="true"
           data-battle-caption
-          className="h-4 truncate text-xs font-semibold leading-4 text-muted"
+          className="h-4 text-xs font-semibold leading-4 text-muted"
         >
-          {caption(moment, name, attacker)}
+          {caption(moment, name, attacker, skill)}
         </p>
       </div>
       <span data-battle-foe className={`block shrink-0 ${FOE_MOTION[moment]}`}>
