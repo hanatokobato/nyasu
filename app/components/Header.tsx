@@ -35,7 +35,11 @@ const Header = () => {
       active: pathname === '/review' || pathname === '/',
     },
     { href: '/decks', label: 'Học từ mới', active: pathname === '/decks' },
-    { href: '/pokedex', label: 'Pokédex', active: pathname === '/pokedex' },
+    {
+      href: '/pokedex',
+      label: 'Pokédex',
+      active: pathname.startsWith('/pokedex'),
+    },
   ];
   const menuLinks = [
     ...(isAdminLoggedIn ? [{ href: '/settings', label: 'Quản lý' }] : []),
