@@ -1,85 +1,95 @@
-import React, { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { range } from 'lodash';
+import { KeyboardEvent, useRef, useState } from 'react';
 
 interface IProps {
-  value?: string;
-  numOfChars: number;
-  onChange?: (val: string[]) => void;
-  onSubmit?: any;
+  word: string;
+  // The letters typed so far with the word's spaces in their places, '' with
+  // no letter.
+  onChange?: (typed: string) => void;
+  onSubmit: () => void;
   readOnly?: boolean;
 }
 
-const FillBlankInput = ({
-  numOfChars,
-  onChange,
-  onSubmit,
-  value,
-  readOnly,
-}: IProps) => {
-  const values: Record<string, string> = value
-    ? value.split('').reduce((a, v, i) => ({ ...a, [`character-${i}`]: v }), {})
-    : Array.from(Array(numOfChars).keys()).reduce(
-        (a, v, i) => ({ ...a, [`character-${i}`]: '' }),
-        {}
-      );
-  const { register, getValues, setFocus, setValue } = useForm({
-    values,
-  });
-
-  const inputChangeHandler = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.value) {
-        setFocus(`character-${Number(e.target.name.split('-')[1]) + 1}`);
-        setValue(e.target.name, e.target.value);
-      } else {
-        setValue(e.target.name, '');
-      }
-      const values = getValues();
-      if (onChange) onChange(Object.values(values));
-    },
-    [getValues, onChange, setFocus, setValue]
+// A box for each letter of the word, and a gap instead of a space. The boxes
+// keep their letters: give each question a key of its own.
+const FillBlankInput = ({ word, onChange, onSubmit, readOnly }: IProps) => {
+  const [letters, setLetters] = useState<Record<number, string>>({});
+  const inputs = useRef<Record<number, HTMLInputElement | null>>({});
+  // The places of each word's letters: 0 to 2 and 4 to 8 in "ice cream".
+  const words = Array.from(word.matchAll(/\S+/g), (part) =>
+    range(part.index!, part.index! + part[0].length)
   );
+  const places = words.flat();
 
-  const keyDownHandler = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      const target = e.target as HTMLInputElement;
-      // readOnly blocks typing, not this: it empties the previous box in code.
-      if (!readOnly && !target.value && e.key === 'Backspace') {
-        setFocus(`character-${Number(target.name.split('-')[1]) - 1}`);
-        setValue(`character-${Number(target.name.split('-')[1]) - 1}`, '');
-        const values = getValues();
-        if (onChange) onChange(Object.values(values));
-      }
+  const write = (place: number, letter: string) => {
+    const next = { ...letters, [place]: letter };
+    setLetters(next);
+    const typed = word.replace(/\S/g, (_, i: number) => next[i] ?? '');
+    onChange?.(typed.trim() && typed);
+  };
 
-      if (e.key === 'Enter') {
-        onSubmit();
-        setFocus('character-0');
-      }
-    },
-    [setFocus, setValue, getValues, onChange, onSubmit, readOnly]
-  );
+  const changeHandler = (place: number, value: string) => {
+    // The space bar does nothing: the gap is there already.
+    if (value && !value.trim()) return;
+
+    write(place, value);
+    if (value) inputs.current[places[places.indexOf(place) + 1]]?.focus();
+  };
+
+  const keyDownHandler = (
+    place: number,
+    e: KeyboardEvent<HTMLInputElement>
+  ) => {
+    const before = places[places.indexOf(place) - 1];
+    // readOnly blocks typing, not this: it empties the previous box in code.
+    if (
+      e.key === 'Backspace' &&
+      !readOnly &&
+      !letters[place] &&
+      before !== undefined
+    ) {
+      e.preventDefault();
+      write(before, '');
+      inputs.current[before]?.focus();
+    }
+
+    if (e.key === 'Enter') {
+      onSubmit();
+      inputs.current[places[0]]?.focus();
+    }
+  };
 
   return (
     <div className="rounded-card bg-white px-5 py-4 text-center shadow-card">
       {/* With a single box, Enter submits the form and the page reloads.
           keyDownHandler already checks the answer. */}
-      <form onSubmit={(e) => e.preventDefault()}>
-        {Array.from(Array(numOfChars).keys()).map((i) => (
-          <input
-            key={`input-${i}`}
-            {...register(`character-${i}`)}
-            className="mx-0.5 h-10 w-7 border-0 border-b-4 border-line bg-transparent pb-1 text-center text-xl text-navy focus:border-navy focus:outline-none"
-            maxLength={1}
-            readOnly={readOnly}
-            // Each box is a field of its own, which a phone keyboard may start
-            // with a capital.
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            onChange={inputChangeHandler}
-            onKeyDown={keyDownHandler}
-            autoFocus={i === 0}
-          />
+      <form
+        className="flex flex-wrap justify-center gap-x-6"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        {words.map((wordPlaces) => (
+          <span key={wordPlaces[0]}>
+            {wordPlaces.map((place) => (
+              <input
+                key={place}
+                ref={(el) => {
+                  inputs.current[place] = el;
+                }}
+                value={letters[place] ?? ''}
+                className="mx-0.5 h-10 w-7 border-0 border-b-4 border-line bg-transparent pb-1 text-center text-xl text-navy focus:border-navy focus:outline-none"
+                maxLength={1}
+                readOnly={readOnly}
+                // Each box is a field of its own, which a phone keyboard may
+                // start with a capital.
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                onChange={(e) => changeHandler(place, e.target.value)}
+                onKeyDown={(e) => keyDownHandler(place, e)}
+                autoFocus={place === places[0]}
+              />
+            ))}
+          </span>
         ))}
       </form>
     </div>

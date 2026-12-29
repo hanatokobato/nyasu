@@ -2,10 +2,14 @@ import { PokedexToday, Pokemon } from '../types/api';
 
 export type BattlePage = 'review' | 'learning';
 export type BattleMoment = 'idle' | 'hit' | 'dodge' | 'faint';
+// With the English names of its unlocked skills.
+export type BattlePartner = Pokemon & { skills: string[] };
 export interface Battle {
   foe: Pokemon | null;
-  partner: Pokemon | null;
+  partner: BattlePartner | null;
 }
+// The battle of one round of questions, asked for while its page opens.
+export type RoundBattle = Battle & { loading: boolean };
 
 // The word whose right answer is showing already counts, so the hit lands
 // with the result banner.
