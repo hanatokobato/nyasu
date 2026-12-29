@@ -9,9 +9,11 @@ import AiTranslation from './AiTranslation';
 
 interface IProps {
   card: ICard;
+  // The button Giải thích bằng AI.
+  explain?: boolean;
 }
 
-const Answer = ({ card }: IProps) => {
+const Answer = ({ card, explain = true }: IProps) => {
   const [isShowTrans, setIsShowTrans] = useState<boolean>(false);
 
   const playAudio = useCallback(
@@ -69,7 +71,7 @@ const Answer = ({ card }: IProps) => {
           <Image alt="" width={24} height={24} src="/translate.svg" />
         </button>
       </div>
-      <AiTranslation key={card.id} cardId={card.id} />
+      {explain && <AiTranslation key={card.id} cardId={card.id} />}
     </div>
   );
 };

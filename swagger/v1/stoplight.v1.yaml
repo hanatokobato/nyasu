@@ -990,6 +990,102 @@ paths:
               $ref: '#/components/schemas/partner-choice'
       security:
         - authorization: []
+  '/api/v1/pokedex/{id}/skills':
+    parameters:
+      - schema:
+          type: integer
+        name: id
+        in: path
+        required: true
+        description: The `id` of a Pokémon
+    get:
+      summary: The skills of a Pokémon
+      description: 404 when it isn't in the user's Pokédex.
+      operationId: get-api-v1-pokedex-id-skills
+      responses:
+        '200':
+          $ref: '#/components/responses/skills'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
+  /api/v1/pokedex/skills/reviews:
+    get:
+      summary: The skill words to review now
+      operationId: get-api-v1-pokedex-skills-reviews
+      responses:
+        '200':
+          $ref: '#/components/responses/skill-reviews'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      security:
+        - authorization: []
+    put:
+      summary: Save skill words answered in a review
+      description: 'One word or a whole round. Only words that are due count, so a word sent twice counts once. A right answer unlocks its skill for good.'
+      operationId: put-api-v1-pokedex-skills-reviews
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                results:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/skill-result'
+              required:
+                - results
+      security:
+        - authorization: []
+  '/api/v1/pokedex/skills/{key}':
+    parameters:
+      - schema:
+          type: string
+        name: key
+        in: path
+        required: true
+        description: The `key` of a skill
+    post:
+      summary: Save a skill's word as learned
+      description: 'Its first review comes an hour later. Sent twice, it counts once. 404 unless a Pokémon in the user''s Pokédex has the skill.'
+      operationId: post-api-v1-pokedex-skills-key
+      responses:
+        '201':
+          description: Learned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
 components:
   schemas:
     current-user:
@@ -1455,12 +1551,16 @@ components:
         can_pick_partner:
           type: boolean
           description: Whether the Pokédex has a Pokémon to pick
+        skills_due:
+          type: integer
+          description: The number of skill words to review now
       required:
         - state
         - pokemon
         - caught_at
         - partner
         - can_pick_partner
+        - skills_due
     partner:
       title: partner
       type: object
@@ -1487,6 +1587,11 @@ components:
           description: 'More than one to choose from for Eevee and the few that also have a regional next form, empty without a next form'
           items:
             $ref: '#/components/schemas/partner-form'
+        skills:
+          type: array
+          description: Names of its unlocked skills. Only in `/pokedex/today`.
+          items:
+            type: string
       required:
         - id
         - name
@@ -1544,12 +1649,16 @@ components:
           type: integer
           nullable: true
           description: The current partner. Null before the first pick.
+        skills_due:
+          type: integer
+          description: The number of skill words to review now
       required:
         - total
         - forms
         - caught
         - ran_away
         - partner_id
+        - skills_due
     pokedex-form:
       title: pokedex-form
       type: object
@@ -1568,6 +1677,77 @@ components:
         - id
         - number
         - region
+    skill:
+      title: skill
+      type: object
+      description: 'A skill of a Pokémon, and its name as an English word to learn'
+      properties:
+        key:
+          type: string
+          description: 'The word with a dash for a space, like `take-down`'
+        name:
+          type: string
+          description: 'As the games write it, like `Take Down`'
+        fields:
+          type: object
+          description: The same as a card's
+          properties:
+            word:
+              type: string
+            translate:
+              type: string
+            spelling:
+              type: string
+            example:
+              type: object
+              properties:
+                sentence:
+                  type: string
+                translate:
+                  type: string
+              required:
+                - sentence
+                - translate
+          required:
+            - word
+            - translate
+            - spelling
+            - example
+        state:
+          type: string
+          enum:
+            - locked
+            - learning
+            - unlocked
+          description: '`locked`: not learned yet. `learning`: learned, with no right answer in its review yet. `unlocked`: the partner can use it.'
+        next_review_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while `locked`
+      required:
+        - key
+        - name
+        - fields
+        - state
+        - next_review_at
+    skill-result:
+      title: skill-result
+      type: object
+      description: How the word of one skill went in a review
+      properties:
+        key:
+          type: string
+        first_try:
+          type: boolean
+          description: Whether the first answer was right. It decides the next review.
+        right:
+          type: boolean
+          description: Whether any answer was right. It unlocks the skill.
+      required:
+        - key
+        - first_try
+        - right
   securitySchemes:
     authorization:
       type: http
@@ -2205,6 +2385,53 @@ components:
                 type: boolean
               data:
                 $ref: '#/components/schemas/pokedex'
+            required:
+              - success
+              - data
+    skills:
+      description: 'The Pokémon''s skills, in the order shown'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/skill'
+                required:
+                  - skills
+            required:
+              - success
+              - data
+    skill-reviews:
+      description: 'The skill words to review now, and 20 others to use as wrong answers, both mixed'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/skill'
+                  others:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/skill'
+                required:
+                  - skills
+                  - others
             required:
               - success
               - data

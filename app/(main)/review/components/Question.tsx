@@ -3,14 +3,18 @@ import MerriamWebsterLogo from '@/app/components/MerriamWebsterLogo';
 import SoundButton from '@/app/components/buttons/SoundButton';
 import { markSentence, withMarks } from '@/lib/markSentence';
 import { playSound } from '@/lib/playSound';
-import React, { useCallback, useEffect } from 'react';
+import React, { ForwardedRef, useCallback, useEffect } from 'react';
 
 interface IProps {
   card: ICard;
   quizType: string;
 }
 
-const Question = ({ card, quizType }: IProps) => {
+// The ref is on the box with the question, without the title above it.
+const Question = (
+  { card, quizType }: IProps,
+  ref: ForwardedRef<HTMLDivElement>
+) => {
   const playAudio = useCallback(
     (e: any) => {
       e.stopPropagation();
@@ -65,11 +69,14 @@ const Question = ({ card, quizType }: IProps) => {
           Chọn từ thích hợp điền vào chỗ trống
         </p>
       )}
-      <div className="rounded-card border-t-[5px] border-hero bg-white px-6 py-5 text-center text-[19px] font-semibold text-navy shadow-card">
+      <div
+        ref={ref}
+        className="rounded-card border-t-[5px] border-hero bg-white px-6 py-5 text-center text-[19px] font-semibold text-navy shadow-card"
+      >
         {question}
       </div>
     </div>
   );
 };
 
-export default Question;
+export default React.forwardRef(Question);

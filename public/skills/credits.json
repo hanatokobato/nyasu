@@ -1,0 +1,684 @@
+{
+  "note": "Recordings from Wikimedia Commons. Changed for this site: silence cut, loudness evened, converted to MP3. Each changed file keeps the licence of its original.",
+  "sounds": {
+    "absorb": {
+      "word": "absorb",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-absorb.ogg"
+    },
+    "acid": {
+      "word": "acid",
+      "speaker": "Naomi Persephone Amethyst",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Naomi Persephone Amethyst (NaomiAmethyst)-acid.wav"
+    },
+    "agility": {
+      "word": "agility",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-agility.wav"
+    },
+    "amnesia": {
+      "word": "amnesia",
+      "speaker": "Wodencafe",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Wodencafe-amnesia.wav"
+    },
+    "astonish": {
+      "word": "astonish",
+      "speaker": "Paul2520",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "En-us-astonish.oga"
+    },
+    "barrier": {
+      "word": "barrier",
+      "speaker": "Neskaya",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-barrier.ogg"
+    },
+    "bite": {
+      "word": "bite",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-bite.ogg"
+    },
+    "blizzard": {
+      "word": "blizzard",
+      "speaker": "BirdHopper",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "En-us-blizzard.ogg"
+    },
+    "block": {
+      "word": "block",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-block.ogg"
+    },
+    "bounce": {
+      "word": "bounce",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-bounce.ogg"
+    },
+    "bubble": {
+      "word": "bubble",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-bubble.ogg"
+    },
+    "bulk-up": {
+      "word": "bulk up",
+      "speaker": "EncycloPetey (uploader)",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-bulk up.ogg"
+    },
+    "charge": {
+      "word": "charge",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-charge.ogg"
+    },
+    "charm": {
+      "word": "charm",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-charm.ogg"
+    },
+    "confusion": {
+      "word": "confusion",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-confusion.ogg"
+    },
+    "counter": {
+      "word": "counter",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-counter.wav"
+    },
+    "crunch": {
+      "word": "crunch",
+      "speaker": "Sylvanmoon",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-us-crunch.ogg"
+    },
+    "detect": {
+      "word": "detect",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-detect.wav"
+    },
+    "dig": {
+      "word": "dig",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-dig.ogg"
+    },
+    "disable": {
+      "word": "disable",
+      "speaker": "Tomhannen",
+      "licence": "Public domain",
+      "licence_url": "",
+      "file": "en-uk-disable.ogg"
+    },
+    "dive": {
+      "word": "dive",
+      "speaker": "Dvortygirl (uploader)",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-dive.ogg"
+    },
+    "earthquake": {
+      "word": "earthquake",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-earthquake.ogg"
+    },
+    "ember": {
+      "word": "ember",
+      "speaker": "Vininn126",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vininn126-ember.wav"
+    },
+    "encore": {
+      "word": "encore",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-encore.ogg"
+    },
+    "endure": {
+      "word": "endure",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-endure.ogg"
+    },
+    "explosion": {
+      "word": "explosion",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-explosion.ogg"
+    },
+    "flail": {
+      "word": "flail",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-flail.ogg"
+    },
+    "flash": {
+      "word": "flash",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-flash.ogg"
+    },
+    "flatter": {
+      "word": "flatter",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-flatter.ogg"
+    },
+    "growl": {
+      "word": "growl",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-growl.ogg"
+    },
+    "growth": {
+      "word": "growth",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-growth.ogg"
+    },
+    "gust": {
+      "word": "gust",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-gust.wav"
+    },
+    "harden": {
+      "word": "harden",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-harden.wav"
+    },
+    "heat-wave": {
+      "word": "heat wave",
+      "speaker": "Qwertygiy",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Qwertygiy-heatwave.wav"
+    },
+    "helping-hand": {
+      "word": "helping hand",
+      "speaker": "Commander Keane",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-au-helping hand.ogg"
+    },
+    "hurricane": {
+      "word": "hurricane",
+      "speaker": "Tharthan",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "En-us-ne-hurricane.ogg"
+    },
+    "hypnosis": {
+      "word": "hypnosis",
+      "speaker": "Vininn126",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vininn126-hypnosis.wav"
+    },
+    "last-resort": {
+      "word": "last resort",
+      "speaker": "Commander Keane",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "En-au-last resort.ogg"
+    },
+    "lick": {
+      "word": "lick",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-lick.ogg"
+    },
+    "lunge": {
+      "word": "lunge",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-lunge.ogg"
+    },
+    "meditate": {
+      "word": "meditate",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-meditate.ogg"
+    },
+    "mimic": {
+      "word": "mimic",
+      "speaker": "Sylvanmoon",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-us-mimic.ogg"
+    },
+    "minimize": {
+      "word": "minimize",
+      "speaker": "Vininn126",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vininn126-minimize.wav"
+    },
+    "mist": {
+      "word": "mist",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-mist.ogg"
+    },
+    "moonlight": {
+      "word": "moonlight",
+      "speaker": "Naomi Persephone Amethyst",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Naomi Persephone Amethyst (NaomiAmethyst)-moonlight.wav"
+    },
+    "nightmare": {
+      "word": "nightmare",
+      "speaker": "Neskaya",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-nightmare.ogg"
+    },
+    "overheat": {
+      "word": "overheat",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-overheat.wav"
+    },
+    "peck": {
+      "word": "peck",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-peck.wav"
+    },
+    "pound": {
+      "word": "pound",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-pound.ogg"
+    },
+    "protect": {
+      "word": "protect",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-protect.ogg"
+    },
+    "psychic": {
+      "word": "psychic",
+      "speaker": "Simplificationalizer",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Simplificationalizer-psychic.wav"
+    },
+    "punishment": {
+      "word": "punishment",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-punishment.ogg"
+    },
+    "pursuit": {
+      "word": "pursuit",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-pursuit.ogg"
+    },
+    "rage": {
+      "word": "rage",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-rage.ogg"
+    },
+    "recover": {
+      "word": "recover",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-recover.ogg"
+    },
+    "recycle": {
+      "word": "recycle",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-recycle.wav"
+    },
+    "reflect": {
+      "word": "reflect",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-reflect.ogg"
+    },
+    "refresh": {
+      "word": "refresh",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-refresh.ogg"
+    },
+    "rest": {
+      "word": "rest",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-rest.ogg"
+    },
+    "revenge": {
+      "word": "revenge",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-revenge.ogg"
+    },
+    "roar": {
+      "word": "roar",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-roar.ogg"
+    },
+    "round": {
+      "word": "round",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-round.ogg"
+    },
+    "scratch": {
+      "word": "scratch",
+      "speaker": "Dvortygirl",
+      "licence": "Public domain",
+      "licence_url": "",
+      "file": "en-us-scratch.ogg"
+    },
+    "sharpen": {
+      "word": "sharpen",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-sharpen.wav"
+    },
+    "sing": {
+      "word": "sing",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-sing.ogg"
+    },
+    "slack-off": {
+      "word": "slack off",
+      "speaker": "Flame, not lame",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Flame, not lame-slack off.wav"
+    },
+    "slam": {
+      "word": "slam",
+      "speaker": "Wodencafe",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Wodencafe-slam.wav"
+    },
+    "slash": {
+      "word": "slash",
+      "speaker": "Commander Keane",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-au-slash.ogg"
+    },
+    "smog": {
+      "word": "smog",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-smog.wav"
+    },
+    "smokescreen": {
+      "word": "smokescreen",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-smokescreen.ogg"
+    },
+    "snore": {
+      "word": "snore",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-snore.ogg"
+    },
+    "soak": {
+      "word": "soak",
+      "speaker": "Commander Keane",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-au-soak.ogg"
+    },
+    "spark": {
+      "word": "spark",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-spark.ogg"
+    },
+    "splash": {
+      "word": "splash",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-splash.ogg"
+    },
+    "stomp": {
+      "word": "stomp",
+      "speaker": "Sylvanmoon",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-us-stomp.ogg"
+    },
+    "strength": {
+      "word": "strength",
+      "speaker": "Dvortygirl",
+      "licence": "Public domain",
+      "licence_url": "",
+      "file": "en-us-strength.ogg"
+    },
+    "superpower": {
+      "word": "superpower",
+      "speaker": "Flame, not lame",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Flame, not lame-superpower.wav"
+    },
+    "surf": {
+      "word": "surf",
+      "speaker": "Paul2520",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "En-us-surf.oga"
+    },
+    "swallow": {
+      "word": "swallow",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-swallow.ogg"
+    },
+    "swift": {
+      "word": "swift",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-swift.ogg"
+    },
+    "tackle": {
+      "word": "tackle",
+      "speaker": "Sylvanmoon",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-us-tackle.ogg"
+    },
+    "take-down": {
+      "word": "take down",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-take down.wav"
+    },
+    "taunt": {
+      "word": "taunt",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-taunt.wav"
+    },
+    "teleport": {
+      "word": "teleport",
+      "speaker": "Sylvanmoon",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-us-teleport.ogg"
+    },
+    "thunder": {
+      "word": "thunder",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-thunder.ogg"
+    },
+    "thunderbolt": {
+      "word": "thunderbolt",
+      "speaker": "Vininn126",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vininn126-thunderbolt.wav"
+    },
+    "tickle": {
+      "word": "tickle",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-tickle.ogg"
+    },
+    "toxic": {
+      "word": "toxic",
+      "speaker": "Qwertygiy",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "file": "LL-Q1860 (eng)-Qwertygiy-toxic.wav"
+    },
+    "transform": {
+      "word": "transform",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-transform.ogg"
+    },
+    "trick": {
+      "word": "trick",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-trick.ogg"
+    },
+    "waterfall": {
+      "word": "waterfall",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-waterfall.ogg"
+    },
+    "whirlpool": {
+      "word": "whirlpool",
+      "speaker": "Commander Keane",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "en-au-whirlpool.ogg"
+    },
+    "whirlwind": {
+      "word": "whirlwind",
+      "speaker": "Vininn126",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vininn126-whirlwind.wav"
+    },
+    "wish": {
+      "word": "wish",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-wish.ogg"
+    },
+    "withdraw": {
+      "word": "withdraw",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "En-us-withdraw.ogg"
+    },
+    "wrap": {
+      "word": "wrap",
+      "speaker": "Vealhurl",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "LL-Q1860 (eng)-Vealhurl-wrap.wav"
+    },
+    "yawn": {
+      "word": "yawn",
+      "speaker": "Dvortygirl",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "file": "en-us-yawn.ogg"
+    }
+  }
+}

@@ -67,7 +67,13 @@ export const loadBattleFoe = async (page: BattlePage): Promise<Battle> => {
     return {
       foe,
       partner: partner
-        ? { id: partner.id, name: partner.name, shiny: partner.shiny }
+        ? {
+            id: partner.id,
+            name: partner.name,
+            shiny: partner.shiny,
+            // An API older than the skills sends none.
+            skills: partner.skills ?? [],
+          }
         : null,
     };
   } catch (err) {
