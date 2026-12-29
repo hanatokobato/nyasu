@@ -979,6 +979,76 @@ export interface GetApiV1Pokedex200Response {
 /**
  * 
  * @export
+ * @interface GetApiV1PokedexIdSkills200Response
+ */
+export interface GetApiV1PokedexIdSkills200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1PokedexIdSkills200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {GetApiV1PokedexIdSkills200ResponseData}
+     * @memberof GetApiV1PokedexIdSkills200Response
+     */
+    'data': GetApiV1PokedexIdSkills200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1PokedexIdSkills200ResponseData
+ */
+export interface GetApiV1PokedexIdSkills200ResponseData {
+    /**
+     * 
+     * @type {Array<Skill>}
+     * @memberof GetApiV1PokedexIdSkills200ResponseData
+     */
+    'skills': Array<Skill>;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1PokedexSkillsReviews200Response
+ */
+export interface GetApiV1PokedexSkillsReviews200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GetApiV1PokedexSkillsReviews200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {GetApiV1PokedexSkillsReviews200ResponseData}
+     * @memberof GetApiV1PokedexSkillsReviews200Response
+     */
+    'data': GetApiV1PokedexSkillsReviews200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface GetApiV1PokedexSkillsReviews200ResponseData
+ */
+export interface GetApiV1PokedexSkillsReviews200ResponseData {
+    /**
+     * 
+     * @type {Array<Skill>}
+     * @memberof GetApiV1PokedexSkillsReviews200ResponseData
+     */
+    'skills': Array<Skill>;
+    /**
+     * 
+     * @type {Array<Skill>}
+     * @memberof GetApiV1PokedexSkillsReviews200ResponseData
+     */
+    'others': Array<Skill>;
+}
+/**
+ * 
+ * @export
  * @interface GetApiV1PokedexToday200Response
  */
 export interface GetApiV1PokedexToday200Response {
@@ -1075,6 +1145,12 @@ export interface Partner {
      * @memberof Partner
      */
     'next_forms': Array<PartnerForm>;
+    /**
+     * Names of its unlocked skills. Only in `/pokedex/today`.
+     * @type {Array<string>}
+     * @memberof Partner
+     */
+    'skills'?: Array<string>;
 }
 /**
  * 
@@ -1164,6 +1240,12 @@ export interface Pokedex {
      * @memberof Pokedex
      */
     'partner_id': number | null;
+    /**
+     * The number of skill words to review now
+     * @type {number}
+     * @memberof Pokedex
+     */
+    'skills_due': number;
 }
 /**
  * 
@@ -1234,6 +1316,12 @@ export interface PokedexToday {
      * @memberof PokedexToday
      */
     'can_pick_partner': boolean;
+    /**
+     * The number of skill words to review now
+     * @type {number}
+     * @memberof PokedexToday
+     */
+    'skills_due': number;
 }
 
 export const PokedexTodayStateEnum = {
@@ -1962,6 +2050,38 @@ export interface PutApiV1PokedexPartner200Response {
     'data': Partner;
 }
 /**
+ * 
+ * @export
+ * @interface PutApiV1PokedexSkillsReviews200Response
+ */
+export interface PutApiV1PokedexSkillsReviews200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PutApiV1PokedexSkillsReviews200Response
+     */
+    'success'?: boolean;
+    /**
+     * 
+     * @type {object}
+     * @memberof PutApiV1PokedexSkillsReviews200Response
+     */
+    'data'?: object;
+}
+/**
+ * 
+ * @export
+ * @interface PutApiV1PokedexSkillsReviewsRequest
+ */
+export interface PutApiV1PokedexSkillsReviewsRequest {
+    /**
+     * 
+     * @type {Array<SkillResult>}
+     * @memberof PutApiV1PokedexSkillsReviewsRequest
+     */
+    'results': Array<SkillResult>;
+}
+/**
  * A card that already has the word: its deck\'s name and its meaning as saved.
  * @export
  * @interface SameWordCard
@@ -1991,6 +2111,127 @@ export interface SameWordCard {
      * @memberof SameWordCard
      */
     'translate': string;
+}
+/**
+ * A skill of a Pokémon, and its name as an English word to learn
+ * @export
+ * @interface Skill
+ */
+export interface Skill {
+    /**
+     * The word with a dash for a space, like `take-down`
+     * @type {string}
+     * @memberof Skill
+     */
+    'key': string;
+    /**
+     * As the games write it, like `Take Down`
+     * @type {string}
+     * @memberof Skill
+     */
+    'name': string;
+    /**
+     * 
+     * @type {SkillFields}
+     * @memberof Skill
+     */
+    'fields': SkillFields;
+    /**
+     * `locked`: not learned yet. `learning`: learned, with no right answer in its review yet. `unlocked`: the partner can use it.
+     * @type {string}
+     * @memberof Skill
+     */
+    'state': SkillStateEnum;
+    /**
+     * Null while `locked`
+     * @type {string}
+     * @memberof Skill
+     */
+    'next_review_at': string | null;
+}
+
+export const SkillStateEnum = {
+    Locked: 'locked',
+    Learning: 'learning',
+    Unlocked: 'unlocked'
+} as const;
+
+export type SkillStateEnum = typeof SkillStateEnum[keyof typeof SkillStateEnum];
+
+/**
+ * The same as a card\'s
+ * @export
+ * @interface SkillFields
+ */
+export interface SkillFields {
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillFields
+     */
+    'word': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillFields
+     */
+    'translate': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillFields
+     */
+    'spelling': string;
+    /**
+     * 
+     * @type {SkillFieldsExample}
+     * @memberof SkillFields
+     */
+    'example': SkillFieldsExample;
+}
+/**
+ * 
+ * @export
+ * @interface SkillFieldsExample
+ */
+export interface SkillFieldsExample {
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillFieldsExample
+     */
+    'sentence': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillFieldsExample
+     */
+    'translate': string;
+}
+/**
+ * How the word of one skill went in a review
+ * @export
+ * @interface SkillResult
+ */
+export interface SkillResult {
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillResult
+     */
+    'key': string;
+    /**
+     * Whether the first answer was right. It decides the next review.
+     * @type {boolean}
+     * @memberof SkillResult
+     */
+    'first_try': boolean;
+    /**
+     * Whether any answer was right. It unlocks the skill.
+     * @type {boolean}
+     * @memberof SkillResult
+     */
+    'right': boolean;
 }
 /**
  * Why the typed word may not be the one to learn
@@ -2614,6 +2855,78 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          */
         getApiV1Pokedex: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/v1/pokedex`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 404 when it isn\'t in the user\'s Pokédex.
+         * @summary The skills of a Pokémon
+         * @param {number} id The &#x60;id&#x60; of a Pokémon
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexIdSkills: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getApiV1PokedexIdSkills', 'id', id)
+            const localVarPath = `/api/v1/pokedex/{id}/skills`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary The skill words to review now
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexSkillsReviews: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex/skills/reviews`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3307,6 +3620,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Its first review comes an hour later. Sent twice, it counts once. 404 unless a Pokémon in the user\'s Pokédex has the skill.
+         * @summary Save a skill\'s word as learned
+         * @param {string} key The &#x60;key&#x60; of a skill
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1PokedexSkillsKey: async (key: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'key' is not null or undefined
+            assertParamExists('postApiV1PokedexSkillsKey', 'key', key)
+            const localVarPath = `/api/v1/pokedex/skills/{key}`
+                .replace(`{${"key"}}`, encodeURIComponent(String(key)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -3531,6 +3882,44 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * One word or a whole round. Only words that are due count, so a word sent twice counts once. A right answer unlocks its skill for good.
+         * @summary Save skill words answered in a review
+         * @param {PutApiV1PokedexSkillsReviewsRequest} [putApiV1PokedexSkillsReviewsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1PokedexSkillsReviews: async (putApiV1PokedexSkillsReviewsRequest?: PutApiV1PokedexSkillsReviewsRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/pokedex/skills/reviews`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(putApiV1PokedexSkillsReviewsRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Turn review reminders on or off
          * @param {GetApiV1Reminders200ResponseData} [getApiV1Reminders200ResponseData] 
@@ -3744,6 +4133,27 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * 404 when it isn\'t in the user\'s Pokédex.
+         * @summary The skills of a Pokémon
+         * @param {number} id The &#x60;id&#x60; of a Pokémon
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1PokedexIdSkills(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1PokedexIdSkills200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1PokedexIdSkills(id, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
+         * @summary The skill words to review now
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1PokedexSkillsReviews(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1PokedexSkillsReviews200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1PokedexSkillsReviews(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Today\'s wild Pokémon for the current user
          * @param {*} [options] Override http request option.
@@ -3933,6 +4343,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Its first review comes an hour later. Sent twice, it counts once. 404 unless a Pokémon in the user\'s Pokédex has the skill.
+         * @summary Save a skill\'s word as learned
+         * @param {string} key The &#x60;key&#x60; of a skill
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1PokedexSkillsKey(key: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PutApiV1PokedexSkillsReviews200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1PokedexSkillsKey(key, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -3991,6 +4412,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          */
         async putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PutApiV1PokedexPartner200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1PokedexPartner(partnerChoice, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * One word or a whole round. Only words that are due count, so a word sent twice counts once. A right answer unlocks its skill for good.
+         * @summary Save skill words answered in a review
+         * @param {PutApiV1PokedexSkillsReviewsRequest} [putApiV1PokedexSkillsReviewsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest?: PutApiV1PokedexSkillsReviewsRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PutApiV1PokedexSkillsReviews200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -4165,6 +4597,25 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getApiV1Pokedex(options).then((request) => request(axios, basePath));
         },
         /**
+         * 404 when it isn\'t in the user\'s Pokédex.
+         * @summary The skills of a Pokémon
+         * @param {number} id The &#x60;id&#x60; of a Pokémon
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexIdSkills(id: number, options?: any): AxiosPromise<GetApiV1PokedexIdSkills200Response> {
+            return localVarFp.getApiV1PokedexIdSkills(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary The skill words to review now
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1PokedexSkillsReviews(options?: any): AxiosPromise<GetApiV1PokedexSkillsReviews200Response> {
+            return localVarFp.getApiV1PokedexSkillsReviews(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Today\'s wild Pokémon for the current user
          * @param {*} [options] Override http request option.
@@ -4337,6 +4788,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.postApiV1PokedexPartnerEvolve(partnerChoice, options).then((request) => request(axios, basePath));
         },
         /**
+         * Its first review comes an hour later. Sent twice, it counts once. 404 unless a Pokémon in the user\'s Pokédex has the skill.
+         * @summary Save a skill\'s word as learned
+         * @param {string} key The &#x60;key&#x60; of a skill
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1PokedexSkillsKey(key: string, options?: any): AxiosPromise<PutApiV1PokedexSkillsReviews200Response> {
+            return localVarFp.postApiV1PokedexSkillsKey(key, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Turn review reminders off with the emailed link
          * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -4391,6 +4852,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: any): AxiosPromise<PutApiV1PokedexPartner200Response> {
             return localVarFp.putApiV1PokedexPartner(partnerChoice, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * One word or a whole round. Only words that are due count, so a word sent twice counts once. A right answer unlocks its skill for good.
+         * @summary Save skill words answered in a review
+         * @param {PutApiV1PokedexSkillsReviewsRequest} [putApiV1PokedexSkillsReviewsRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest?: PutApiV1PokedexSkillsReviewsRequest, options?: any): AxiosPromise<PutApiV1PokedexSkillsReviews200Response> {
+            return localVarFp.putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4590,6 +5061,29 @@ export class DefaultApi extends BaseAPI {
      */
     public getApiV1Pokedex(options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getApiV1Pokedex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 404 when it isn\'t in the user\'s Pokédex.
+     * @summary The skills of a Pokémon
+     * @param {number} id The &#x60;id&#x60; of a Pokémon
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1PokedexIdSkills(id: number, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1PokedexIdSkills(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary The skill words to review now
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1PokedexSkillsReviews(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1PokedexSkillsReviews(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -4799,6 +5293,18 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
+     * Its first review comes an hour later. Sent twice, it counts once. 404 unless a Pokémon in the user\'s Pokédex has the skill.
+     * @summary Save a skill\'s word as learned
+     * @param {string} key The &#x60;key&#x60; of a skill
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1PokedexSkillsKey(key: string, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1PokedexSkillsKey(key, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary Turn review reminders off with the emailed link
      * @param {PostApiV1AuthConfirmRequest} [postApiV1AuthConfirmRequest] 
@@ -4862,6 +5368,18 @@ export class DefaultApi extends BaseAPI {
      */
     public putApiV1PokedexPartner(partnerChoice?: PartnerChoice, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).putApiV1PokedexPartner(partnerChoice, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * One word or a whole round. Only words that are due count, so a word sent twice counts once. A right answer unlocks its skill for good.
+     * @summary Save skill words answered in a review
+     * @param {PutApiV1PokedexSkillsReviewsRequest} [putApiV1PokedexSkillsReviewsRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest?: PutApiV1PokedexSkillsReviewsRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).putApiV1PokedexSkillsReviews(putApiV1PokedexSkillsReviewsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
