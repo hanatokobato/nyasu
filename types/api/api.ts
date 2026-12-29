@@ -2137,6 +2137,12 @@ export interface Skill {
      */
     'fields': SkillFields;
     /**
+     * 
+     * @type {SkillEffect}
+     * @memberof Skill
+     */
+    'effect'?: SkillEffect;
+    /**
      * `locked`: not learned yet. `learning`: learned, with no right answer in its review yet. `unlocked`: the partner can use it.
      * @type {string}
      * @memberof Skill
@@ -2158,6 +2164,25 @@ export const SkillStateEnum = {
 
 export type SkillStateEnum = typeof SkillStateEnum[keyof typeof SkillStateEnum];
 
+/**
+ * What the skill does in the Pokémon games. An API older than this field doesn\'t send it.
+ * @export
+ * @interface SkillEffect
+ */
+export interface SkillEffect {
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillEffect
+     */
+    'sentence': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkillEffect
+     */
+    'translate': string;
+}
 /**
  * The same as a card\'s
  * @export

@@ -1713,6 +1713,17 @@ components:
             - translate
             - spelling
             - example
+        effect:
+          type: object
+          description: What the skill does in the Pokémon games. An API older than this field doesn't send it.
+          properties:
+            sentence:
+              type: string
+            translate:
+              type: string
+          required:
+            - sentence
+            - translate
         state:
           type: string
           enum:
