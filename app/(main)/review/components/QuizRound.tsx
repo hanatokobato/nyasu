@@ -78,6 +78,8 @@ const QuizRound = ({
   const [passedCards, setPassedCards] = useState<IPassedCard[]>([]);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
+  const battleRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
   const [reviews, setReviews] = useState<IReviewReviewing[]>([]);
 
   // After KIỂM TRA the answer stays as checked: TIẾP TỤC saves that one.
@@ -230,21 +232,41 @@ const QuizRound = ({
   const asked = sumBy([...passedCards, ...reviews], 'attemptCount');
   const questionKey = `${reviews[0]?.id}-${asked}`;
 
+  // The page stays where the last question left it. On a small screen the held
+  // battle row can then cover the start of this one.
+  useEffect(() => {
+    const row = battleRef.current?.getBoundingClientRect();
+    const question = questionRef.current?.getBoundingClientRect();
+    if (row && question && question.top < row.bottom) {
+      window.scrollBy(0, question.top - row.bottom);
+    }
+  }, [questionKey]);
+
   return (
     <>
       <ToastContainer theme="colored" autoClose={2000} hideProgressBar />
-      <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8 max-lg:py-5">
+      {/* The scroll margin keeps what gets the focus out from behind the held
+          battle row. */}
+      <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-8 max-lg:py-5 [&_:is(button,input)]:scroll-mt-24">
         {roundBattle?.loading ? (
           <BattleSlot />
         ) : battle ? (
-          <BattleRow
-            foe={battle}
-            partner={roundBattle?.partner}
-            total={total}
-            left={hpLeftNow}
-            moment={battleMoment(hpLeftNow, hitShowing, result === 'wrong')}
-            label="Tiến độ ôn tập"
-          />
+          // Held at the top: after an answer the page scrolls down to its button.
+          // Not on a phone turned sideways, which is too low for it. The padding
+          // covers what passes behind the second line of a long battle text.
+          <div
+            ref={battleRef}
+            className="top-0 z-10 -mx-4 -mb-4 bg-page px-4 pb-4 [@media(min-height:450px)]:sticky"
+          >
+            <BattleRow
+              foe={battle}
+              partner={roundBattle?.partner}
+              total={total}
+              left={hpLeftNow}
+              moment={battleMoment(hpLeftNow, hitShowing, result === 'wrong')}
+              label="Tiến độ ôn tập"
+            />
+          </div>
         ) : (
           total > 0 && (
             <ReviewProgress done={passedCards.length} total={total} />
@@ -252,7 +274,11 @@ const QuizRound = ({
         )}
         {reviews && reviews.length > 0 && (
           <>
-            <Question card={reviews[0]} quizType={quizType ?? ''} />
+            <Question
+              ref={questionRef}
+              card={reviews[0]}
+              quizType={quizType ?? ''}
+            />
             {quizType && ['translate', 'fillblank'].includes(quizType) && (
               <SelectAnswer
                 value={selectedAnswer}
