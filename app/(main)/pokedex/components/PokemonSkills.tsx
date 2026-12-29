@@ -60,7 +60,7 @@ const ReviewWait = ({ nextReviewAt }: { nextReviewAt: string }) => {
 };
 
 const SkillDetails = ({
-  skill: { key, fields, state, next_review_at: nextReviewAt },
+  skill: { key, fields, effect, state, next_review_at: nextReviewAt },
   pokemonId,
 }: {
   skill: Skill;
@@ -69,6 +69,17 @@ const SkillDetails = ({
   const sound = skillSound(key);
   return (
     <>
+      {effect && (
+        <div className="mb-3 border-b border-line pb-3">
+          <h4 className="text-sm font-extrabold text-muted">
+            Trong game Pokémon
+          </h4>
+          <p lang="en" className="mt-1">
+            {effect.sentence}
+          </p>
+          <p className="mt-1 text-muted">{effect.translate}</p>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <div className="min-w-0">
           <p
