@@ -1436,7 +1436,7 @@ components:
           description: 'The word to use instead; absent for `several_words` and `unknown`'
         translate:
           type: string
-          description: 'The type and Vietnamese meaning of `word`, such as `(v) bất đồng`; absent when the AI gave none that can be shown'
+          description: 'The type and Vietnamese meaning of `word`, such as `(v) bất đồng`; absent when the AI gave none that can be shown. For `other_form`, the `meaning` sent with the request, if there was one.'
       required:
         - reason
     word-suggestions-request:
@@ -1802,7 +1802,7 @@ components:
                   other_meanings:
                     type: array
                     maxItems: 4
-                    description: 'Other meanings of the word, most common first, each like `translate`. Send one back as `meaning` to fill the card about it. Absent when there are none, when a sentence was typed, and next to a `suggestion`.'
+                    description: 'Other meanings of the word, most common first, each like `translate`. Send one back as `meaning` to fill the card about it. Absent when there are none, when a sentence was typed, and next to a `suggestion` without `fields`.'
                     items:
                       type: string
             required:
