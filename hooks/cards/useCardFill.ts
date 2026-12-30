@@ -6,15 +6,15 @@ import { buildApiClient } from '../../lib/apiClient';
 
 const apiClient = buildApiClient();
 
-const FAILED = 'Chưa điền được, bạn thử lại sau nhé.';
+export const FILL_FAILED = 'Chưa điền được, bạn thử lại sau nhé.';
 
 // The API writes the free-quota message (429) for the admin; every other
-// failure gets FAILED.
+// failure gets FILL_FAILED.
 const failureMessage = (e: unknown): string =>
   (isAxiosError<ErrorResponse>(e) &&
     e.response?.status === 429 &&
     e.response.data?.errors?.[0]?.message) ||
-  FAILED;
+  FILL_FAILED;
 
 const useCardFill = () => {
   const [loading, setLoading] = useState<boolean>(false);

@@ -13,10 +13,12 @@ const UNKNOWN = 'Không tìm thấy từ này.';
 
 interface IProps {
   suggestion: WordSuggestion;
+  // While the AI writes: the line stays, and its button does nothing.
+  disabled: boolean;
   onUse: (word: string, meaning?: string) => void;
 }
 
-const WordSuggestionLine = ({ suggestion, onUse }: IProps) => {
+const WordSuggestionLine = ({ suggestion, disabled, onUse }: IProps) => {
   const { reason, word, translate } = suggestion;
   const around = AROUND_WORD[reason];
   if (!around || !word)
@@ -36,8 +38,9 @@ const WordSuggestionLine = ({ suggestion, onUse }: IProps) => {
       {' · '}
       <button
         type="button"
-        onClick={() => onUse(word, translate)}
-        className="rounded-sm font-semibold text-navy underline decoration-muted/40 underline-offset-2 hover:decoration-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
+        onClick={disabled ? undefined : () => onUse(word, translate)}
+        aria-disabled={disabled}
+        className="rounded-sm font-semibold text-navy underline decoration-muted/40 underline-offset-2 hover:decoration-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 aria-disabled:cursor-wait aria-disabled:opacity-50"
       >
         Dùng từ này
       </button>
