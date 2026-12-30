@@ -20,7 +20,7 @@ import {
   WordSuggestion,
 } from '@/types/api';
 import { ICardParams, useCards } from '@/hooks/cards/useCards';
-import { useCardFill } from '@/hooks/cards/useCardFill';
+import { FILL_FAILED, useCardFill } from '@/hooks/cards/useCardFill';
 import { useSameWord } from '@/hooks/cards/useSameWord';
 import { useDecks } from '@/hooks/decks/useDecks';
 import { backOf, frontOf } from '@/lib/cardFaces';
@@ -114,12 +114,14 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   const word = watch('word') ?? '';
   const fillBlocked = filling || word.trim() === '';
   const suggestion =
-    !filling && checked?.typed === word.trim() ? checked.suggestion : undefined;
+    checked?.typed === word.trim() ? checked.suggestion : undefined;
   // A sentence of the admin's own decides the meaning, so there is no choice.
+  // Nor is there next to a remark that the word itself is wrong.
   const example = (watch('example') ?? '').trim();
   const ownSentence = example !== '' && example !== aiTexts.current.example;
+  const rightWord = !suggestion || suggestion.reason === 'other_form';
   const choice =
-    meanings?.word === word.trim() && !suggestion && !ownSentence
+    meanings?.word === word.trim() && rightWord && !ownSentence
       ? meanings
       : undefined;
   const otherMeanings =
@@ -257,11 +259,12 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
   );
 
   // `meaning` is the one the suggestion line showed for the word, or with
-  // `fromList`, the one the admin chose among the word's meanings.
+  // `chosen`, the one the admin chose among the word's meanings.
   const fillWithAi = useCallback(
-    async (meaning?: string, fromList = false) => {
+    async (meaning?: string, chosen = false) => {
       const typed = getValues('word').trim();
-      setChecked(undefined);
+      // A choice keeps the remark about the word, as it keeps the list.
+      if (!chosen) setChecked(undefined);
       // The old word's text goes first, so a failed call can't leave it here.
       // A saved card's stays until the new text comes.
       if (aiWord.current !== typed) {
@@ -278,6 +281,11 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       // The admin may type while the AI writes: an answer about another word
       // than the one in the box now is dropped.
       if (!answer || getValues('word').trim() !== typed) return;
+      // Only a remark came back, so the card isn't about the chosen meaning.
+      if (chosen && !answer.fields) {
+        toast(FILL_FAILED, { type: 'error' });
+        return;
+      }
       setChecked({ typed, suggestion: answer.suggestion });
       if (!answer.fields) return;
       aiWord.current = typed;
@@ -285,13 +293,13 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       const filled = answer.fields.translate;
       const others = answer.other_meanings ?? [];
       setMeanings((cur) =>
-        fromList && cur && meaning
+        chosen && cur && meaning
           ? { ...cur, current: meaning, chosen: true }
           : {
               word: typed,
               all: [filled, ...others],
               current: filled,
-              chosen: false,
+              chosen,
             }
       );
     },
@@ -304,9 +312,9 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
       setContent((cur) => ({ ...cur, back: backOf(getValues()) }));
       // The line goes away with its button, which would lose the focus.
       fillButtonRef.current?.focus();
-      fillWithAi(meaning);
+      fillWithAi(meaning, choice?.chosen);
     },
-    [fillWithAi, getValues, setValue]
+    [choice?.chosen, fillWithAi, getValues, setValue]
   );
 
   // On a saved card, a press rewrites every box, so the text in them becomes
@@ -460,6 +468,7 @@ const CardForm: React.FC<IProps> = ({ card, deckId }) => {
               {suggestion && (
                 <WordSuggestionLine
                   suggestion={suggestion}
+                  disabled={filling}
                   onUse={takeSuggestedWord}
                 />
               )}

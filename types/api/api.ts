@@ -1612,7 +1612,7 @@ export interface PostApiV1CardsFill200ResponseData {
      */
     'suggestion'?: WordSuggestion;
     /**
-     * Other meanings of the word, most common first, each like `translate`. Send one back as `meaning` to fill the card about it. Absent when there are none, when a sentence was typed, and next to a `suggestion`.
+     * Other meanings of the word, most common first, each like `translate`. Send one back as `meaning` to fill the card about it. Absent when there are none, when a sentence was typed, and next to a `suggestion` without `fields`.
      * @type {Array<string>}
      * @memberof PostApiV1CardsFill200ResponseData
      */
@@ -2277,7 +2277,7 @@ export interface WordSuggestion {
      */
     'word'?: string;
     /**
-     * The type and Vietnamese meaning of `word`, such as `(v) bất đồng`; absent when the AI gave none that can be shown
+     * The type and Vietnamese meaning of `word`, such as `(v) bất đồng`; absent when the AI gave none that can be shown. For `other_form`, the `meaning` sent with the request, if there was one.
      * @type {string}
      * @memberof WordSuggestion
      */
