@@ -7,6 +7,7 @@ import HomeHero from '../review/components/HomeHero';
 import LevelBars from '../review/components/LevelBars';
 import PartnerCard from '../review/components/PartnerCard';
 import WelcomeView from '../review/components/WelcomeView';
+import WriteBox from '../review/components/WriteBox';
 import { getServerSession, Session } from 'next-auth';
 import Link from 'next/link';
 import { authOptions } from '../../api/auth/[...nextauth]/route';
@@ -73,6 +74,7 @@ const Home = async () => {
               upcoming={upcoming}
             />
             {encounter}
+            <WriteBox />
           </div>
           <div className="flex flex-col gap-4">
             {/* An API without partners yet sends neither field. */}
