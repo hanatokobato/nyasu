@@ -47,6 +47,7 @@ export const config = {
     '/decks',
     '/review',
     '/cards',
+    '/write',
     '/account',
     '/pokedex',
     '/pokedex/learn',

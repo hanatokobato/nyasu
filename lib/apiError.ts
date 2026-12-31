@@ -10,4 +10,12 @@ const apiErrorMessage = (err: unknown) => {
     : 'Có lỗi xảy ra. Vui lòng thử lại.';
 };
 
-export { apiErrorMessage };
+// The API writes the free-quota message (429) for the learner; every other
+// failure of an AI button gets the button's own `fallback`.
+const aiErrorMessage = (err: unknown, fallback: string): string =>
+  (axios.isAxiosError(err) &&
+    err.response?.status === 429 &&
+    err.response.data?.errors?.[0]?.message) ||
+  fallback;
+
+export { aiErrorMessage, apiErrorMessage };
