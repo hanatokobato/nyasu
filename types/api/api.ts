@@ -1621,6 +1621,51 @@ export interface PostApiV1CardsFill200ResponseData {
 /**
  * 
  * @export
+ * @interface PostApiV1CardsIdSentenceCheck200Response
+ */
+export interface PostApiV1CardsIdSentenceCheck200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1CardsIdSentenceCheck200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1CardsIdSentenceCheck200ResponseData}
+     * @memberof PostApiV1CardsIdSentenceCheck200Response
+     */
+    'data': PostApiV1CardsIdSentenceCheck200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsIdSentenceCheck200ResponseData
+ */
+export interface PostApiV1CardsIdSentenceCheck200ResponseData {
+    /**
+     * 
+     * @type {SentenceCheck}
+     * @memberof PostApiV1CardsIdSentenceCheck200ResponseData
+     */
+    'check': SentenceCheck;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1CardsIdSentenceCheckRequest
+ */
+export interface PostApiV1CardsIdSentenceCheckRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof PostApiV1CardsIdSentenceCheckRequest
+     */
+    'sentence': string;
+}
+/**
+ * 
+ * @export
  * @interface PostApiV1CardsIdTranslation200Response
  */
 export interface PostApiV1CardsIdTranslation200Response {
@@ -2111,6 +2156,73 @@ export interface SameWordCard {
      * @memberof SameWordCard
      */
     'translate': string;
+}
+/**
+ * 
+ * @export
+ * @interface SentenceCheck
+ */
+export interface SentenceCheck {
+    /**
+     * `other_meaning`: the sentence uses the word, but not with the card\'s meaning
+     * @type {string}
+     * @memberof SentenceCheck
+     */
+    'result': SentenceCheckResultEnum;
+    /**
+     * The sentence without its mistakes; for `other_meaning`, a new sentence with the card\'s meaning. With `right`, only when its capitals or punctuation differ from what the learner wrote. Absent for `word_missing` and `not_english`.
+     * @type {string}
+     * @memberof SentenceCheck
+     */
+    'corrected'?: string;
+    /**
+     * Only with `mistakes`, the most important first. Can be empty.
+     * @type {Array<SentenceMistake>}
+     * @memberof SentenceCheck
+     */
+    'mistakes'?: Array<SentenceMistake>;
+    /**
+     * How a native speaker might say it. Only with `right` and `mistakes`, when it differs from the corrected sentence.
+     * @type {string}
+     * @memberof SentenceCheck
+     */
+    'natural'?: string;
+}
+
+export const SentenceCheckResultEnum = {
+    Right: 'right',
+    Mistakes: 'mistakes',
+    OtherMeaning: 'other_meaning',
+    WordMissing: 'word_missing',
+    NotEnglish: 'not_english'
+} as const;
+
+export type SentenceCheckResultEnum = typeof SentenceCheckResultEnum[keyof typeof SentenceCheckResultEnum];
+
+/**
+ * 
+ * @export
+ * @interface SentenceMistake
+ */
+export interface SentenceMistake {
+    /**
+     * The learner\'s words
+     * @type {string}
+     * @memberof SentenceMistake
+     */
+    'wrong': string;
+    /**
+     * What replaces them, or empty when the words only have to go
+     * @type {string}
+     * @memberof SentenceMistake
+     */
+    'right': string;
+    /**
+     * The reason, in Vietnamese
+     * @type {string}
+     * @memberof SentenceMistake
+     */
+    'why_vi': string;
 }
 /**
  * A skill of a Pokémon, and its name as an English word to learn
@@ -2839,6 +2951,40 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Up to 10 of the learner\'s words to write a sentence with, in mixed order: first the ones answered wrong at their last review, then the ones studied most recently.
+         * @summary Get words to write with
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1LearningsPractice: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/learnings/practice`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Get reviewing cards
          * @param {*} [options] Override http request option.
@@ -3317,6 +3463,50 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(cardFillRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Checks a sentence the learner wrote with the card\'s word: corrects it and explains each mistake in Vietnamese. One request to the AI provider each time; nothing is stored. Errors: 400 no sentence, or one over 300 characters; 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its answer can\'t be used; 503 the AI settings are missing on the server.
+         * @summary Check a sentence with AI
+         * @param {string} id 
+         * @param {PostApiV1CardsIdSentenceCheckRequest} postApiV1CardsIdSentenceCheckRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsIdSentenceCheck: async (id: string, postApiV1CardsIdSentenceCheckRequest: PostApiV1CardsIdSentenceCheckRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('postApiV1CardsIdSentenceCheck', 'id', id)
+            // verify required parameter 'postApiV1CardsIdSentenceCheckRequest' is not null or undefined
+            assertParamExists('postApiV1CardsIdSentenceCheck', 'postApiV1CardsIdSentenceCheckRequest', postApiV1CardsIdSentenceCheckRequest)
+            const localVarPath = `/api/v1/cards/{id}/sentence-check`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(postApiV1CardsIdSentenceCheckRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -4138,6 +4328,16 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * Up to 10 of the learner\'s words to write a sentence with, in mixed order: first the ones answered wrong at their last review, then the ones studied most recently.
+         * @summary Get words to write with
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApiV1LearningsPractice(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetApiV1Cards200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApiV1LearningsPractice(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary Get reviewing cards
          * @param {*} [options] Override http request option.
@@ -4275,6 +4475,18 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          */
         async postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1CardsFill200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1CardsFill(cardFillRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * Checks a sentence the learner wrote with the card\'s word: corrects it and explains each mistake in Vietnamese. One request to the AI provider each time; nothing is stored. Errors: 400 no sentence, or one over 300 characters; 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its answer can\'t be used; 503 the AI settings are missing on the server.
+         * @summary Check a sentence with AI
+         * @param {string} id 
+         * @param {PostApiV1CardsIdSentenceCheckRequest} postApiV1CardsIdSentenceCheckRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1CardsIdSentenceCheck(id: string, postApiV1CardsIdSentenceCheckRequest: PostApiV1CardsIdSentenceCheckRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1CardsIdSentenceCheck200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1CardsIdSentenceCheck(id, postApiV1CardsIdSentenceCheckRequest, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -4604,6 +4816,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getApiV1LearningStatistic(options).then((request) => request(axios, basePath));
         },
         /**
+         * Up to 10 of the learner\'s words to write a sentence with, in mixed order: first the ones answered wrong at their last review, then the ones studied most recently.
+         * @summary Get words to write with
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApiV1LearningsPractice(options?: any): AxiosPromise<GetApiV1Cards200Response> {
+            return localVarFp.getApiV1LearningsPractice(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Get reviewing cards
          * @param {*} [options] Override http request option.
@@ -4729,6 +4950,17 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: any): AxiosPromise<PostApiV1CardsFill200Response> {
             return localVarFp.postApiV1CardsFill(cardFillRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Checks a sentence the learner wrote with the card\'s word: corrects it and explains each mistake in Vietnamese. One request to the AI provider each time; nothing is stored. Errors: 400 no sentence, or one over 300 characters; 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its answer can\'t be used; 503 the AI settings are missing on the server.
+         * @summary Check a sentence with AI
+         * @param {string} id 
+         * @param {PostApiV1CardsIdSentenceCheckRequest} postApiV1CardsIdSentenceCheckRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1CardsIdSentenceCheck(id: string, postApiV1CardsIdSentenceCheckRequest: PostApiV1CardsIdSentenceCheckRequest, options?: any): AxiosPromise<PostApiV1CardsIdSentenceCheck200Response> {
+            return localVarFp.postApiV1CardsIdSentenceCheck(id, postApiV1CardsIdSentenceCheckRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Explains the card\'s word and example sentence in Vietnamese. Each card text goes to the AI provider once; later calls are served from the cache (`cached: true`). Errors: 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message, nothing cached); 502 the provider failed or answered outside the schema; 503 the AI settings are missing on the server.
@@ -5067,6 +5299,17 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
+     * Up to 10 of the learner\'s words to write a sentence with, in mixed order: first the ones answered wrong at their last review, then the ones studied most recently.
+     * @summary Get words to write with
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getApiV1LearningsPractice(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getApiV1LearningsPractice(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary Get reviewing cards
      * @param {*} [options] Override http request option.
@@ -5217,6 +5460,19 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1CardsFill(cardFillRequest: CardFillRequest, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1CardsFill(cardFillRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Checks a sentence the learner wrote with the card\'s word: corrects it and explains each mistake in Vietnamese. One request to the AI provider each time; nothing is stored. Errors: 400 no sentence, or one over 300 characters; 404 unknown card; 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its answer can\'t be used; 503 the AI settings are missing on the server.
+     * @summary Check a sentence with AI
+     * @param {string} id 
+     * @param {PostApiV1CardsIdSentenceCheckRequest} postApiV1CardsIdSentenceCheckRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1CardsIdSentenceCheck(id: string, postApiV1CardsIdSentenceCheckRequest: PostApiV1CardsIdSentenceCheckRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1CardsIdSentenceCheck(id, postApiV1CardsIdSentenceCheckRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

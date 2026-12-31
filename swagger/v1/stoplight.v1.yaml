@@ -714,6 +714,50 @@ paths:
           $ref: '#/components/responses/error'
       security:
         - authorization: []
+  '/api/v1/cards/{id}/sentence-check':
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+    post:
+      summary: Check a sentence with AI
+      description: |-
+        Checks a sentence the learner wrote with the card's word: corrects it and explains each mistake in Vietnamese. One request to the AI provider each time; nothing is stored.
+        Errors: 400 no sentence, or one over 300 characters; 404 unknown card; 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or its answer can't be used; 503 the AI settings are missing on the server.
+      tags: []
+      operationId: post-api-v1-cards-id-sentence-check
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sentence:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+              required:
+                - sentence
+      responses:
+        '200':
+          $ref: '#/components/responses/sentence-check'
+        '400':
+          $ref: '#/components/responses/error'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '404':
+          $ref: '#/components/responses/error'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards/same-word:
     get:
       summary: Find the cards that already have a word
@@ -829,6 +873,19 @@ paths:
       operationId: get-api-v1-learnings-reviews
       x-stoplight:
         id: u24v8srtp51s8
+      security:
+        - authorization: []
+  /api/v1/learnings/practice:
+    get:
+      summary: Get words to write with
+      description: 'Up to 10 of the learner''s words to write a sentence with, in mixed order: first the ones answered wrong at their last review, then the ones studied most recently.'
+      tags: []
+      responses:
+        '200':
+          $ref: '#/components/responses/cards-list'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+      operationId: get-api-v1-learnings-practice
       security:
         - authorization: []
   /api/v1/cards/learning:
@@ -1759,6 +1816,50 @@ components:
         - key
         - first_try
         - right
+    sentence-check:
+      title: sentence-check
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+            - right
+            - mistakes
+            - other_meaning
+            - word_missing
+            - not_english
+          description: '`other_meaning`: the sentence uses the word, but not with the card''s meaning'
+        corrected:
+          type: string
+          description: 'The sentence without its mistakes; for `other_meaning`, a new sentence with the card''s meaning. With `right`, only when its capitals or punctuation differ from what the learner wrote. Absent for `word_missing` and `not_english`.'
+        mistakes:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/sentence-mistake'
+          description: 'Only with `mistakes`, the most important first. Can be empty.'
+        natural:
+          type: string
+          description: 'How a native speaker might say it. Only with `right` and `mistakes`, when it differs from the corrected sentence.'
+      required:
+        - result
+    sentence-mistake:
+      title: sentence-mistake
+      type: object
+      properties:
+        wrong:
+          type: string
+          description: The learner's words
+        right:
+          type: string
+          description: 'What replaces them, or empty when the words only have to go'
+        why_vi:
+          type: string
+          description: 'The reason, in Vietnamese'
+      required:
+        - wrong
+        - right
+        - why_vi
   securitySchemes:
     authorization:
       type: http
@@ -1780,6 +1881,25 @@ components:
                 properties:
                   translation:
                     $ref: '#/components/schemas/card-translation'
+            required:
+              - success
+              - data
+    sentence-check:
+      description: 'What the AI found in the learner''s sentence; nothing is stored'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                required:
+                  - check
+                properties:
+                  check:
+                    $ref: '#/components/schemas/sentence-check'
             required:
               - success
               - data
