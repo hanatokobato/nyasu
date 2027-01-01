@@ -54,10 +54,10 @@ export const pokedexSlots = (dex: Pokedex): PokedexSlot[] =>
   );
 
 // The last number of each generation.
-const GENERATION_ENDS = [151, 251];
+const GENERATION_ENDS = [151, 251, 386];
 
-// The slots without the forms. Only the first generation when the API is older
-// than the second.
+// The slots without the forms. Only the generations that the API has, when it is
+// older than the newest one.
 export const generationSlots = (
   dex: Pokedex
 ): { generation: number; slots: PokedexSlot[] }[] => {
