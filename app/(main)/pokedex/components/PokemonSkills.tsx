@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ActionLink } from '@/app/components/buttons/Button';
 import SoundButton from '@/app/components/buttons/SoundButton';
 import { useSkills } from '@/hooks/pokedex/useSkills';
 import { markSentence } from '@/lib/markSentence';
 import { playSound } from '@/lib/playSound';
+import { skillPicture } from '@/lib/skillPictures';
 import { skillSound } from '@/lib/skillSounds';
 import { skillWait } from '@/lib/skillWait';
 import { Skill, SkillStateEnum } from '@/types/api';
@@ -164,6 +166,7 @@ const PokemonSkills = ({ pokemonId }: { pokemonId: number }) => {
           const { icon, text, slot, color } = STATES[skill.state];
           const isOpen = skill.key === openKey;
           const detailsId = `${id}-${skill.key}`;
+          const picture = skillPicture(skill.key);
           return (
             <li
               key={skill.key}
@@ -175,14 +178,41 @@ const PokemonSkills = ({ pokemonId }: { pokemonId: number }) => {
                 aria-expanded={isOpen}
                 aria-controls={detailsId}
                 onClick={() => setOpenKey(isOpen ? null : skill.key)}
-                className="flex min-h-[48px] w-full items-center gap-2 rounded-button px-3.5 text-left font-extrabold"
+                className="flex min-h-[48px] w-full items-center gap-2 rounded-button pl-1 pr-3.5 text-left font-extrabold"
               >
-                <span lang="en" className="min-w-0 flex-1">
-                  {skill.name}
-                </span>
-                <span className={`shrink-0 text-sm ${color}`}>
-                  {icon && <span aria-hidden="true">{icon} </span>}
-                  {text}
+                {/* 4 px inside the row on every side, so its corners follow the row's.
+                    The file is 160 px and served as it is: the server's own copy
+                    would be at most 96 px, soft on a 3x phone screen. */}
+                {picture ? (
+                  <Image
+                    src={picture}
+                    width={40}
+                    height={40}
+                    unoptimized
+                    alt=""
+                    className="h-10 w-10 shrink-0 rounded-xl outline outline-1 -outline-offset-1 outline-black/[.06]"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="h-10 w-10 shrink-0 rounded-xl bg-black/[.05]"
+                  />
+                )}
+                {/* Under 360 px a long name and a state don't fit side by side
+                    next to the picture, so the state goes under the name. */}
+                <span className="flex min-w-0 flex-1 items-center gap-2 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-0">
+                  <span
+                    lang="en"
+                    className="min-w-0 flex-1 max-[359px]:leading-5"
+                  >
+                    {skill.name}
+                  </span>
+                  <span
+                    className={`shrink-0 text-sm max-[359px]:leading-5 ${color}`}
+                  >
+                    {icon && <span aria-hidden="true">{icon} </span>}
+                    {text}
+                  </span>
                 </span>
                 <svg
                   aria-hidden="true"
