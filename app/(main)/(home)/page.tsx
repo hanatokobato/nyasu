@@ -6,6 +6,7 @@ import EncounterCard from '../review/components/EncounterCard';
 import HomeHero from '../review/components/HomeHero';
 import LevelBars from '../review/components/LevelBars';
 import PartnerCard from '../review/components/PartnerCard';
+import StoryBox from '../review/components/StoryBox';
 import WelcomeView from '../review/components/WelcomeView';
 import WriteBox from '../review/components/WriteBox';
 import { getServerSession, Session } from 'next-auth';
@@ -59,7 +60,8 @@ const Home = async () => {
     const skillsDue = today?.skills_due ?? 0;
     // Before a first deck there is no review to count down to, so the
     // welcome view asks for one.
-    dashboard = sum(Object.values(word_levels)) > 0;
+    const learned = sum(Object.values(word_levels));
+    dashboard = learned > 0;
     content = dashboard ? (
       <>
         <ConfirmationSentNotice />
@@ -75,6 +77,8 @@ const Home = async () => {
             />
             {encounter}
             <WriteBox />
+            {/* A story needs three of the learner's words. */}
+            {learned >= 3 && <StoryBox />}
           </div>
           <div className="flex flex-col gap-4">
             {/* An API without partners yet sends neither field. */}
