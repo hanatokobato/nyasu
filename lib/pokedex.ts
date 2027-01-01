@@ -53,6 +53,21 @@ export const pokedexSlots = (dex: Pokedex): PokedexSlot[] =>
     Array.from({ length: dex.total }, (_, i) => ({ id: i + 1, number: i + 1 }))
   );
 
+// The last number of each generation.
+const GENERATION_ENDS = [151, 251];
+
+// The slots without the forms. Only the first generation when the API is older
+// than the second.
+export const generationSlots = (
+  dex: Pokedex
+): { generation: number; slots: PokedexSlot[] }[] => {
+  const slots = pokedexSlots(dex);
+  return GENERATION_ENDS.map((end, i) => ({
+    generation: i + 1,
+    slots: slots.slice(GENERATION_ENDS[i - 1] ?? 0, end),
+  })).filter((part) => part.slots.length > 0);
+};
+
 // None when the API is older than the forms.
 export const regionSlots = (
   dex: Pokedex
