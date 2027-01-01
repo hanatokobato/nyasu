@@ -1557,7 +1557,7 @@ components:
       properties:
         id:
           type: integer
-          description: 'The National Pokédex number, 1-251. PokeAPI''s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.'
+          description: 'The National Pokédex number, 1-386. PokeAPI''s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.'
         name:
           type: string
           description: 'The English name, such as `Pikachu` or `Alolan Vulpix`'
@@ -1707,7 +1707,7 @@ components:
       properties:
         total:
           type: integer
-          description: 'The number of slots without the forms: 251, or 151 from an API older than generation 2'
+          description: 'The number of slots without the forms: 386, or 251 or 151 from an older API'
         forms:
           type: array
           description: 'The Alolan and Galarian forms, by region and number. Each has its own slot.'
