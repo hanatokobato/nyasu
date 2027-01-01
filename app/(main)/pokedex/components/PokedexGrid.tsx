@@ -12,6 +12,7 @@ import {
   CaughtSlot,
   dexNumber,
   formatCaughtDay,
+  generationSlots,
   PokedexSlot,
   pokedexSlots,
   regionSlots,
@@ -129,9 +130,20 @@ const PokedexGrid = ({ dex, linkedId }: IProps) => {
   // Neither has an API older than skills.
   const skillsDue = dex.skills_due ?? 0;
   const slots = pokedexSlots(dex);
-  const regions = regionSlots(dex);
-  const openSlot = [slots, ...regions.map((region) => region.slots)]
-    .flat()
+  const parts = [
+    ...generationSlots(dex).map((part) => ({
+      id: `generation-${part.generation}`,
+      title: `Thế hệ ${part.generation}`,
+      slots: part.slots,
+    })),
+    ...regionSlots(dex).map((part) => ({
+      id: part.region,
+      title: `Dạng ${part.region}`,
+      slots: part.slots,
+    })),
+  ];
+  const openSlot = parts
+    .flatMap((part) => part.slots)
     .find(
       (slot): slot is CaughtSlot => slot.id === openId && slot.kind === 'caught'
     );
@@ -157,20 +169,18 @@ const PokedexGrid = ({ dex, linkedId }: IProps) => {
       <p className="mt-1 font-semibold text-muted">
         Đã bắt {caughtCount(slots)}/{slots.length}
       </p>
-      {/* The forms come after 151 slots, too far down to be found by chance. */}
-      {regions.length > 0 && (
-        <p className="flex flex-wrap gap-x-5">
-          {regions.map(({ region, slots: forms }) => (
-            <a
-              key={region}
-              href={`#${region}`}
-              className="py-2 font-extrabold text-action-dark hover:underline"
-            >
-              Dạng {region} {caughtCount(forms)}/{forms.length}
-            </a>
-          ))}
-        </p>
-      )}
+      {/* A part is too long for the next one to be found by chance. */}
+      <p className="flex flex-wrap gap-x-5">
+        {parts.map((part) => (
+          <a
+            key={part.id}
+            href={`#${part.id}`}
+            className="py-2 font-extrabold text-action-dark hover:underline"
+          >
+            {part.title}: {caughtCount(part.slots)}/{part.slots.length}
+          </a>
+        ))}
+      </p>
       {canPick && partnerId === null && dex.caught.length > 0 && (
         <p className="mt-1 text-muted">
           Chạm vào một Pokémon để chọn bạn đồng hành.
@@ -181,29 +191,24 @@ const PokedexGrid = ({ dex, linkedId }: IProps) => {
           ÔN KỸ NĂNG ({skillsDue}) →
         </ActionLink>
       )}
-      <SlotList
-        slots={slots}
-        partnerId={partnerId}
-        onOpen={canPick ? setOpenId : undefined}
-      />
-      {regions.map(({ region, slots: forms }) => (
+      {parts.map((part) => (
         <section
-          key={region}
-          id={region}
-          aria-labelledby={`${region}-heading`}
+          key={part.id}
+          id={part.id}
+          aria-labelledby={`${part.id}-heading`}
           className="mt-8 scroll-mt-4"
         >
           <h2
-            id={`${region}-heading`}
+            id={`${part.id}-heading`}
             className="text-[22px] font-extrabold leading-tight"
           >
-            Dạng {region}
+            {part.title}
           </h2>
           <p className="mt-1 font-semibold text-muted">
-            Đã bắt {caughtCount(forms)}/{forms.length}
+            Đã bắt {caughtCount(part.slots)}/{part.slots.length}
           </p>
           <SlotList
-            slots={forms}
+            slots={part.slots}
             partnerId={partnerId}
             onOpen={canPick ? setOpenId : undefined}
           />

@@ -1236,7 +1236,7 @@ export type PhotoSource = typeof PhotoSource[keyof typeof PhotoSource];
  */
 export interface Pokedex {
     /**
-     * The number of slots without the forms: 151
+     * The number of slots without the forms: 251, or 151 from an API older than generation 2
      * @type {number}
      * @memberof Pokedex
      */
@@ -1365,7 +1365,7 @@ export type PokedexTodayStateEnum = typeof PokedexTodayStateEnum[keyof typeof Po
  */
 export interface Pokemon {
     /**
-     * The National Pokédex number, 1-151. PokeAPI\'s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.
+     * The National Pokédex number, 1-251. PokeAPI\'s id for an Alolan or Galarian form, such as 10103 for Alolan Vulpix.
      * @type {number}
      * @memberof Pokemon
      */
