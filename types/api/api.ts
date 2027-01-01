@@ -379,6 +379,31 @@ export type CurrentUserRoleEnum = typeof CurrentUserRoleEnum[keyof typeof Curren
 /**
  * 
  * @export
+ * @interface DailyStory
+ */
+export interface DailyStory {
+    /**
+     * 
+     * @type {StoryHero}
+     * @memberof DailyStory
+     */
+    'hero': StoryHero;
+    /**
+     * 
+     * @type {Array<StorySentence>}
+     * @memberof DailyStory
+     */
+    'sentences': Array<StorySentence>;
+    /**
+     * The cards the parts name, as they are now
+     * @type {Array<Card>}
+     * @memberof DailyStory
+     */
+    'cards': Array<Card>;
+}
+/**
+ * 
+ * @export
  * @interface DeckDetail
  */
 export interface DeckDetail {
@@ -1933,6 +1958,38 @@ export interface PostApiV1DecksPhotos202ResponseData {
 /**
  * 
  * @export
+ * @interface PostApiV1LearningsStory200Response
+ */
+export interface PostApiV1LearningsStory200Response {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof PostApiV1LearningsStory200Response
+     */
+    'success': boolean;
+    /**
+     * 
+     * @type {PostApiV1LearningsStory200ResponseData}
+     * @memberof PostApiV1LearningsStory200Response
+     */
+    'data': PostApiV1LearningsStory200ResponseData;
+}
+/**
+ * 
+ * @export
+ * @interface PostApiV1LearningsStory200ResponseData
+ */
+export interface PostApiV1LearningsStory200ResponseData {
+    /**
+     * 
+     * @type {DailyStory}
+     * @memberof PostApiV1LearningsStory200ResponseData
+     */
+    'story'?: DailyStory;
+}
+/**
+ * 
+ * @export
  * @interface PostApiV1PokedexPartnerEvolve200Response
  */
 export interface PostApiV1PokedexPartnerEvolve200Response {
@@ -2369,6 +2426,63 @@ export interface SkillResult {
      * @memberof SkillResult
      */
     'right': boolean;
+}
+/**
+ * 
+ * @export
+ * @interface StoryHero
+ */
+export interface StoryHero {
+    /**
+     * Absent for Nyasu, the hero of a learner without a partner
+     * @type {number}
+     * @memberof StoryHero
+     */
+    'pokemon_id'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof StoryHero
+     */
+    'name': string;
+}
+/**
+ * 
+ * @export
+ * @interface StoryPart
+ */
+export interface StoryPart {
+    /**
+     * 
+     * @type {string}
+     * @memberof StoryPart
+     */
+    'text': string;
+    /**
+     * Only on one of the learner\'s words: its card in `cards`
+     * @type {string}
+     * @memberof StoryPart
+     */
+    'card_id'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface StorySentence
+ */
+export interface StorySentence {
+    /**
+     * The pieces of the sentence, in order: joined, they are the sentence
+     * @type {Array<StoryPart>}
+     * @memberof StorySentence
+     */
+    'parts': Array<StoryPart>;
+    /**
+     * The sentence in Vietnamese
+     * @type {string}
+     * @memberof StorySentence
+     */
+    'translate': string;
 }
 /**
  * Why the typed word may not be the one to learn
@@ -3797,6 +3911,40 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * The learner\'s story of today, in Vietnam\'s time: a few sentences by the AI with up to five of their words and their partner Pokémon. The first call of the day asks the AI for it, and later ones return the same story. `story` is absent when the learner has fewer than three words. Errors: 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its story can\'t be used; 503 the AI settings are missing on the server. After an error nothing is saved, and the next call asks again.
+         * @summary Get the story of the day
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1LearningsStory: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/v1/learnings/story`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication authorization required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
          * @summary Evolve the partner into one of its next forms
          * @param {PartnerChoice} [partnerChoice] 
@@ -4569,6 +4717,16 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * The learner\'s story of today, in Vietnam\'s time: a few sentences by the AI with up to five of their words and their partner Pokémon. The first call of the day asks the AI for it, and later ones return the same story. `story` is absent when the learner has fewer than three words. Errors: 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its story can\'t be used; 503 the AI settings are missing on the server. After an error nothing is saved, and the next call asks again.
+         * @summary Get the story of the day
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async postApiV1LearningsStory(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PostApiV1LearningsStory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.postApiV1LearningsStory(options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
          * @summary Evolve the partner into one of its next forms
          * @param {PartnerChoice} [partnerChoice] 
@@ -5033,6 +5191,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          */
         postApiV1DecksPhotos(options?: any): AxiosPromise<PostApiV1DecksPhotos202Response> {
             return localVarFp.postApiV1DecksPhotos(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * The learner\'s story of today, in Vietnam\'s time: a few sentences by the AI with up to five of their words and their partner Pokémon. The first call of the day asks the AI for it, and later ones return the same story. `story` is absent when the learner has fewer than three words. Errors: 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its story can\'t be used; 503 the AI settings are missing on the server. After an error nothing is saved, and the next call asks again.
+         * @summary Get the story of the day
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        postApiV1LearningsStory(options?: any): AxiosPromise<PostApiV1LearningsStory200Response> {
+            return localVarFp.postApiV1LearningsStory(options).then((request) => request(axios, basePath));
         },
         /**
          * The new form becomes the partner and fills its Pokédex slot. 409 when the partner can\'t become that form now, so sending the request twice evolves once.
@@ -5559,6 +5726,17 @@ export class DefaultApi extends BaseAPI {
      */
     public postApiV1DecksPhotos(options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).postApiV1DecksPhotos(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * The learner\'s story of today, in Vietnam\'s time: a few sentences by the AI with up to five of their words and their partner Pokémon. The first call of the day asks the AI for it, and later ones return the same story. `story` is absent when the learner has fewer than three words. Errors: 429 the provider\'s free quota is used up (Vietnamese message); 502 the provider failed or its story can\'t be used; 503 the AI settings are missing on the server. After an error nothing is saved, and the next call asks again.
+     * @summary Get the story of the day
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public postApiV1LearningsStory(options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).postApiV1LearningsStory(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

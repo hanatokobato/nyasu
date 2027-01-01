@@ -888,6 +888,27 @@ paths:
       operationId: get-api-v1-learnings-practice
       security:
         - authorization: []
+  /api/v1/learnings/story:
+    post:
+      summary: Get the story of the day
+      description: |-
+        The learner's story of today, in Vietnam's time: a few sentences by the AI with up to five of their words and their partner Pokémon. The first call of the day asks the AI for it, and later ones return the same story. `story` is absent when the learner has fewer than three words.
+        Errors: 429 the provider's free quota is used up (Vietnamese message); 502 the provider failed or its story can't be used; 503 the AI settings are missing on the server. After an error nothing is saved, and the next call asks again.
+      tags: []
+      operationId: post-api-v1-learnings-story
+      responses:
+        '200':
+          $ref: '#/components/responses/daily-story'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/error'
+        '502':
+          $ref: '#/components/responses/error'
+        '503':
+          $ref: '#/components/responses/error'
+      security:
+        - authorization: []
   /api/v1/cards/learning:
     get:
       summary: Get learning cards
@@ -1843,6 +1864,62 @@ components:
           description: 'How a native speaker might say it. Only with `right` and `mistakes`, when it differs from the corrected sentence.'
       required:
         - result
+    daily-story:
+      title: daily-story
+      type: object
+      properties:
+        hero:
+          $ref: '#/components/schemas/story-hero'
+        sentences:
+          type: array
+          items:
+            $ref: '#/components/schemas/story-sentence'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/card'
+          description: 'The cards the parts name, as they are now'
+      required:
+        - hero
+        - sentences
+        - cards
+    story-hero:
+      title: story-hero
+      type: object
+      properties:
+        pokemon_id:
+          type: integer
+          description: 'Absent for Nyasu, the hero of a learner without a partner'
+        name:
+          type: string
+      required:
+        - name
+    story-sentence:
+      title: story-sentence
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/story-part'
+          description: 'The pieces of the sentence, in order: joined, they are the sentence'
+        translate:
+          type: string
+          description: The sentence in Vietnamese
+      required:
+        - parts
+        - translate
+    story-part:
+      title: story-part
+      type: object
+      properties:
+        text:
+          type: string
+        card_id:
+          type: string
+          description: 'Only on one of the learner''s words: its card in `cards`'
+      required:
+        - text
     sentence-mistake:
       title: sentence-mistake
       type: object
@@ -1900,6 +1977,23 @@ components:
                 properties:
                   check:
                     $ref: '#/components/schemas/sentence-check'
+            required:
+              - success
+              - data
+    daily-story:
+      description: The story of the day
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              data:
+                type: object
+                properties:
+                  story:
+                    $ref: '#/components/schemas/daily-story'
             required:
               - success
               - data
