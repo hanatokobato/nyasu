@@ -680,5 +680,463 @@
       "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "file": "en-us-yawn.ogg"
     }
+  },
+  "pictures_note": "Screenshots from the Pokémon games, from the Pokémon Wiki (Fandom). Cropped and resized for this site. © Nintendo, Creatures, GAME FREAK.",
+  "pictures": {
+    "absorb": {
+      "skill": "Absorb",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Absorb SV.jpg"
+    },
+    "acid": {
+      "skill": "Acid",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Acid SV.jpg"
+    },
+    "agility": {
+      "skill": "Agility",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Agility SV.jpg"
+    },
+    "amnesia": {
+      "skill": "Amnesia",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Amnesia SV.jpg"
+    },
+    "astonish": {
+      "skill": "Astonish",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Astonish SV.jpg"
+    },
+    "barrier": {
+      "skill": "Barrier",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Barrier PE.png"
+    },
+    "bite": {
+      "skill": "Bite",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Bite SV.jpg"
+    },
+    "blizzard": {
+      "skill": "Blizzard",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Blizzard SV.jpg"
+    },
+    "block": {
+      "skill": "Block",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Block SV.jpg"
+    },
+    "bounce": {
+      "skill": "Bounce",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Bounce SV.jpg"
+    },
+    "bubble": {
+      "skill": "Bubble",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Bubble PE.png"
+    },
+    "bulk-up": {
+      "skill": "Bulk Up",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Bulk Up SV.jpg"
+    },
+    "charge": {
+      "skill": "Charge",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Charge SV.jpg"
+    },
+    "charm": {
+      "skill": "Charm",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Charm SV.jpg"
+    },
+    "confusion": {
+      "skill": "Confusion",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Confusion SV.jpg"
+    },
+    "counter": {
+      "skill": "Counter",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Counter SV.jpg"
+    },
+    "crunch": {
+      "skill": "Crunch",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Crunch SV.jpg"
+    },
+    "detect": {
+      "skill": "Detect",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Detect SV.jpg"
+    },
+    "dig": {
+      "skill": "Dig",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Dig SV.jpg"
+    },
+    "disable": {
+      "skill": "Disable",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Disable SV.jpg"
+    },
+    "dive": {
+      "skill": "Dive",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Dive SV.jpg"
+    },
+    "earthquake": {
+      "skill": "Earthquake",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Earthquake SV.jpg"
+    },
+    "ember": {
+      "skill": "Ember",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Ember SV.jpg"
+    },
+    "encore": {
+      "skill": "Encore",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Encore SV.jpg"
+    },
+    "endure": {
+      "skill": "Endure",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Endure SV.jpg"
+    },
+    "explosion": {
+      "skill": "Explosion",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Explosion SV.jpg"
+    },
+    "flail": {
+      "skill": "Flail",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Flail SV.jpg"
+    },
+    "flash": {
+      "skill": "Flash",
+      "game": "Pokémon Sun/Moon",
+      "file": "Flash VII.png"
+    },
+    "flatter": {
+      "skill": "Flatter",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Flatter SV.jpg"
+    },
+    "growl": {
+      "skill": "Growl",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Growl SV.jpg"
+    },
+    "growth": {
+      "skill": "Growth",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Growth PE.png"
+    },
+    "gust": {
+      "skill": "Gust",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Gust PE.png"
+    },
+    "harden": {
+      "skill": "Harden",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Harden PE.png"
+    },
+    "heat-wave": {
+      "skill": "Heat Wave",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Heat Wave PE.png"
+    },
+    "helping-hand": {
+      "skill": "Helping Hand",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Helping Hand SV.jpg"
+    },
+    "hurricane": {
+      "skill": "Hurricane",
+      "game": "Pokémon Sun/Moon",
+      "file": "Hurricane VII.png"
+    },
+    "hypnosis": {
+      "skill": "Hypnosis",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Hypnosis SV.jpg"
+    },
+    "last-resort": {
+      "skill": "Last Resort",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Last Resort SV.jpg"
+    },
+    "lick": {
+      "skill": "Lick",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Lick PE.png"
+    },
+    "lunge": {
+      "skill": "Lunge",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Lunge SV.jpg"
+    },
+    "meditate": {
+      "skill": "Meditate",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Meditate PE.png"
+    },
+    "mimic": {
+      "skill": "Mimic",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Mimic PE.png"
+    },
+    "minimize": {
+      "skill": "Minimize",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Minimize PE.png"
+    },
+    "mist": {
+      "skill": "Mist",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Mist PE.png"
+    },
+    "moonlight": {
+      "skill": "Moonlight",
+      "game": "Pokémon Sword/Shield",
+      "file": "Moonlight VIII.png"
+    },
+    "overheat": {
+      "skill": "Overheat",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Overheat SV.jpg"
+    },
+    "peck": {
+      "skill": "Peck",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Peck PE.png"
+    },
+    "poison-sting": {
+      "skill": "Poison Sting",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Poison Sting PE.png"
+    },
+    "pound": {
+      "skill": "Pound",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Pound PE.png"
+    },
+    "protect": {
+      "skill": "Protect",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Protect SV.jpg"
+    },
+    "psychic": {
+      "skill": "Psychic",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Psychic SV.jpg"
+    },
+    "punishment": {
+      "skill": "Punishment",
+      "game": "Pokémon Sun/Moon",
+      "file": "Punishment VII.png"
+    },
+    "pursuit": {
+      "skill": "Pursuit",
+      "game": "Pokémon Sun/Moon",
+      "file": "Pursuit VII.png"
+    },
+    "rage": {
+      "skill": "Rage",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Rage PE.png"
+    },
+    "recover": {
+      "skill": "Recover",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Recover SV.jpg"
+    },
+    "recycle": {
+      "skill": "Recycle",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Recycle SV.jpg"
+    },
+    "reflect": {
+      "skill": "Reflect",
+      "game": "Pokémon Sun/Moon",
+      "file": "Reflect VII.png"
+    },
+    "rest": {
+      "skill": "Rest",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Rest PE.png"
+    },
+    "revenge": {
+      "skill": "Revenge",
+      "game": "Pokémon Sun/Moon",
+      "file": "Revenge VII.png"
+    },
+    "roar": {
+      "skill": "Roar",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Roar PE.png"
+    },
+    "scratch": {
+      "skill": "Scratch",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Scratch PE.png"
+    },
+    "sharpen": {
+      "skill": "Sharpen",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Sharpen PE.png"
+    },
+    "sing": {
+      "skill": "Sing",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Sing PE.png"
+    },
+    "slack-off": {
+      "skill": "Slack Off",
+      "game": "Pokémon Sword/Shield",
+      "file": "Slack Off VIII.png"
+    },
+    "slam": {
+      "skill": "Slam",
+      "game": "Pokémon Sword/Shield",
+      "file": "Slam VIII.png"
+    },
+    "slash": {
+      "skill": "Slash",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Slash SV.jpg"
+    },
+    "smog": {
+      "skill": "Smog",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Smog PE.png"
+    },
+    "smokescreen": {
+      "skill": "Smokescreen",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Smokescreen PE.png"
+    },
+    "spark": {
+      "skill": "Spark",
+      "game": "Pokémon Sword/Shield",
+      "file": "Spark VIII.png"
+    },
+    "splash": {
+      "skill": "Splash",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Splash PE.png"
+    },
+    "stomp": {
+      "skill": "Stomp",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Stomp PE.png"
+    },
+    "strength": {
+      "skill": "Strength",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Strength PE.png"
+    },
+    "string-shot": {
+      "skill": "String Shot",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "String Shot PE.png"
+    },
+    "superpower": {
+      "skill": "Superpower",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Superpower PE.png"
+    },
+    "surf": {
+      "skill": "Surf",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Surf PE.png"
+    },
+    "swift": {
+      "skill": "Swift",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Swift PE.png"
+    },
+    "tackle": {
+      "skill": "Tackle",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Tackle SV.jpg"
+    },
+    "take-down": {
+      "skill": "Take Down",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Take Down SV.jpg"
+    },
+    "taunt": {
+      "skill": "Taunt",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Taunt SV.jpg"
+    },
+    "teleport": {
+      "skill": "Teleport",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Teleport PE.png"
+    },
+    "thunder": {
+      "skill": "Thunder",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Thunder PE.png"
+    },
+    "thunderbolt": {
+      "skill": "Thunderbolt",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Thunderbolt PE.png"
+    },
+    "toxic": {
+      "skill": "Toxic",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Toxic PE.png"
+    },
+    "transform": {
+      "skill": "Transform",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Transform PE.png"
+    },
+    "trick": {
+      "skill": "Trick",
+      "game": "Pokémon X/Y",
+      "file": "Trick VI.png"
+    },
+    "waterfall": {
+      "skill": "Waterfall",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Waterfall PE.png"
+    },
+    "whirlpool": {
+      "skill": "Whirlpool",
+      "game": "Pokémon Sword/Shield",
+      "file": "Whirlpool VIII.png"
+    },
+    "wish": {
+      "skill": "Wish",
+      "game": "Pokémon Sword/Shield",
+      "file": "Wish VIII.png"
+    },
+    "withdraw": {
+      "skill": "Withdraw",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Withdraw PE.png"
+    },
+    "wrap": {
+      "skill": "Wrap",
+      "game": "Pokémon Let's Go, Pikachu!/Let's Go, Eevee!",
+      "file": "Wrap PE.png"
+    },
+    "yawn": {
+      "skill": "Yawn",
+      "game": "Pokémon Scarlet/Violet",
+      "file": "Yawn SV.jpg"
+    }
   }
 }

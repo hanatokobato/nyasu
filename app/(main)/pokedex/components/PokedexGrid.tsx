@@ -213,7 +213,7 @@ const PokedexGrid = ({ dex, linkedId }: IProps) => {
         href="/pokedex/credits"
         className="mx-auto mt-8 block w-fit py-2 text-sm text-muted hover:underline"
       >
-        Nguồn âm thanh
+        Nguồn âm thanh và hình ảnh
       </Link>
       {openSlot && (
         <PartnerDialog
